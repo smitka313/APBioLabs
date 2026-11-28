@@ -16,7 +16,7 @@
 .bench-route-nav a:hover{border-color:var(--accent)}
 .bench-route-nav [aria-current=page]{background:var(--accent-soft);color:var(--ink);border-color:var(--accent)}
 .bench-brandbar :focus-visible,.bench-portal :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-@media(max-width:540px){.bench-brandbar-inner{gap:.45rem;align-items:center}.bench-route-nav{gap:.15rem .65rem}}
+@media(max-width:540px){.bench-brandbar-inner{gap:.45rem;align-items:center}.bench-route-nav{gap:.15rem .65rem}.bench-logo{width:clamp(190px,50vw,215px)}}
 .bench-brandbar.dashboard-masthead{background:var(--surface);border-bottom-color:var(--line)}
 .bench-brandbar .dashboard-topbar{min-height:77px;padding-block:.8rem;gap:.35rem 1.1rem}
 .bench-brandbar .dashboard-theme-label{color:var(--muted)}
