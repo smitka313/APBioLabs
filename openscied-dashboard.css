@@ -120,7 +120,7 @@
 .dashboard-browse:hover { background: #fff; border-color: #fff; }
 /* Unit chips: the unit name and how many activities it holds, each a 44 px+ target that jumps to the unit. */
 .dashboard-unit-jumps { margin-block-start: .8rem; max-width: 36rem; }
-.dashboard-unit-jumps ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.6rem, 1fr)); gap: .45rem; }
+.dashboard-unit-jumps ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; }.dashboard-unit-jumps li { flex: 0 0 9.6rem; max-width: 100%; }@media (max-width: 480px) { .dashboard-unit-jumps li { flex-basis: calc(50% - .225rem); } }
 .dashboard-unit-jumps a {
   display: flex; flex-direction: column; justify-content: center; gap: .08rem;
   min-height: 56px; padding: .4rem .6rem; border-radius: var(--r-sm);

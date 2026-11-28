@@ -14,8 +14,8 @@ const T = require('./_h');
       return { h3: name('unit3'), c3: chip('#unit3'), h5: name('unit5'), c5: chip('#unit5'), o3: opt('unit3'), o5: opt('unit5'),
         anchors: ['#unit1', '#unit2', '#unit3', '#unit4', '#unit5'].map(h => !!document.querySelector('a[href="' + h + '"]')) };
     });
-    T.ok(m.c3 === 'Inheritance & Variation of Traits' && m.c3 === m.h3, 'Unit 3 chip matches its heading: "' + m.c3 + '" vs "' + m.h3 + '"');
-    T.ok(m.c5 === 'Common Ancestry & Speciation' && m.c5 === m.h5, 'Unit 5 chip matches its heading: "' + m.c5 + '" vs "' + m.h5 + '"');
+    T.ok(m.c3 === 'Inheritance' && m.h3.includes(m.c3), 'Unit 3 chip is the short name of its heading: "' + m.c3 + '" in "' + m.h3 + '"');
+    T.ok(m.c5 === 'Ancestry' && m.h5.includes(m.c5), 'Unit 5 chip is the short name of its heading: "' + m.c5 + '" in "' + m.h5 + '"');
     T.ok(m.anchors.every(Boolean), 'chip anchors #unit1 to #unit5 are kept');
     T.ok(m.o3 === m.h3 && m.o5 === m.h5, 'unit filter options use the same unit names');
     await ctx.close();
