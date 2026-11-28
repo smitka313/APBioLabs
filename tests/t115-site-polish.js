@@ -125,8 +125,9 @@ async function page(browser, server, file, { width = 1366, height = 900, theme =
             return { href: a.getAttribute('href'), text: a.textContent.replace(/\s+/g, ' ').trim(), h: a.getBoundingClientRect().height,
               count, target: !!document.querySelector('#unit' + n), bg: getComputedStyle(a).backgroundColor, border: getComputedStyle(a).borderTopWidth };
           }));
-          const ok = chips.length === 5 && chips.every(c => c.h >= 44 && c.target && c.text.includes(String(c.count) + ' activities') && c.text.length > 12);
-          T.ok(ok, `${theme} ${width} px: five unit chips, each at least 44 px, linking to its unit with its activity count ${JSON.stringify(chips.map(c => c.text))}`);
+          // Chips show the unit number and a short name only (no activity count).
+          const ok = chips.length === 5 && chips.every(c => c.h >= 44 && c.target && /^Unit \d/.test(c.text) && c.text.length > 6);
+          T.ok(ok, `${theme} ${width} px: five unit chips, each at least 44 px, linking to its unit ${JSON.stringify(chips.map(c => c.text))}`);
           const f = await p.evaluate(() => { const a = document.querySelector('.dashboard-unit-jumps a'); a.focus(); const s = getComputedStyle(a); return { vis: a.matches(':focus-visible'), w: parseFloat(s.outlineWidth) }; });
           T.ok(f.vis && f.w >= 2, `${theme} ${width} px: unit chips show a visible focus ring`);
         } finally { await ctx.close(); }
