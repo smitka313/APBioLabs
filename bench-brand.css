@@ -46,8 +46,4 @@
 @media(max-width:420px){.bench-welcome-brand .bench-portal-theme{justify-content:flex-end}}
 @media(max-width:359px){.bench-brandbar .bench-route-nav{margin-inline-start:0}.bench-logo{width:156px}}
 
-/* Site menu: one row of links to the main pages, shared by the course and teacher pages. */
-.bench-site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.1rem 1.1rem;padding-block:.2rem .7rem;font-size:.95rem}
-.bench-site-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.bench-site-nav a[aria-current=page]{font-weight:800;text-decoration-thickness:3px}
-.bench-brandbar-inner > .bench-site-nav{flex:1 1 300px;justify-content:flex-end;padding:0;margin:0}
+
