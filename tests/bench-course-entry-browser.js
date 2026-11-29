@@ -107,7 +107,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
         getComputedStyle(el).borderTopColor!=='rgba(0, 0, 0, 0)';
     }), 'the current course, not the other course, has the filled pill treatment');
     assert.equal(await p.locator('.card .thumb').first().evaluate(el=>getComputedStyle(el).filter.startsWith('brightness')),theme==='Dark');
-    await p.getByRole('link',{name:'OpenSciEd',exact:true}).click();await p.waitForURL('**/openscied-dashboard.html');
+    await p.getByRole('navigation',{name:'Course collections'}).getByRole('link',{name:'OpenSciEd',exact:true}).click();await p.waitForURL('**/openscied-dashboard.html');
     assert.equal(await p.locator('.dashboard-unit.current').count(),5);
     assert.equal(await p.locator('.dashboard-title').evaluate(el=>getComputedStyle(el).fontFamily),courseType);
     assert(await p.locator('#download-openscied-results').evaluate(el=>{
