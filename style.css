@@ -1319,6 +1319,14 @@ html[data-openscied] nav:is(
     text-align: end;
   }
   .bench-activity-bar a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* Sticky course bar on lab and companion pages: it stays at the top, the step bar sits directly under it, and both shrink a little after scrolling. */
+  html { --bar-h: 3.35rem; }
+  html[data-scrolled] { --bar-h: 2.6rem; }
+  .bench-activity-bar { position: sticky; top: 0; z-index: 30; block-size: var(--bar-h); transition: block-size .2s ease; }
+  html[data-scrolled] .bench-activity-home { inline-size: clamp(110px, 30vw, 136px); }
+  html:has(> body > .bench-activity-bar) .step-nav { top: var(--bar-h); transition: top .2s ease; }
+  html:has(> body > .bench-activity-bar) { scroll-padding-top: calc(var(--bar-h) + 4rem); }
+  @media (prefers-reduced-motion: reduce) { .bench-activity-bar, html:has(> body > .bench-activity-bar) .step-nav { transition: none; } }
 
   /* A map stays readable: tone down the base canvas, not its overlaid labels and controls. */
   :root[data-theme="dark"] .mx-map canvas { filter: brightness(.89) saturate(1.05); }
@@ -1440,3 +1448,6 @@ html[data-openscied] nav:is(
   label:has(> input[type="checkbox"]), label.check { padding-block: 6px; }
   td.parts a, .eg a { padding-inline: 6px; }
 }
+
+/* Time to finish, shown in the lab header: a bolder badge so teachers see it first. */
+.tags .tag--time { font-weight: 700; border-color: var(--accent); }

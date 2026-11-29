@@ -6,6 +6,14 @@
   var base = new URL('.', script.src);
 
   function linkTo(path) { return new URL(path, base).href; }
+  // The course bar shrinks a little once the page is scrolled (style.css uses html[data-scrolled]).
+  function trackScroll() {
+    var root = document.documentElement, ticking = false;
+    function update() { ticking = false; root.toggleAttribute('data-scrolled', window.scrollY > 40); }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+  trackScroll();
   function activityMasthead() {
     var slug = location.pathname.split('/').filter(Boolean).pop() || '';
     var ap = /^lab(?:0[1-9]|1[0-3])(?:\.html)?$/i.test(slug);
