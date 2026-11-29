@@ -28,7 +28,7 @@ def url(filename):
 
 def page_specs():
     specs = {
-        'index.html': ('Biology Lab Bench | AP Biology and OpenSciEd',
+        'index.html': ('Biology Lab Bench | Interactive AP & OpenSciEd Biology Investigations',
                        'Choose free AP Biology virtual labs or interactive OpenSciEd high school biology companion activities. No account required.',
                        'Biology Lab Bench'),
         'ap-biology.html': ('Free AP Biology Virtual Labs | Biology Lab Bench',
