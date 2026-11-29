@@ -508,7 +508,7 @@
         const quiz = L.prelab.map(([q, pMiss]) => ({ q, answer: '', status: rnd() < .04 ? 'Not answered' : rnd() < pMiss ? 'Incorrect' : 'Correct' }));
         if (rnd() < .8) krs.push({ id: 'confidence', label: 'Confidence', unit: '', part: '', value: rnd() < .35 ? 3 : rnd() < .6 ? 2 : 1, t: 3 });
         if (L.frq) krs.push({ id: 'frq-score', label: 'FRQ self-score', unit: 'of 4', part: '', value: Math.max(0, Math.min(4, Math.round(2.6 + norm()))), t: 2 });
-        made.push({ app: 'aplab', v: 1, lab: L.lab, title: L.title + ' — AP Bio Lab Bench', labTitle: L.title, savedAt: new Date(Date.now() - Math.floor(rnd() * 9) * 864e5 - 36e5).toISOString(), exportedAt: null, student: { name, period }, dataset: 1, data: {}, keyResults: krs,
+        made.push({ app: 'aplab', v: 1, lab: L.lab, title: L.title + ' — Biology Lab Bench', labTitle: L.title, savedAt: new Date(Date.now() - Math.floor(rnd() * 9) * 864e5 - 36e5).toISOString(), exportedAt: null, student: { name, period }, dataset: 1, data: {}, keyResults: krs,
           quizzes: [{ id: 'prelab', right: quiz.filter(q => q.status === 'Correct').length, total: quiz.length, questions: quiz }], parts: { done, total: L.parts } });
       }
       // Two students with the same Dataset ID (a copied progress file), and two with identical key results (copied numbers)

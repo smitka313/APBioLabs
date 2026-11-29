@@ -55,7 +55,7 @@ const PAGES = 'https://smitka313.github.io/APBioLabs/';
   /* ---- 2. setup -> display ---- */
   console.log('setup and display');
   let ctx = await mk(); let p = await go(ctx, 'lab05');
-  ok(await p.title() === 'Projector Mode — AP Bio Lab Bench', 'title');
+  ok(await p.title() === 'Projector Mode — Biology Lab Bench', 'title');
   ok(await p.inputValue('#lab') === 'lab05', '#lab05 hash preselects the lab');
   ok(await p.locator('#lab option').count() === 13, 'lab picker has 13 labs');
   ok(await p.locator('#parts input').count() === D[4].parts.length, 'part list matches the lab');
