@@ -21,8 +21,12 @@ for (const f of files) {
   const p = f.path, lines = f.lines;
   if (!p) { bump('full'); continue; }
   if (/^(docs\/|.*\.(md|txt)$)/.test(p)) continue;
+  // The homepage stylesheet is loaded only by index.html and privacy-help.html, so its changes get the UI lane.
+  if (p === 'bench-welcome.css') { bump('ui'); continue; }
   if (p === 'style.css' || /\.css$/.test(p)) { bump('standard'); continue; }
-  if (/^lab\d\d\.html$/.test(p)) {
+  // Images and video carry no code. Anything else under assets/ (SVG can carry script) stays broad.
+  if (/^assets\/(?!openscied-)[^/]+\.(?:webp|jpe?g|png|mp4)$/i.test(p)) continue;   // OpenSciEd assets keep their own rule below
+  if (/^(lab\d\d|index)\.html$/.test(p)) {
     // Never classify changes to inline scripts or styles as copy/UI changes.
     const read = ref => cp.execFileSync('git', ['show', ref + ':' + p], { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
     let before, after;
@@ -31,7 +35,21 @@ for (const f of files) {
     if (JSON.stringify(blocks(before)) !== JSON.stringify(blocks(after))) { bump('full'); continue; }
     const allowed = /^(?:p|li|h[1-6]|span|strong|em|b|i|small|sub|sup|ol|ul|div|details|summary|a)$/i;
     const unsafe = /\bon\w+\s*=|javascript:|\$\{|<\/?(?:script|style|iframe|form|input|button|select|textarea|canvas|svg)\b/i;
-    const classifyLine = x => {
+    // The homepage has its own rules: it may add section, figure, image and video markup, and a
+    // preview's inline --ratio custom property, but no event handlers, inline styles, or scripts.
+    const homeAllowed = /^(?:p|li|h[1-6]|span|strong|em|b|i|small|sub|sup|ol|ul|div|details|summary|a|section|figure|figcaption|img|video|source|nav)$/i;
+    const homeLine = x => {
+      if (unsafe.test(x)) return 'full';
+      const scrubbed = x.replace(/\sstyle="--ratio:[^"]*"/g, '');
+      if (/\b(?:style|contenteditable|tabindex|autofocus)\s*=/i.test(scrubbed)) return 'full';
+      if (/\bsrc\s*=/i.test(scrubbed) && !/<(?:img|source|video)\b/i.test(scrubbed)) return 'full';
+      const tags = [...scrubbed.matchAll(/<\/?([a-z][\w-]*)\b([^>]*)>/gi)];
+      if (tags.some(m => !homeAllowed.test(m[1]))) return 'full';
+      if (/<|>/.test(scrubbed.replace(/<\/?[a-z][\w-]*\b[^>]*>/gi, ''))) return 'full';
+      if (tags.some(m => /^(?:details|summary|div|ol|ul|a|nav)$/i.test(m[1]))) return 'ui';
+      return 'quick';
+    };
+    const classifyLine = p === 'index.html' ? homeLine : x => {
       if (unsafe.test(x)) return 'full';
       const tags = [...x.matchAll(/<\/?([a-z][\w-]*)\b([^>]*)>/gi)];
       if (tags.some(m => !allowed.test(m[1]) || /\b(?:style|src|contenteditable|tabindex|autofocus)\s*=/.test(m[2]))) return 'full';
