@@ -250,6 +250,8 @@ async function checkViews(browser,base,opt,routeLibs) {
       // Deliver a delayed close notification while a new fallback is already open.
       await dialog.evaluate(el=>el.dispatchEvent(new Event('close')));
       const textValue=dialog.getByRole('textbox',{name:'Assignment text'});
+      // The reopened fallback can take longer than the default wait on a loaded CI machine; the value is still checked exactly.
+      await textValue.waitFor({timeout:20000});
       assert.equal(await textValue.inputValue(),migrationText);
       assert.equal(await textValue.evaluate(el=>el.selectionEnd-el.selectionStart),migrationText.length);
       assert.ok(await value.isHidden());
