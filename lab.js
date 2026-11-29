@@ -2964,7 +2964,7 @@
       navProgressEl.hidden = !parts;
       navProgressEl.tabIndex = parts ? 0 : -1;
       navProgressEl.setAttribute('aria-label', `Progress status: ${fullStatus}. Activate to view full details.`);
-      navProgressEl.innerHTML = `<span class="np-long">${started ? 'Started' : `${complete} of ${parts} parts done`}</span><span class="np-short">${started ? 'Started' : `${complete} of ${parts} done`}</span>` + (pt ? `<span class="np-part"> · ${esc(pt)}</span>` : '');
+      navProgressEl.innerHTML = `<span class="np-long">${started ? 'Started' : `${complete} of ${parts} parts done`}</span><span class="np-short">${started ? 'Started' : `${complete} of ${parts} done`}</span>`;  // the part name is in the title and the details, not cut off on the button
       navProgressEl.title = fullStatus;
       $('.nav-progress-full', navProgressDetailEl).textContent = fullStatus;
       if (!parts) setNavProgressExpanded(false);
