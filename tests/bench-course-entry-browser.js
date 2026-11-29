@@ -63,7 +63,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     assert.match(await p.getByRole('heading',{level:1}).textContent(),/Choose your course/);
     assert.equal(await p.locator('.bench-choice').count(),2);assert.equal(await p.locator('.bench-choice-art').count(),2);
     const guides=await p.locator('.bench-guide').evaluateAll(l=>l.map(a=>a.getAttribute('href')));
-    assert.deepEqual(guides,['teachers.html','openscied-teacher-guide.html']);
+    assert.deepEqual(guides,['teacher-hub.html','openscied-teacher-guide.html']); // owner decision: the AP teacher link goes to the Teacher Hub
     await p.locator('.bench-choice-art').evaluateAll(list=>Promise.all(list.map(i=>i.decode())));
     const cellCard=p.locator('.bench-os-art');
     assert.equal(await cellCard.getAttribute('src'),'assets/bench-welcome-cell.svg');
