@@ -115,7 +115,8 @@
     if(!timer)return;
     clearInterval(timer);timer=0;
     setPlaybackUI(false);
-    showDraft(state.month);
+    // Stay on the month the student was writing about; autoplay may have moved the map on.
+    showDraft(editorMonth()??state.month);
     renderNoteProgress();
   }
   function pauseForObservation(){
@@ -352,7 +353,13 @@
     view('field');
     observation.focus();
   });
-  observation.addEventListener('input',()=>{if(timer)return;keepDraft();renderNoteProgress();save();});
+  // Keep the draft even during autoplay: pause() reloads the field from the saved draft, so a draft that was
+  // typed while playing and not kept would be erased when the student pauses to record it.
+  observation.addEventListener('input',()=>{
+    // A note typed before any pause has no month yet: attach it to the month on screen, then keep it.
+    if(editorMonth()===null)observation.dataset.editorMonth=String(state.month);
+    keepDraft();if(timer)return;renderNoteProgress();save();
+  });
   $('#record').onclick=()=>{
     pauseForObservation();
     const field=observation,month=editorMonth(),feedback=$('#month-note-status');
