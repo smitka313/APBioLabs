@@ -157,7 +157,35 @@ async function axeAudit(p, label) {
     });
     return res.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }));
   });
+  if (violations.length) await saveAxeDiagnostics(p, label, violations);
   check(violations.length === 0, label + ': axe ' + JSON.stringify(violations));
+}
+
+// Diagnostics only (no assertion change): when axe reports a violation, save the flagged elements' boxes and styles,
+// the page's font and layout state, and a full-page screenshot, so a CI failure can be read without rerunning it.
+async function saveAxeDiagnostics(p, label, violations) {
+  const dir = SHOTS || path.join(__dirname, '..', 'test-artifacts', 'carrying-capacity');
+  await fs.mkdir(dir, { recursive: true });
+  const safe = label.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+  const info = await p.evaluate(violations => {
+    const pick = sel => {
+      const e = document.querySelector(sel);
+      if (!e) return { selector: sel, missing: true };
+      const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+      return { selector: sel, box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
+        display: cs.display, visibility: cs.visibility, opacity: cs.opacity, fontSize: cs.fontSize, fontFamily: cs.fontFamily.slice(0, 60),
+        text: (e.textContent || '').trim().slice(0, 60), html: e.outerHTML.slice(0, 160),
+        parentBox: (() => { const pr = e.parentElement.getBoundingClientRect(); return [Math.round(pr.left), Math.round(pr.top), Math.round(pr.width), Math.round(pr.height)]; })() };
+    };
+    return {
+      viewport: [innerWidth, innerHeight], scrollY: Math.round(scrollY), readyState: document.readyState,
+      fonts: document.fonts.status, theme: document.documentElement.dataset.theme || null,
+      violations: violations.map(v => ({ id: v.id, targets: v.nodes.map(sel => [].concat(sel).join(' ')).map(pick) }))
+    };
+  }, violations);
+  await fs.writeFile(path.join(dir, 'axe-' + safe + '.json'), JSON.stringify(info, null, 2));
+  await p.screenshot({ path: path.join(dir, 'axe-' + safe + '.png'), fullPage: true, animations: 'disabled', timeout: 7000 }).catch(() => {});
+  console.log('diagnostics saved: ' + path.join(dir, 'axe-' + safe + '.json') + ' ' + JSON.stringify(info.violations.map(v => v.targets.map(t => [t.selector, t.box, t.fontSize]))));
 }
 
 async function withPage(browser, cfg, work) {
