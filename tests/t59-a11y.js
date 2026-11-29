@@ -91,7 +91,7 @@ const focusInfo = p => p.evaluate(() => {
   const cs = getComputedStyle(e), r = e.getBoundingClientRect();
   const visible = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 1) || (cs.boxShadow && cs.boxShadow !== 'none');
   const nav = document.querySelector('.step-nav'), nb = nav ? nav.getBoundingClientRect().bottom : 0;
-  const stickyNav = nav && getComputedStyle(nav).position === 'sticky' && !nav.contains(e) && !e.closest('.lab-header') && !e.matches('a.skip-link');
+  const stickyNav = nav && getComputedStyle(nav).position === 'sticky' && !nav.contains(e) && !e.closest('.lab-header') && !e.closest('.bench-activity-bar') && !e.matches('a.skip-link');   // the course bar sits above the step bar, so its links are never under it
   return { name: (e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : '')) + ' "' + (e.textContent || e.value || '').trim().slice(0, 20) + '"',
     visible, obscured: !!stickyNav && r.bottom <= nb + 1 && r.height > 0, fv: e.matches(':focus-visible') };
 });
