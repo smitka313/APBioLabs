@@ -51,3 +51,6 @@
 .bench-site-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .bench-site-nav a[aria-current=page]{font-weight:800;text-decoration-thickness:3px}
 .bench-brandbar-inner > .bench-site-nav{flex:1 1 300px;justify-content:flex-end;padding:0;margin:0}
+
+/* Phones: the homepage menu gets its own full-width row under the logo, so its links never squeeze together. */
+@media (max-width: 700px){ .bench-brandbar-inner > .bench-site-nav{order:3;flex-basis:100%;justify-content:flex-start} }
