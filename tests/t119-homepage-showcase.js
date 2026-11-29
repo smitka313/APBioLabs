@@ -37,6 +37,24 @@ const stub = pg => pg.route(/gc\.zgo\.at|fonts\.(googleapis|gstatic)\.com/, r =>
       T.ok(!over, `homepage has no sideways scroll at ${width} px ${dark ? 'dark' : 'light'}`);
       await ctx.close();
     }
+    // 2b. The walkthrough has a poster, a text transcript it points to, and a playable MP4.
+    {
+      const ctx = await T.ctxFor(browser, { width: 1366, height: 900 }), p = await ctx.newPage();
+      await stub(p); await p.goto(server.url + 'index.html'); await p.waitForTimeout(300);
+      const v = await p.evaluate(() => {
+        const el = document.querySelector('.bench-why video');
+        if (!el) return null;
+        const note = document.getElementById(el.getAttribute('aria-describedby'));
+        return { src: el.querySelector('source')?.getAttribute('src'), poster: el.getAttribute('poster'), note: (note?.textContent || '').length, sound: /no sound/i.test(note?.textContent || '') };
+      });
+      T.ok(!!v && v.note > 80 && v.sound, 'the walkthrough video has a text transcript that says it has no sound');
+      T.ok(!!v && v.poster && v.src, 'the walkthrough video has a poster image and an MP4 source');
+      if (v && v.src) {
+        const ok = await p.evaluate(async src => (await fetch(src)).ok, v.src);
+        T.ok(ok, 'the MP4 file can be fetched');
+      }
+      await ctx.close();
+    }
     // 3. The lab time badge is bold (700) so it stands out in the lab header.
     {
       const ctx = await T.ctxFor(browser, { width: 1366, height: 900 }), p = await ctx.newPage();
