@@ -269,6 +269,13 @@ jobs:
         run: |
           export NODE_PATH="$PWD/node_modules"
           node tests/t98-webkit-b2-burn.js
+      - name: Run t98-webkit-homepage-showcase (iPhone-sized homepage screenshots)
+        if: matrix.part == 'pages'
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          export NODE_PATH="$PWD/node_modules"
+          node tests/t98-webkit-homepage-showcase.js
       - name: Upload screenshots
         if: always() && matrix.part == 'pages'
         uses: actions/upload-artifact@v4
