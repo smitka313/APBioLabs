@@ -1440,3 +1440,6 @@ html[data-openscied] nav:is(
   label:has(> input[type="checkbox"]), label.check { padding-block: 6px; }
   td.parts a, .eg a { padding-inline: 6px; }
 }
+
+/* Time to finish, shown in the lab header: a bolder badge so teachers see it first. */
+.tags .tag--time { font-weight: 700; border-color: var(--accent); }

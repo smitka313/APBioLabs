@@ -33,3 +33,16 @@
 .bench-quick-choose{display:none;grid-template-columns:1fr 1fr;gap:12px;max-width:34rem;margin-top:0;padding-bottom:clamp(.9rem,2.5vw,1.4rem)}
 @media (max-width:900px){.bench-quick-choose{display:grid}}
 .bench-quick-choose a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-align:center}
+
+/* "Why these labs are different" (homepage): a short checklist beside two screenshots. */
+.bench-why{padding-block:clamp(2.5rem,6vw,4rem);border-top:1px solid var(--line)}
+.bench-why-grid{display:grid;gap:2rem;align-items:start}
+@media(min-width:900px){.bench-why-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:3rem}}
+.bench-why h2{margin-block:.25rem .6rem}
+.bench-why ul{list-style:none;padding:0;margin:1.25rem 0 0;display:grid;gap:.85rem}
+.bench-why li{position:relative;padding-inline-start:1.7rem;line-height:1.5}
+.bench-tick{position:absolute;inset-inline-start:0;top:0;color:var(--accent);font-weight:800;font-size:1.1rem;line-height:1.5}
+.bench-why-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.5rem}
+.bench-why-figure{margin:0;display:grid;gap:.5rem}
+.bench-why-figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.bench-why-figure figcaption{font-size:.9rem;color:var(--muted);margin-bottom:.75rem}
