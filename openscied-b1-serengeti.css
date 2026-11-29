@@ -493,3 +493,9 @@
 .sg-board-header > div {min-width:0;}
 .sg-board-header .sg-model-tag {flex:none;}
 .sg-stat span,#sg-finish-totals>p {white-space:normal;overflow-wrap:break-word;}
+
+/* The page nav is a direct child of <body> (sticky below the course bar for the whole page). It keeps the
+   header's width, text colour and hover style, which it used to get from being inside .sg-header. */
+.sg-top{width:min(100% - 2.4rem,100rem);margin-inline:auto;background:var(--sg-paper);color:var(--sg-ink)}
+.sg-top a,.sg-top button{color:var(--sg-ink)}
+.sg-top button:hover{background:var(--sg-accent-soft);color:var(--sg-accent-text)}

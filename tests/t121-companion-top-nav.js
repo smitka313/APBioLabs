@@ -1,5 +1,6 @@
 /* OpenSciEd companion pages with their own top navigation (carrying capacity, migration, Serengeti):
    the page's nav must not slide under the sticky course bar while the page scrolls (audit follow-up to #324).
+   Scrolls the whole page: the nav must stay clear of the bar all the way down, not only at the top.
    Checks fail on the old code, where the nav scrolls under the bar.
    Run: NODE_PATH=$(npm root -g) node tests/t121-companion-top-nav.js */
 const T = require('./_h');
@@ -17,7 +18,7 @@ const PAGES = [
         const ctx = await T.ctxFor(browser, { width, height, dark }), p = await ctx.newPage();
         await stub(p); await p.goto(server.url + file); await p.waitForTimeout(500);
         const samples = [];
-        for (const y of [0, 20, 40, 60, 120]) {
+        for (const y of [0, 20, 40, 60, 120, 300, 600, 1000, 1500, 2500]) {
           await p.evaluate(v => window.scrollTo(0, v), y); await p.waitForTimeout(250);
           samples.push(await p.evaluate(s => {
             const bar = document.querySelector('.bench-activity-bar'), nav = document.querySelector(s);

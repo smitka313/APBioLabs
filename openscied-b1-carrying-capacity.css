@@ -91,3 +91,7 @@
 #cc-writing-late table{margin-bottom:.55rem}
 #cc-writing-late caption,#cc-writing-field-data caption{text-align:start;font-weight:700;font-size:.78rem}
 #cc-writing-field-data details{border-bottom:0}
+
+/* The page nav is a direct child of <body> (so it can stick below the course bar for the whole page);
+   it keeps the same width and side padding that the header used to give it. */
+body.cc > .cc-top{max-width:1480px;margin-inline:auto;padding-inline:clamp(13px,3vw,44px)}
