@@ -29,8 +29,10 @@ function draw(page, initial, tracking=true) {
  const credit=create('p');credit.append(link);footer.append(credit);
  if(initial){const p=create('p');p.textContent=initial;footer.append(p);}
  body.append(skip,create('main'),footer);
+ const documentElement={attrs:{},toggleAttribute(k,on){if(on)this.attrs[k]=''; else delete this.attrs[k];}};
  const document={
   readyState:'complete',currentScript:{src:'https://example.test/course/bench-footer.js'},
+  documentElement,
   body,head,createElement:create,
   createTreeWalker(p){let once=false;return {nextNode(){if(once||!p.nodeValue)return null;once=true;return p;}};},
   querySelector(sel){
@@ -39,7 +41,9 @@ function draw(page, initial, tracking=true) {
    return null;
   }
  };
- vm.runInNewContext(script,{document,location:{pathname:'/course/'+page},URL,NodeFilter:{SHOW_TEXT:4}});
+ // A browser-only shim for the scroll tracker added to bench-footer.js: the sandbox has no window.
+ const window={scrollY:0,addEventListener(){}};
+ vm.runInNewContext(script,{document,window,requestAnimationFrame:f=>f(),location:{pathname:'/course/'+page},URL,NodeFilter:{SHOW_TEXT:4}});
  return {body,footer,link};
 }
 const privacy='This site counts page visits without cookies. Student names and answers stay in this browser unless you choose to share them.';
