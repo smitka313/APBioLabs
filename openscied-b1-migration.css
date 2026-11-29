@@ -144,3 +144,8 @@
 /* Let the evidence badge move to the next line instead of splitting its words. */
 #evidence > .mx-section-head { flex-wrap: wrap; }
 .mx .mx-evidence-badge { flex: 0 0 auto; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+
+/* The page nav is a direct child of <body> (sticky below the course bar for the whole page);
+   it keeps the same width and side padding that the header used to give it. */
+.mx > .mx-top{max-width:1640px;margin-inline:auto;padding-inline:clamp(14px,3vw,48px)}
+@media(max-width:480px){.mx > .mx-top{padding-inline:12px}}

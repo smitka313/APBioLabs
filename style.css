@@ -1325,6 +1325,9 @@ html[data-openscied] nav:is(
   .bench-activity-bar { position: sticky; top: 0; z-index: 30; block-size: var(--bar-h); transition: block-size .2s ease; }
   html[data-scrolled] .bench-activity-home { inline-size: clamp(110px, 30vw, 136px); }
   html:has(> body > .bench-activity-bar) .step-nav { top: var(--bar-h); transition: top .2s ease; }
+  /* Companion pages with their own top navigation: that nav sticks just below the course bar,
+     so it never slides under it while the page scrolls (the two controls would overlap). */
+  html:has(> body > .bench-activity-bar) :is(.cc-top, .mx-top, .sg-top) { position: sticky; top: var(--bar-h); z-index: 29; background: var(--bg); transition: top .2s ease; }
   html:has(> body > .bench-activity-bar) { scroll-padding-top: calc(var(--bar-h) + 4rem); }
   @media (prefers-reduced-motion: reduce) { .bench-activity-bar, html:has(> body > .bench-activity-bar) .step-nav { transition: none; } }
 
