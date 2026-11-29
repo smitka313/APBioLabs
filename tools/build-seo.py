@@ -126,7 +126,7 @@ def page_specs():
         number = lab['id']
         # Reports, progress files and the teacher dashboard reuse the document
         # title. Preserve their numbered-lab convention while improving search copy.
-        specs[f'lab{number:02}.html'] = (f'Lab {number} · ' + lab['searchTitle'] + ' — AP Bio Lab Bench',
+        specs[f'lab{number:02}.html'] = (f"AP Biology {lab['searchTitle'].removesuffix(' Virtual Lab')} Virtual Lab (Lab {number}) | Biology Lab Bench",
                                         lab['description'], lab['title'])
         topic = lab['searchTitle'].removesuffix(' Virtual Lab')
         specs[f'directions-lab{number:02}.html'] = (

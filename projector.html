@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="robots" content="noindex">
-<title>Projector Mode — AP Bio Lab Bench</title>
+<title>Projector Mode — Biology Lab Bench</title>
 <meta name="description" content="Teacher projector view for the Biology Lab Bench: today's parts, a big timer, safety reminders and a QR code to the lab.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -252,7 +252,7 @@
     var url = baseUrl() + l.id + '.html#' + ps[0].slug;
     $('d-url').textContent = url.replace(/^https?:\/\//, ''); $('d-url').setAttribute('data-url', url);
     drawQr(url);
-    document.title = l.title + ' — Projector Mode — AP Bio Lab Bench';
+    document.title = l.title + ' — Projector Mode — Biology Lab Bench';
   }
 
   /* ---------- timer (clock-based so it stays right if the tab is throttled) ---------- */
@@ -320,7 +320,7 @@
     $('display').hidden = true;
     $('setup').hidden = false;
     skip.setAttribute('href', '#setup');
-    document.title = 'Projector Mode — AP Bio Lab Bench';
+    document.title = 'Projector Mode — Biology Lab Bench';
     $('start').focus();
   }
   $('form').addEventListener('submit', function (e) { e.preventDefault(); start(); });

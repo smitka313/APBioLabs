@@ -108,8 +108,9 @@ class SearchContracts(unittest.TestCase):
                               (ROOT / filename).read_text())
                 self.assertEqual(len(p.titles), 1)
                 if re.fullmatch(r'lab\d\d\.html', filename):
-                    self.assertTrue(p.titles[0].startswith('Lab ' + str(int(filename[3:5])) + ' · '))
-                    self.assertTrue(p.titles[0].endswith(' — AP Bio Lab Bench'))
+                    self.assertTrue(p.titles[0].startswith('AP Biology '))
+                    self.assertIn(' Virtual Lab (Lab ' + str(int(filename[3:5])) + ') | ', p.titles[0])
+                    self.assertTrue(p.titles[0].endswith(' | Biology Lab Bench'))
                 self.assertEqual(len(p.canonicals), 1)
                 self.assertEqual(len(p.meta['description']), 1)
                 canonical = p.canonicals[0]

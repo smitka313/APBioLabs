@@ -33,7 +33,7 @@
             "Chi-square"
           ],
           "searchTitle": "Hardy-Weinberg Virtual Lab",
-          "description": "Model Hardy-Weinberg equilibrium in a free AP Biology virtual lab. Investigate allele frequencies, natural selection, mutation, migration, and genetic drift."
+          "description": "AP Biology Hardy-Weinberg simulator: model equilibrium in a free virtual lab. Investigate allele frequencies, natural selection, mutation, migration, and drift."
         },
         {
           "id": 3,
@@ -70,7 +70,7 @@
             "SA:V"
           ],
           "searchTitle": "Diffusion and Osmosis Virtual Lab",
-          "description": "Explore diffusion and osmosis in a free AP Biology virtual lab using agar cubes, dialysis bags, potato cores, plasmolysis, and water-potential calculations."
+          "description": "AP Biology osmosis virtual lab: explore diffusion and osmosis with agar cubes, dialysis bags, potato cores, and water-potential calculations. Free."
         },
         {
           "id": 5,
@@ -100,7 +100,7 @@
             "Slope"
           ],
           "searchTitle": "Cellular Respiration Virtual Lab",
-          "description": "Measure cellular respiration in a free AP Biology virtual lab. Use simulated respirometers and gas sensors to compare seeds, temperature, and respiration rates."
+          "description": "AP Biology cellular respiration simulation: measure respiration with simulated respirometers and gas sensors. Compare seeds and temperature. Free."
         }
       ]
     },
@@ -204,7 +204,7 @@
             "Chi-square"
           ],
           "searchTitle": "Fruit Fly Behavior Virtual Lab",
-          "description": "Explore fruit fly behavior in a free AP Biology virtual lab. Investigate geotaxis and choice chambers, design controlled trials, and analyze chi-square results."
+          "description": "AP Biology chi-square lab: fruit fly geotaxis and choice chambers. Design controlled trials and analyze chi-square results in a free virtual lab."
         },
         {
           "id": 13,
