@@ -179,6 +179,9 @@ async function checkViews(browser,base,opt,routeLibs) {
       'assignment path should not autofill an identity');
     await go(HUB+'#openscied');
     await migrationCard.locator('[data-assignment]').click();
+    // The field is in the HTML before the page's script starts. The script clears it when it first renders the
+    // editor, so wait for that first render before typing; otherwise a slow start erases the note.
+    await page.waitForFunction(() => document.getElementById('observation')?.hasAttribute('data-editor-month'));
     await page.locator('#observation').fill(note);
     await page.locator('#record').click();
     await page.waitForFunction(({key,note})=>JSON.parse(localStorage.getItem(key)||'null')?.notes?.some(n=>n.observation===note),{key:KEY,note});
