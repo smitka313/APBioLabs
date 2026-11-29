@@ -48,3 +48,5 @@
 .bench-why-figure figcaption{font-size:.9rem;color:var(--muted);margin-bottom:.75rem}
 .bench-why-figure video{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#000}
 .bench-tour-note{font-size:.9rem;color:var(--muted);margin:.5rem 0 0}
+.bench-shot{position:relative;aspect-ratio:var(--ratio);border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.bench-shot img,.bench-shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;border:0;border-radius:0}
