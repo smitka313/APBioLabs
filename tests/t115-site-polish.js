@@ -243,7 +243,7 @@ async function page(browser, server, file, { width = 1366, height = 900, theme =
         const { ctx, p } = await page(browser, server, file, { width, height: 844 });
         try {
           const m = await p.evaluate(() => ({
-            footer: (document.querySelector('footer.site-footer .credit, footer.site-footer strong') || {}).textContent || '',
+            footer: (document.querySelector('footer.site-footer') || {}).innerText || '',
             over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             body: document.body.innerText
           }));
