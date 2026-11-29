@@ -175,7 +175,15 @@ async function saveAxeDiagnostics(p, label, violations) {
       return { selector: sel, box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
         display: cs.display, visibility: cs.visibility, opacity: cs.opacity, fontSize: cs.fontSize, fontFamily: cs.fontFamily.slice(0, 60),
         text: (e.textContent || '').trim().slice(0, 60), html: e.outerHTML.slice(0, 160),
-        parentBox: (() => { const pr = e.parentElement.getBoundingClientRect(); return [Math.round(pr.left), Math.round(pr.top), Math.round(pr.width), Math.round(pr.height)]; })() };
+        parentBox: (() => { const pr = e.parentElement.getBoundingClientRect(); return [Math.round(pr.left), Math.round(pr.top), Math.round(pr.width), Math.round(pr.height)]; })(),
+        // Other clickable things within 12 px of this one (the 24 px spacing rule), and what is stacked on its centre.
+        nearby: [...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')].filter(o => {
+          if (o === e) return false;
+          const q = o.getBoundingClientRect();
+          return q.width > 0 && q.height > 0 && q.left < r.right + 12 && q.right > r.left - 12 && q.top < r.bottom + 12 && q.bottom > r.top - 12;
+        }).slice(0, 8).map(o => { const q = o.getBoundingClientRect(); return [o.tagName.toLowerCase() + (o.className && typeof o.className === 'string' ? '.' + o.className.trim().split(/\s+/)[0] : '') + ' ' + (o.textContent || '').trim().slice(0, 30), Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]; }),
+        stackAtCentre: document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).slice(0, 5).map(o => o.tagName.toLowerCase() + (o.className && typeof o.className === 'string' ? '.' + o.className.trim().split(/\s+/)[0] : '') + ' ' + (o.id ? '#' + o.id : ''))
+      };
     };
     return {
       viewport: [innerWidth, innerHeight], scrollY: Math.round(scrollY), readyState: document.readyState,
@@ -185,7 +193,7 @@ async function saveAxeDiagnostics(p, label, violations) {
   }, violations);
   await fs.writeFile(path.join(dir, 'axe-' + safe + '.json'), JSON.stringify(info, null, 2));
   await p.screenshot({ path: path.join(dir, 'axe-' + safe + '.png'), fullPage: true, animations: 'disabled', timeout: 7000 }).catch(() => {});
-  console.log('diagnostics saved: ' + path.join(dir, 'axe-' + safe + '.json') + ' ' + JSON.stringify(info.violations.map(v => v.targets.map(t => [t.selector, t.box, t.fontSize]))));
+  console.log('diagnostics: ' + JSON.stringify(info.violations.map(v => v.targets.map(t => ({ selector: t.selector, box: t.box, fontSize: t.fontSize, nearby: t.nearby, stackAtCentre: t.stackAtCentre }))), null, 1));
 }
 
 async function withPage(browser, cfg, work) {
