@@ -251,7 +251,12 @@ async function checkViews(browser,base,opt,routeLibs) {
       await dialog.evaluate(el=>el.dispatchEvent(new Event('close')));
       const textValue=dialog.getByRole('textbox',{name:'Assignment text'});
       // The reopened fallback can take longer than the default wait on a loaded CI machine; the value is still checked exactly.
-      await textValue.waitFor({timeout:20000});
+      try { await textValue.waitFor({timeout:20000}); }
+      catch (err) {
+        // Diagnostics only: what the dialog looks like when the text box never appears.
+        console.log('t150 diagnostics: ' + JSON.stringify(await dialog.evaluate(el => ({ open: el.open ?? null, html: el.outerHTML.slice(0, 900), textbox: [...el.querySelectorAll('textarea,input')].map(x => ({ tag: x.tagName, hidden: x.hidden, name: x.getAttribute('aria-label') || x.labels?.[0]?.textContent, value: (x.value || '').slice(0, 40) })) })).catch(e => 'dialog missing: ' + e.message)));
+        throw err;
+      }
       assert.equal(await textValue.inputValue(),migrationText);
       assert.equal(await textValue.evaluate(el=>el.selectionEnd-el.selectionStart),migrationText.length);
       assert.ok(await value.isHidden());
