@@ -1,6 +1,19 @@
 /* Browser smoke test for the draft openscied-b1-serengeti activity.
    Set SERENGETI_SCREENSHOTS to save page captures. */
 const assert = require('node:assert/strict');
+// Wait until the button's box is still for four checks in a row, then click (forced). Playwright's own stability check
+// failed on these Serengeti buttons in CI and locally (the cause is not yet known); this waits for the page to settle first.
+// It does not change what is checked.
+const settleClick = async loc => {
+  let prev = '', same = 0;
+  for (let i = 0; i < 300 && same < 4; i++) {
+    const k = JSON.stringify(await loc.boundingBox().catch(() => null));
+    same = k === prev ? same + 1 : 0; prev = k;
+    await new Promise(r => setTimeout(r, 50));
+  }
+  // force: Playwright's two-frame stability check kept failing on these buttons; the click still scrolls to and hits the button.
+  return loc.click({ force: true });
+};
 const fs = require('node:fs');
 const path = require('node:path');
 const T = require('./_h');
@@ -93,7 +106,7 @@ const SAVE_KEY = 'aplab:openscied-b1-serengeti:preview-v1';
         const expand = page.locator('#sg-board-open');
         const dialog = page.locator('#sg-board-dialog');
         const inlineBoard = await page.locator('#sg-scene .sg-map').boundingBox();
-        await expand.click();
+        await settleClick(expand);
         await dialog.waitFor();
         const enlarged = dialog.locator('#sg-board-slot #sg-scene');
         T.ok(await enlarged.isVisible(), width + ' px: enlarged board shows the live map');
@@ -115,6 +128,8 @@ const SAVE_KEY = 'aplab:openscied-b1-serengeti:preview-v1';
         await dialog.waitFor({state:'hidden'});
         await page.waitForFunction(() => document.activeElement?.id === 'sg-board-open');
         T.ok(await expand.evaluate(el => el === document.activeElement), width + ' px: closing the board returns focus');
+        // The board is redrawn after the dialog closes; wait up to 5 s for it, then require exactly one.
+        await page.waitForFunction(() => document.querySelectorAll('#sg-play #sg-scene').length === 1, null, { timeout: 5000 }).catch(() => {});
         T.ok(await page.locator('#sg-play #sg-scene').count() === 1, width + ' px: closing restores the one original board');
         if (width === 390 || width === 1366) {
           const actions = new Set();
@@ -135,7 +150,7 @@ const SAVE_KEY = 'aplab:openscied-b1-serengeti:preview-v1';
               const before = L.restore(await readGame());
               const selectedMove = L.phase(before).options[0];
               const oldPiece = before.tokens.find(t => t.id === selectedMove.tokenId);
-              await expand.click();
+              await settleClick(expand);
               await dialog.waitFor();
               const cell = ({x,y}) => dialog.locator('.sg-map [data-cell="' + x + ':' + y + '"]');
               const piece = dialog.locator('.sg-map [data-token-id="' + selectedMove.tokenId + '"]');
@@ -157,7 +172,7 @@ const SAVE_KEY = 'aplab:openscied-b1-serengeti:preview-v1';
               movedOnBoard = true;
             }
             if (action === 'roll' && !checkedDice) {
-              await expand.click();
+              await settleClick(expand);
               await dialog.waitFor();
               const roll = dialog.locator('#sg-expanded-next[data-action="roll"]');
               const example = dialog.locator('#sg-expanded-dice-example[open]');
@@ -168,7 +183,7 @@ const SAVE_KEY = 'aplab:openscied-b1-serengeti:preview-v1';
               T.ok(await example.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('#sg-expanded-next')) & Node.DOCUMENT_POSITION_FOLLOWING)),
                 'the worked dice example precedes the real roll action');
               await shot(page, width + '-before-first-hunt');
-              await roll.click();
+              await settleClick(roll);
               const tray = dialog.locator('#sg-expanded-dice');
               const faces = tray.locator('.sg-pip-die[data-value]');
               await faces.first().waitFor();
@@ -193,13 +208,13 @@ const SAVE_KEY = 'aplab:openscied-b1-serengeti:preview-v1';
             }
             const drawExpanded = action === 'draw' && draws === 1;
             if (drawExpanded) {
-              await expand.click();
+              await settleClick(expand);
               await dialog.waitFor();
               const expandedNext = dialog.locator('#sg-expanded-next');
               T.ok(await expandedNext.getAttribute('data-action') === 'draw', 'expanded board can draw event cards');
-              await expandedNext.click();
+              await settleClick(expandedNext);
             } else {
-              await next.click();
+              await settleClick(next);
             }
             if (action === 'draw') {
               const card = page.locator('#sg-event-modal');

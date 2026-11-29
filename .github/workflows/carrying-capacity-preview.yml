@@ -62,7 +62,7 @@ jobs:
         if: always()
         with:
           name: carrying-capacity-viewports
-          path: test-artifacts/carrying-capacity/*.png
+          path: test-artifacts/carrying-capacity/*
           if-no-files-found: ignore
           retention-days: 14
   serengeti-layout:
