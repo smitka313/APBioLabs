@@ -4778,7 +4778,8 @@
       e.preventDefault();   // a lab's hash is its part router: do not send it "#main"
       if (!t.matches('a[href], button, input, select, textarea, [tabindex]')) t.setAttribute('tabindex', '-1');
       t.focus({ preventScroll: true });
-      const nav = $('.step-nav'), off = (nav ? nav.getBoundingClientRect().height : 0) + 12;
+      const nav = $('.step-nav'), bar = $('body > .bench-activity-bar');
+      const off = (bar ? bar.getBoundingClientRect().height : 0) + (nav ? nav.getBoundingClientRect().height : 0) + 12;   // both sticky bars stay above the part
       window.scrollTo(0, Math.max(0, t.getBoundingClientRect().top + window.scrollY - off));
     });
   }
