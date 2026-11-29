@@ -135,6 +135,35 @@
     update();
   }
 
-  if (typeof module === 'object' && module.exports) module.exports = { tokens, numberedLessons, queryFor, matches };
-  else mount(document);
+  // Read every activity card from a parsed course page (used by the homepage search, and by tests).
+  // The records match the ones mount() builds, so both searches agree.
+  function collectCards(doc, ap) {
+    const sectionSelector = ap ? '#labs > .bi[aria-labelledby^="bi"]' : '#activities > .dashboard-unit';
+    const cardSelector = ap ? '.cards > a.card' : 'article.dashboard-activity';
+    const fieldSelector = ap ? 'h3, .dq, .sim-line, .meta .tag' : 'h3, .dashboard-meta + p, .dashboard-caption-text, .dashboard-caption .dashboard-badge';
+    const cards = [];
+    for (const section of doc.querySelectorAll(sectionSelector)) {
+      const id = section.getAttribute('aria-labelledby');
+      const context = doc.getElementById(id)?.textContent || '';
+      for (const element of section.querySelectorAll(cardSelector)) {
+        const texts = Array.from(element.querySelectorAll(fieldSelector), node => node.textContent);
+        const href = ap ? element.getAttribute('href') : element.querySelector('a[href]')?.getAttribute('href');
+        cards.push({
+          title: (element.querySelector('h3')?.textContent || '').trim(),
+          href: href || '', group: id,
+          lab: ap ? Number(href?.match(/lab(\d+)\.html$/i)?.[1]) : null,
+          lessons: ap ? new Set() : numberedLessons(element.querySelector('.dashboard-meta')?.textContent || ''),
+          words: [...new Set(tokens([context, ...texts].join(' ')))],
+          unit: context.trim().replace(/\s+/g, ' ')
+        });
+      }
+    }
+    return cards;
+  }
+
+  if (typeof module === 'object' && module.exports) module.exports = { tokens, numberedLessons, queryFor, matches, collectCards };
+  else {
+    mount(document);
+    window.BenchFinder = { queryFor, matches, collectCards };
+  }
 })();
