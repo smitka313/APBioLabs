@@ -15,8 +15,12 @@
   const name = id => L.optionName(id);
 
   /* ---------- saved work ---------- */
+  // Teacher preview (?preview=teacher, linked from the teacher guide): every step is open, nothing is read from or
+  // written to this browser's saved work, and the report is off, so a preview never mixes with a student's work.
+  const preview = new URLSearchParams(location.search).get('preview') === 'teacher';
+  const open = k => preview || L.stepUnlocked(s, k);
   let s = L.fresh(), session = null, recovery = false;
-  try {
+  if (!preview) try {
     session = api.open(localStorage, 'b3-cell-tour', [KEY], undefined, { routeMetadata: ['step', 'lastVisitedAt'] });
     const raw = session.read(KEY);
     if (raw !== null) s = L.clean(JSON.parse(raw));
@@ -25,10 +29,12 @@
   const savable = () => !recovery && !!session?.check(KEY).ok;
   function save() {
     s.lastVisitedAt = Date.now();
+    s.reached = L.reachedIndex(s); // remember the furthest step opened
     const p = L.progress(s);
     const out = { ...s, doneSteps: L.STEPS.filter(k => p.done[k]) }; // read by the dashboard
-    const r = !recovery && session?.write(KEY, JSON.stringify(out));
-    $('save').textContent = r?.ok ? 'Progress stays in this browser unless you choose to download a report.'
+    const r = !preview && !recovery && session?.write(KEY, JSON.stringify(out));
+    $('save').textContent = preview ? 'Teacher preview: nothing is saved, and reports are off.'
+      : r?.ok ? 'Progress stays in this browser unless you choose to download a report.'
       : 'This tab can’t save over work on this device. Use Preview report to keep a copy.';
     if (r?.ok) student();
     renderSteps();
@@ -66,7 +72,8 @@
     // The cytoskeleton's ring is the aster of microtubules around the centrosome; the label anchor sits on one fiber.
     cytoskeleton: { ...fiberPoint(90, 470, .55), ring: { x: CENTRO.x - 40, y: CENTRO.y + 10, rx: 110, ry: 70 } },
     membrane: { ...onMembrane(-118), ring: { ...onMembrane(-118), rx: 40, ry: 26 } },
-    cytoplasm: { x: 150, y: 336, ring: { x: 160, y: 345, rx: 40, ry: 32 } }
+    // The cytoplasm close-up frames open cytosol with free ribosomes, a mitochondrion and fibers: the fluid and what floats in it.
+    cytoplasm: { x: 206, y: 214, ring: { x: 196, y: 196, rx: 70, ry: 52 } }
   };
 
   const svg = $('cell');
@@ -378,7 +385,10 @@
     qs.forEach((q, i) => host.append(el('li', { class: 'ct-note', style: `--tilt:${(i % 3) - 1}deg` }, q.text)));
   }
   const own = $('own'); own.value = s.ownQuestion;
-  own.addEventListener('input', () => { s.ownQuestion = own.value.slice(0, 160); save(); renderBoard(); });
+  // Save only when the text changed: leaving the box must not redraw the step buttons in the middle of a click.
+  const takeOwn = () => { const v = own.value.slice(0, 160); if (v === s.ownQuestion) return; s.ownQuestion = v; save(); renderBoard(); };
+  own.addEventListener('input', takeOwn); own.addEventListener('change', takeOwn);
+  own.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); takeOwn(); if (s.ownQuestion.trim()) say('Added to your question board: ' + s.ownQuestion.trim()); } });
 
   /* ---------- 2 and 7. model builder (drag, or tap a part then a place) ---------- */
   const builders = {};
@@ -492,19 +502,20 @@
       body.append(tr);
     });
     t.append(body);
-    $('seen-count').textContent = `Cells looked at with a stain: ${L.cellsSeen(s.seen)} of ${L.CELLS.length}.`;
+    $('seen-count').textContent = 'Cells looked at with each stain: ' + L.STAINS.filter(x => x.id !== 'bright').map(x => `${x.name.replace(' stain', '')} ${L.CELLS.filter(c => (s.seen[c.id] || []).includes(x.id)).length} of ${L.CELLS.length}`).join(' · ') + '.';
   }
   function renderEvidence() {
     const host = $('evidence'); host.replaceChildren();
     L.EVIDENCE.forEach(e => {
       const fs = el('fieldset', { class: 'ct-q' }); fs.append(el('legend', {}, e.q));
       const fb = el('p', { class: 'ct-feedback' }), stainName = L.STAINS.find(x => x.id === e.stain).name;
-      const looked = L.CELLS.filter(c => (s.seen[c.id] || []).includes(e.stain)).length, open = looked === L.CELLS.length;
-      if (!open) { fs.disabled = true; fs.append(el('p', { class: 'ct-hint' }, `🔒 First look at all three cells with the ${stainName} (${looked} of ${L.CELLS.length} so far).`)); }
+      const need = e.stains.map(st => ({ name: L.STAINS.find(x => x.id === st).name, looked: L.CELLS.filter(c => (s.seen[c.id] || []).includes(st)).length }));
+      const open = need.every(n => n.looked === L.CELLS.length);
+      if (!open) { fs.disabled = true; fs.append(el('p', { class: 'ct-hint' }, `🔒 First look at all three cells with the ${need.map(n => n.name).join(' and the ')} (${need.length === 1 ? `${need[0].looked} of ${L.CELLS.length} so far` : need.map(n => `${n.name.replace(' stain', '')}: ${n.looked} of ${L.CELLS.length}`).join(', ')}).`)); }
       L.CELLS.forEach(c => {
         const id = `ct-${e.id}-${c.id}`, lab = el('label', { class: 'ct-q-opt', for: id }), inp = el('input', { type: 'radio', name: 'ct-' + e.id, id, value: c.id });
         if (s.evidence[e.id] === c.id) inp.checked = true;
-        inp.addEventListener('change', () => { s.evidence[e.id] = c.id; save(); show(); say(fb.textContent); });
+        inp.addEventListener('change', () => { s.evidence[e.id] = c.id; save(); show(); renderClaims(); say(fb.textContent); });
         lab.append(inp, document.createTextNode(' ' + c.name)); fs.append(lab);
       });
       const show = () => {
@@ -518,8 +529,11 @@
   }
   function renderClaims() {
     const host = $('claims'); host.replaceChildren();
-    L.CLAIMS.forEach(c => {
+    L.CLAIMS.forEach((c, ci) => {
       const fs = el('fieldset', { class: 'ct-q' }); fs.append(el('legend', {}, c.q));
+      // Each claim uses the evidence above it, so it opens once that evidence question is answered correctly.
+      const ev = L.EVIDENCE[ci], ready = s.evidence[ev.id] === ev.answer;
+      if (!ready) { fs.disabled = true; fs.append(el('p', { class: 'ct-hint' }, `🔒 Answer “${ev.q}” correctly first.`)); }
       const fb = el('p', { class: 'ct-feedback' });
       c.options.forEach((o, i) => {
         const id = `ct-${c.id}-${i}`, lab = el('label', { class: 'ct-q-opt', for: id }), inp = el('input', { type: 'radio', name: 'ct-' + c.id, id, value: String(i) });
@@ -527,7 +541,7 @@
         inp.addEventListener('change', () => { s.claims[c.id] = i; save(); show(); say(fb.textContent); });
         lab.append(inp, document.createTextNode(' ' + o)); fs.append(lab);
       });
-      const show = () => { const a = s.claims[c.id]; if (a === undefined) { fb.textContent = ''; return; } const ok = a === c.answer; fb.textContent = ok ? '✓ That matches the evidence.' : '✗ Check that against what the stain showed.'; fb.className = 'ct-feedback ' + (ok ? 'is-good' : 'is-bad'); };
+      const show = () => { const a = s.claims[c.id]; if (a === undefined || !ready) { fb.textContent = ''; return; } const ok = a === c.answer; fb.textContent = ok ? '✓ That matches the evidence.' : '✗ Check that against what the stain showed.'; fb.className = 'ct-feedback ' + (ok ? 'is-good' : 'is-bad'); };
       show(); fs.append(fb); host.append(fs);
     });
   }
@@ -535,14 +549,14 @@
   /* ---------- 5. what if? ---------- */
   let simPick = L.WHATIF[0].id, simFrame = 0;
   /* Background primers: growth signals (before What if?) and protein making (before the protein path). */
-  let signalOn = false, makeFrame = 0;
+  let makeFrame = 0;
   function renderSignal() {
-    const text = SC.signalPrimer($('signal-svg'), signalOn);
+    const text = SC.signalPrimer($('signal-svg'), s.signalOn);
     $('signal-text').textContent = text;
-    const b = $('signal-toggle'); b.setAttribute('aria-pressed', String(signalOn)); b.textContent = 'Growth signal: ' + (signalOn ? 'On' : 'Off');
+    const b = $('signal-toggle'); b.setAttribute('aria-pressed', String(s.signalOn)); b.textContent = 'Growth signal: ' + (s.signalOn ? 'On' : 'Off');
     return text;
   }
-  $('signal-toggle').addEventListener('click', () => { signalOn = !signalOn; say(renderSignal()); });
+  $('signal-toggle').addEventListener('click', () => { s.signalOn = !s.signalOn; save(); say(renderSignal()); });
   function renderMake() {
     const n = SC.PROTEIN_FRAMES.length, f = SC.PROTEIN_FRAMES[makeFrame];
     SC.proteinPrimer($('make-svg'), makeFrame);
@@ -728,21 +742,47 @@
   }
 
   /* ---------- steps and pager ---------- */
+  // Steps lock in order: each opens once the steps before it are done (see L.stepUnlocked).
+  // The buttons are built once and updated in place, so a save never replaces a button in the middle of a click.
+  const lockText = k => {
+    const i = L.STEPS.indexOf(k), prev = L.STEPS.slice(0, i).find(x => !L.stepsDone(s)[x]) || L.STEPS[i - 1];
+    return `Step ${i + 1} opens after you finish Step ${L.STEPS.indexOf(prev) + 1}, ${L.STEP_NAMES[prev]}. Still to do: ${L.stepNeeds(s, prev).join('; ')}.`;
+  };
   function renderSteps() {
-    const p = L.progress(s), list = $('step-list'); list.replaceChildren();
+    const p = L.progress(s), list = $('step-list');
+    if (list.children.length !== L.STEPS.length) {
+      list.replaceChildren();
+      L.STEPS.forEach(k => {
+        const li = el('li'), b = el('button', { type: 'button', class: 'ct-step-btn', 'data-step': k });
+        b.addEventListener('click', () => { if (open(k)) go(k, true); else { say(lockText(k)); showNeeds(lockText(k)); } });
+        li.append(b); list.append(li);
+      });
+    }
     L.STEPS.forEach((k, i) => {
-      const li = el('li'), b = el('button', { type: 'button', class: 'ct-step-btn' + (p.done[k] ? ' is-done' : ''), 'data-step': k });
-      if (s.step === k) b.setAttribute('aria-current', 'step');
-      b.append(el('span', { class: 'ct-step-n', 'aria-hidden': 'true' }, p.done[k] ? '✓' : String(i + 1)), el('span', {}, L.STEP_NAMES[k]));
+      const b = list.children[i].firstChild, isOpen = open(k);
+      b.className = 'ct-step-btn' + (p.done[k] ? ' is-done' : '') + (isOpen ? '' : ' is-locked');
+      if (s.step === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      if (isOpen) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
+      b.title = isOpen ? '' : lockText(k);
+      b.replaceChildren(el('span', { class: 'ct-step-n', 'aria-hidden': 'true' }, p.done[k] ? '✓' : isOpen ? String(i + 1) : '🔒'), el('span', {}, L.STEP_NAMES[k]));
       if (p.done[k]) b.append(el('span', { class: 'sr-only' }, ' (done)'));
-      b.addEventListener('click', () => go(k, true));
-      li.append(b); list.append(li);
+      else if (!isOpen) b.append(el('span', { class: 'sr-only' }, ' (locked)'));
     });
     $('progress').textContent = `${p.count} of ${L.STEPS.length} steps complete`;
+    renderNeeds();
     renderSummary();
   }
+  // Under the Next button: what is left before the next step opens.
+  function renderNeeds() {
+    const i = L.STEPS.indexOf(s.step), hint = $('pager-hint');
+    if (preview || i === L.STEPS.length - 1 || L.stepsDone(s)[s.step]) { hint.hidden = true; hint.textContent = ''; return; }
+    hint.hidden = false;
+    hint.textContent = `To open Step ${i + 2}, finish this step. Still to do: ${L.stepNeeds(s, s.step).join('; ')}.`;
+  }
+  function showNeeds(text) { const hint = $('pager-hint'); hint.hidden = false; hint.textContent = text; }
   function go(step, focus) {
     if (!L.STEPS.includes(step)) step = 'phenomenon';
+    if (!open(step)) { const asked = step; step = L.STEPS[L.reachedIndex(s)]; if (focus) say(lockText(asked)); }
     clearInterval(playTimer); cancelAnimationFrame(simFrame);
     if (s.step !== step) $('status').textContent = '';
     s.step = step;
@@ -761,7 +801,10 @@
     if (location.hash.slice(1) !== step) history.replaceState(null, '', '#' + step);
   }
   $('back').addEventListener('click', () => go(L.STEPS[Math.max(0, L.STEPS.indexOf(s.step) - 1)], true));
-  $('next').addEventListener('click', () => go(L.STEPS[Math.min(L.STEPS.length - 1, L.STEPS.indexOf(s.step) + 1)], true));
+  $('next').addEventListener('click', () => {
+    const next = L.STEPS[Math.min(L.STEPS.length - 1, L.STEPS.indexOf(s.step) + 1)];
+    if (open(next)) go(next, true); else { say(lockText(next)); renderNeeds(); $('pager-hint').focus?.(); }
+  });
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (L.STEPS.includes(h) && h !== s.step) go(h, true); });
 
   /* ---------- report ---------- */
@@ -802,7 +845,9 @@
       ]
     };
   }
-  window.OpenSciEdSubmission?.mount({ target: '#ct-report', filename: 'cell-tour', collect: collectReport });
+  if (preview) $('report')?.append(el('p', { class: 'ct-hint' }, 'Reports are off in teacher preview, so a preview cannot be handed in as student work.'));
+  else window.OpenSciEdSubmission?.mount({ target: '#ct-report', filename: 'cell-tour', collect: collectReport });
+  if (preview) { const note = el('p', { class: 'ct-preview-banner', role: 'note' }); note.append(el('strong', {}, 'Teacher preview: '), document.createTextNode('all steps open, nothing saved.')); document.querySelector('.ct-steps')?.append(note); document.documentElement.classList.add('ct-previewing'); }
 
   /* ---------- start ---------- */
   drawCell();

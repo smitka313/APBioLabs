@@ -56,7 +56,7 @@ test('scores and steps: a full save is complete; protein order starts fully scra
   const s = L.fresh();
   assert.equal(L.progress(s).started, false);
   Object.assign(s, { daysSeen: [0, 1, 2, 3, 4], notices: ['n1', 'n2'], wonders: ['w1'], initialModel: { ...right, nucleus: 'cyto' }, initialDone: true, confidence: 2,
-    seen: { pancreas: ['er', 'mito', 'tubule'], muscle: ['er', 'mito', 'tubule'], dividing: ['er', 'mito', 'tubule'] }, evidence: Object.fromEntries(L.EVIDENCE.map(e => [e.id, e.answer])),
+    seen: { pancreas: ['dna', 'er', 'mito', 'tubule'], muscle: ['dna', 'er', 'mito', 'tubule'], dividing: ['dna', 'er', 'mito', 'tubule'] }, evidence: Object.fromEntries(L.EVIDENCE.map(e => [e.id, e.answer])),
     claims: Object.fromEntries(L.CLAIMS.map(c => [c.id, c.answer])), explored: L.UNIT3.slice(), find: Object.fromEntries(L.FIND.map(f => [f.id, { tries: 1, found: true }])),
     whatif: Object.fromEntries(L.WHATIF.map(w => [w.id, { prediction: 0, ran: true }])), order: L.CORRECT_ORDER.slice(), orderChecked: true,
     revisedModel: right, revisedDone: true, answered: { w1: 'now' }, ready: Object.fromEntries(L.READY.map(r => [r.id, r.answer])), reflection: 'The nucleus, because DNA mutations matter.' });
@@ -64,6 +64,10 @@ test('scores and steps: a full save is complete; protein order starts fully scra
   assert.equal(p.count, 7); assert.equal(p.complete, true);
   assert.equal(L.modelScore(s.initialModel), 10);
   assert.equal(L.whatifRight(s.whatif), 2, 'two of the four answers are option 0');
+  const full = s.seen;
+  s.seen = Object.fromEntries(L.CELLS.map(c => [c.id, ['er', 'mito', 'tubule']]));
+  assert.equal(L.stepsDone(s).investigate, false, 'the chromosome question also needs the DNA stain on every cell');
+  s.seen = full; assert.equal(L.stepsDone(s).investigate, true);
   s.seen = { pancreas: ['bright'] };
   assert.equal(L.stepsDone(s).investigate, false, 'looking without a stain does not count');
   s.ownQuestion = 'Why do scabs itch?';
@@ -104,4 +108,24 @@ test('the parts tray is shuffled per student, repeatable, and never groups the p
 test('the microtubule stain text does not promise a spindle in cells that are not dividing', () => {
   assert.doesNotMatch(L.STAINS.find(x => x.id === 'tubule').shows, /spindle/);
   assert.match(L.OBSERVE.dividing.tubule, /spindle/);
+});
+
+test('claim questions are full questions, and evidence questions name the stains they need', () => {
+  for (const c of L.CLAIMS) { assert.match(c.q, /\?$/); assert.doesNotMatch(c.q, /…/); }
+  assert.deepEqual(L.EVIDENCE.find(e => e.id === 'e3').stains, ['dna', 'tubule']);
+  for (const e of L.EVIDENCE) assert.ok(e.stains.includes(e.stain));
+  assert.equal(L.clean({ ...L.fresh(), signalOn: true }).signalOn, true);
+  assert.equal(L.clean({ ...L.fresh(), signalOn: 'yes' }).signalOn, false);
+});
+
+test('steps unlock in order, and a step once reached stays open', () => {
+  const s = L.fresh();
+  assert.deepEqual(L.STEPS.map(k => L.stepUnlocked(s, k)), [true, false, false, false, false, false, false]);
+  Object.assign(s, { daysSeen: [0, 1, 2, 3, 4], notices: ['n1', 'n2'], wonders: ['w1'] });
+  assert.equal(L.stepUnlocked(s, 'model'), true); assert.equal(L.stepUnlocked(s, 'investigate'), false);
+  s.reached = L.reachedIndex(s); s.notices = ['n1'];
+  assert.equal(L.stepsDone(s).phenomenon, false); assert.equal(L.stepUnlocked(s, 'model'), true, 'undoing earlier work does not relock a reached step');
+  assert.deepEqual(L.stepNeeds(s, 'phenomenon'), ['tap at least 2 things you notice (1 of 2)']);
+  assert.match(L.stepNeeds(L.fresh(), 'investigate')[0], /^look at all three cells with the DNA, ER, Mitochondria and Microtubule stains$/);
+  assert.equal(L.clean({ ...L.fresh(), reached: 99 }).reached, 0); assert.equal(L.clean({ ...L.fresh(), reached: 3 }).reached, 3);
 });

@@ -8,12 +8,25 @@ const fs = require('fs');
 const PAGE = 'openscied-b3-cell-tour.html';
 const stub = pg => pg.route(/gc\.zgo\.at|fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
 const AXE = process.env.AXE;
+// A finished save, so the layout checks can open every (otherwise locked) step.
+const RIGHT = Object.fromEntries(L.TOKENS.map(t => [t.id, t.accept[0]]));
+const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: ['n1', 'n2'], wonders: ['w1'], initialModel: RIGHT, initialDone: true, confidence: 2,
+  seen: Object.fromEntries(L.CELLS.map(c => [c.id, ['dna', 'er', 'mito', 'tubule']])), evidence: Object.fromEntries(L.EVIDENCE.map(e => [e.id, e.answer])),
+  claims: Object.fromEntries(L.CLAIMS.map(c => [c.id, c.answer])), explored: L.UNIT3.slice(), find: Object.fromEntries(L.FIND.map(f => [f.id, { tries: 1, found: true }])),
+  whatif: Object.fromEntries(L.WHATIF.filter(w => w.id !== 'ribosome').map(w => [w.id, { prediction: w.answer, ran: true }])), order: L.CORRECT_ORDER.slice(), orderChecked: true, // ribosome left to run in the layout check
+  revisedModel: RIGHT, revisedDone: true, answered: { w1: 'now' }, ready: Object.fromEntries(L.READY.map(r => [r.id, r.answer])), reflection: 'The nucleus, because it holds the DNA.', reached: 6 });
 (async () => {
   const browser = await T.launch(), server = await T.serve();
   try {
     const ctx = await T.ctxFor(browser, { width: 1366, height: 900, reduced: true }), p = await ctx.newPage();
     const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await stub(p); await p.goto(server.url + PAGE); await p.waitForTimeout(500);
+    await stub(p); await p.goto(server.url + PAGE + '#whatif'); await p.waitForTimeout(500);
+    // Steps are locked in order.
+    T.ok(!(await p.locator('#phenomenon').isHidden()) && await p.locator('#whatif').isHidden(), 'a link to a locked step lands on the first unfinished step');
+    await p.locator('#ct-next').click();
+    T.ok(await p.locator('#model').isHidden() && /To open Step 2, finish this step\. Still to do: view all 5 days \(1 of 5\)/.test(await p.locator('#ct-pager-hint').textContent()), 'Next does not open Step 2 until Step 1 is done, and says what is left');
+    await p.locator('.ct-step-btn[data-step=revise]').click({ force: true }); await p.waitForTimeout(100); // aria-disabled: still clickable, so it can explain why it is locked
+    T.ok(await p.locator('#revise').isHidden() && (await p.locator('.ct-step-btn[data-step=revise]').getAttribute('aria-disabled')) === 'true' && /Step 7 opens after you finish Step 1/.test(await p.locator('#ct-status').textContent()), 'a locked step tab explains what to finish instead of opening');
 
     // 1. Phenomenon: every day; the drawing shows exactly the data's number of dividing cells.
     const drawn = () => p.locator('#ct-scrape').getAttribute('data-dividing').then(Number);
@@ -25,6 +38,9 @@ const AXE = process.env.AXE;
     await p.fill('#ct-own', 'Why does a scab form first?');
     T.ok(await p.locator('#ct-board .ct-note').count() === 2, 'the question board shows the chosen wonder and the student’s own question');
     T.ok(await p.locator('.ct-step-btn[data-step=phenomenon].is-done').count() === 1, 'step 1 is done');
+    await p.evaluate(() => { document.getElementById('ct-own').value = 'Why does a scab itch?'; });
+    await p.locator('#ct-own').press('Enter');
+    T.ok((await p.locator('#ct-board .ct-note').allTextContents()).includes('Why does a scab itch?'), 'pressing Enter adds the typed question to the board even if no typing events fired');
 
     T.ok(await p.evaluate(() => { const c = document.getElementById('ct-scrape'); return c.width >= c.clientWidth * devicePixelRatio - 1 && c.clientWidth > 300; }), 'the scrape canvas is sized for the screen and pixel ratio');
     const order = await p.locator('#model .ct-token').evaluateAll(b => b.map(x => x.dataset.token));
@@ -49,11 +65,13 @@ const AXE = process.env.AXE;
     const look = async (cell, stain) => { await p.locator('#ct-cell-pick button', { hasText: cell }).click(); await p.locator('#ct-stain-pick button', { hasText: stain }).click(); };
     for (const [cell, stain] of [['Pancreas cell', 'ER stain'], ['Muscle cell', 'Mitochondria stain'], ['Dividing skin cell', 'Microtubule stain'], ['Dividing skin cell', 'DNA stain']]) await look(cell, stain);
     T.ok(/spindle/.test(await p.locator('#ct-obs').textContent()) && /Rows of mitochondria/.test(await p.locator('#ct-obs').textContent()), 'observations fill in from what the student looked at');
-    T.ok(await p.locator('#ct-evidence fieldset[disabled]').count() === 3 && /1 of 3 so far/.test(await p.locator('#ct-evidence').textContent()),
+    T.ok(await p.locator('#ct-evidence fieldset[disabled]').count() === 3 && /with the ER stain \(2 of 3 so far\)/.test(await p.locator('#ct-evidence').textContent()) && /DNA stain and the Microtubule stain \(DNA: 1 of 3, Microtubule: 1 of 3\)/.test(await p.locator('#ct-evidence').textContent()),
       'evidence questions stay locked until the same stain has been seen on all three cells');
     await look('Pancreas cell', 'Microtubule stain');
     T.ok(!/spindle/.test(await p.locator('#ct-micro-text').textContent()), 'a non-dividing cell under the microtubule stain is not described as having a spindle');
-    for (const cell of ['Pancreas cell', 'Muscle cell', 'Dividing skin cell']) for (const stain of ['ER stain', 'Mitochondria stain', 'Microtubule stain']) await look(cell, stain);
+    T.ok(/Cells looked at with each stain: DNA 2 of 3 · ER 2 of 3 · Mitochondria 2 of 3 · Microtubule 2 of 3\./.test(await p.locator('#ct-seen-count').textContent()), 'the progress line counts cells per stain');
+    T.ok(await p.locator('#ct-claims fieldset[disabled]').count() === 3, 'the evidence-based claims stay locked until their evidence question is answered correctly');
+    for (const cell of ['Pancreas cell', 'Muscle cell', 'Dividing skin cell']) for (const stain of ['DNA stain', 'ER stain', 'Mitochondria stain', 'Microtubule stain']) await look(cell, stain);
     T.ok(await p.locator('#ct-evidence fieldset[disabled]').count() === 0, 'each question opens once its stain is compared on all three cells');
     await p.locator('#ct-e1-muscle').check();
     T.ok(/^✗/.test(await p.locator('#ct-evidence .ct-feedback').first().textContent()), 'a wrong evidence answer sends the student back to look');
@@ -80,6 +98,9 @@ const AXE = process.env.AXE;
     // 5. What if: the result is hidden until the run; then all four are tested.
     await p.locator('.ct-step-btn[data-step=whatif]').click();
     T.ok(/receptor stays off/.test(await p.locator('#ct-signal-text').textContent()), 'the growth-signal background starts with the signal off');
+    await p.locator('#ct-signal-toggle').click(); await p.reload(); await p.waitForTimeout(400);
+    T.ok((await p.locator('#ct-signal-toggle').getAttribute('aria-pressed')) === 'true', 'the growth-signal switch is remembered after a reload');
+    await p.locator('#ct-signal-toggle').click();
     await p.locator('#ct-signal-toggle').click();
     T.ok((await p.locator('#ct-signal-toggle').getAttribute('aria-pressed')) === 'true' && /sends a “divide” message/.test(await p.locator('#ct-signal-text').textContent()) && await p.locator('#ct-signal-svg path[stroke-dasharray]').count() === 1,
       'turning the growth signal on switches the receptor on and draws the message to the nucleus');
@@ -156,10 +177,27 @@ const AXE = process.env.AXE;
     T.ok(errs.length === 0, 'no page errors (' + errs.join('; ') + ')');
     await ctx.close();
 
+    // Teacher preview: every step open, nothing saved, report off.
+    {
+      const tc = await T.ctxFor(browser, { width: 1366, height: 900, reduced: true }), tp = await tc.newPage();
+      await stub(tp); await tp.goto(server.url + PAGE + '?preview=teacher#whatif'); await tp.waitForTimeout(400);
+      T.ok(!(await tp.locator('#whatif').isHidden()) && /Teacher preview: all steps open, nothing saved/.test(await tp.locator('.ct-preview-banner').textContent()), 'teacher preview opens a later step directly and says it is a preview');
+      await tp.locator('.ct-step-btn[data-step=revise]').click(); await tp.locator('#ct-signal-toggle').count();
+      T.ok(!(await tp.locator('#revise').isHidden()) && await tp.locator('.ct-step-btn.is-locked').count() === 0, 'every step tab is open in teacher preview');
+      await tp.locator('.ct-step-btn[data-step=phenomenon]').click(); await tp.locator('#ct-notices .ct-chip').first().click();
+      T.ok(await tp.evaluate(() => Object.keys(localStorage).filter(k => k.includes('b3-cell-tour') && !k.startsWith('aplab:pref:')).length === 0), 'teacher preview saves nothing to this browser');
+      T.ok(/Reports are off in teacher preview/.test(await tp.locator('#ct-report').textContent()) && await tp.getByRole('button', { name: 'Preview report' }).count() === 0, 'the report is off in teacher preview');
+      const guide = fs.readFileSync(require('path').join(__dirname, '..', 'openscied-teacher-guide.html'), 'utf8');
+      T.ok(guide.includes('href="openscied-b3-cell-tour.html?preview=teacher"'), 'the teacher guide links to the teacher preview');
+      await tc.close();
+    }
+
     // Layout and accessibility.
     for (const [width, dark] of [[375, true], [768, false], [1366, false], [1920, true]]) {
       const c = await T.ctxFor(browser, { width, height: 900, dark }), pg = await c.newPage();
-      await stub(pg); await pg.goto(server.url + PAGE); await pg.waitForTimeout(400);
+      await stub(pg); await pg.goto(server.url + 'nonexistent-seed.html'); await pg.addScriptTag({ url: server.url + 'openscied-save-session.js' });
+      await pg.evaluate(v => { const K = 'aplab:openscied:b3-cell-tour:v1'; OpenSciEdSaveSession.open(localStorage, 'b3-cell-tour', [K]).write(K, v); }, JSON.stringify(COMPLETE));
+      await pg.goto(server.url + PAGE); await pg.waitForTimeout(400);
       let over = false, small = 0;
       for (const step of L.STEPS) {
         await pg.evaluate(s => { location.hash = s; }, step); await pg.waitForTimeout(250);
@@ -171,7 +209,7 @@ const AXE = process.env.AXE;
       if (width === 1366) {
         await pg.evaluate(() => { location.hash = 'whatif'; }); await pg.waitForTimeout(200);
         await pg.locator('#ct-wi-ribosome-0').check(); await pg.locator('#ct-whatif-run').click();
-        T.ok(/Changes tested: 1 of 4/.test(await pg.locator('#ct-whatif-count').textContent()), 'the changes-tested count updates as soon as a run starts');
+        T.ok(/Changes tested: 4 of 4/.test(await pg.locator('#ct-whatif-count').textContent()), 'the changes-tested count updates as soon as a run starts');
       }
       T.ok(small === 0, `all controls are at least 24 px tall at ${width} px`);
       if (AXE && (width === 375 || width === 1366)) {
