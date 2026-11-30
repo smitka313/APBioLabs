@@ -23,6 +23,7 @@
     { id: 'b2-fires', name: 'Fires: Peat, Decomposition & Earth\u2019s Tilt', file: 'openscied-b2-fires.html', key: PREFIX + 'b2-fires:v1', clears: 'model results and answers', progress: b2FiresProgress, ids: inhEnvResponseIds },
     { id: 'peat-bog', name: 'Peat Bog Carbon Lab', file: 'openscied-b2-peat-bog-lab.html', key: PREFIX + 'b2-peat-bog:v1', clears: 'bog settings, recorded trials, the graph explanation, and global warming settings', progress: peatBogProgress, ids: peatBogResponseIds },
     { id: 'carbon-journey', name: 'Carbon Atom Journey', file: 'openscied-b2-carbon-journey.html', key: PREFIX + 'b2-carbon-journey:v1', extraKeys: [CARBON_BUDGET_KEY], clears: 'carbon journey, budget trials, predictions and answers', progress: carbonJourneyProgress, ids: carbonResponseIds, answers: true },
+    { id: 'cell-tour', name: 'Cell Tour: Inside an Animal Cell', file: 'openscied-b3-cell-tour.html', key: PREFIX + 'b3-cell-tour:v1', clears: 'cell labels, answers, and step progress', progress: cellTourProgress, ids: cellTourIds },
     { id: 'cancer-rates', name: 'Cancer Rates Data Dive', file: 'openscied-b3-cancer-rates.html', key: PREFIX + 'b3-cancer-rates:v1', clears: 'prediction, case-file work, pinned comparisons, and written responses', progress: cancerRatesProgress, ids: cancerRatesResponseIds },
     { id: 'screening', name: 'Cancer Screening Design Lab', file: 'openscied-b3-screening.html', key: PREFIX + 'b3-screening:v1', clears: 'clinic plans and written recommendations', progress: screeningProgress, ids: screeningIds },
     { id: 'cell-cycle', name: 'Cell Cycle & Cancer', file: 'openscied-b3-cell-cycle.html', key: PREFIX + 'b3-cell-cycle:v1', clears: 'game progress, growth-model trials, and answers', progress: cellCycleProgress, ids: responseIds },
@@ -99,6 +100,21 @@
       ...(baseline || comparison ? {stepsDone:baseline+comparison,stepsTotal:model?.comparison?24:12,stepsLabel:'Population model rounds'} : {})};
   }
   // Serengeti restores its last page from the existing saved record rather than a URL hash.
+  // Cell Tour saves the steps it has finished (doneSteps), so the dashboard does not re-score answers.
+  function cellTourIds(){return ['reflection'];}
+  function cellTourProgress(raw){
+    const empty={started:false,section:'',summary:'Not started',visited:0};
+    if(raw==null)return empty;
+    let s;
+    try{s=JSON.parse(raw);if(s?.v!==1)throw Error('Invalid save');}
+    catch(_){return {...empty,summary:'Saved work could not be read. Download a copy before restarting.'};}
+    const steps=['remember','explore','match','find','protein','ready'];
+    const done=Array.isArray(s.doneSteps)?new Set(s.doneSteps.filter(k=>steps.includes(k))).size:0;
+    const started=done>0||(Array.isArray(s.memory)&&s.memory.length>0)||(Array.isArray(s.explored)&&s.explored.length>0);
+    if(!started)return empty;
+    return {started:true,section:steps.includes(s.step)?s.step:'',visited:Number(s.lastVisitedAt)||0,stepsDone:done,stepsTotal:6,stepsLabel:'Steps complete',
+      summary:done===6?'All six steps complete':done+' of 6 steps complete'};
+  }
   function screeningIds(){return ['claim','limit'];}
   function screeningProgress(raw){
     const empty={started:false,section:'',summary:'Not started',visited:0};

@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parents[1]
 data = json.loads((root/'tools/openscied-classroom-briefs.json').read_text())
 path = root/'openscied-classroom-briefs.html'
 names = ['Ecosystems', 'Matter & Energy', 'Inheritance', 'Natural Selection', 'Common Ancestry']
-assert len(data) == 24 and len({d['id'] for d in data}) == len(data)
+assert len(data) == 25 and len({d['id'] for d in data}) == len(data)
 for d in data:
     assert d['unit'] in range(1,6) and re.fullmatch(fr"openscied-b{d['unit']}-[a-z0-9-]+",d['id'])
     assert len(d['plan']) == 3 and all(x.strip() for x in d['plan'])

@@ -94,6 +94,9 @@ def page_specs():
         'openscied-b3-cancer-rates.html': ('Cancer Rates Data Dive — OpenSciEd Biology B.3 Lesson 1 | Lab Bench',
                                               'Explore real cancer data in a free OpenSciEd B.3 Lesson 1 companion. Sort and filter rates, compare populations, test predictions, and explain what the data can and cannot tell us.',
                                               'Cancer Rates Data Dive'),
+        'openscied-b3-cell-tour.html': ('Animal Cell Organelles Warm-Up — OpenSciEd Biology B.3 | Lab Bench',
+                                           'Free interactive animal cell review for high school biology: recall organelles, explore what each does and where it is, then follow a protein from DNA to the cell surface.',
+                                           'Cell Tour: Inside an Animal Cell'),
         'openscied-b3-screening.html': ('Cancer Screening Design Lab — OpenSciEd Biology B.3 | Lab Bench',
                                            'Place an ultrasound machine and trained staff, then compare patient journeys, clinic costs, and access in a fictional district.',
                                            'Cancer Screening Design Lab'),
@@ -226,6 +229,13 @@ def structured_data(filename, title, description, label):
                          'educationalLevel': 'High school biology',
                          'learningResourceType': 'Interactive data investigation',
                          'teaches': 'How to interpret cancer incidence and mortality rates and distinguish patterns from causes',
+                         'audience': {'@type': 'EducationalAudience', 'educationalRole': 'student'},
+                         'isBasedOn': 'https://openscied.org/instructional-materials/b-3-inheritance-variation-of-traits/'})
+        elif filename == 'openscied-b3-cell-tour.html':
+            page.update({'@type': ['WebPage', 'LearningResource'],
+                         'educationalLevel': 'High school biology',
+                         'learningResourceType': 'Interactive review activity',
+                         'teaches': 'The structure, function, and location of the main organelles of an animal cell',
                          'audience': {'@type': 'EducationalAudience', 'educationalRole': 'student'},
                          'isBasedOn': 'https://openscied.org/instructional-materials/b-3-inheritance-variation-of-traits/'})
         elif filename == 'openscied-b3-screening.html':

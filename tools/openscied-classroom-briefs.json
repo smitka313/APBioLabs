@@ -135,6 +135,21 @@
     "fallback": "Use the printed Lesson 9 station cards and a paper journal if the model is unavailable."
   },
   {
+    "id": "openscied-b3-cell-tour",
+    "title": "Cell Tour: Inside an Animal Cell",
+    "unit": 3,
+    "lesson": "Before Lesson 1 warm-up",
+    "time": "25–30 min",
+    "question": "What are the main parts of an animal cell, what does each do, and which will matter in this unit?",
+    "plan": [
+      "Start with What do you remember: sort the parts, label the cell, and rate confidence. No grades.",
+      "Explore the drawing, then match each job and find each part. Open all eight parts marked Unit 3.",
+      "Order the protein path, relabel the cell, and answer the four looking-ahead questions."
+    ],
+    "turnIn": "Submit the report with first and final labels, the protein path, and the reflection.",
+    "fallback": "Without a device, use a printed cell diagram. Students label it before and after a short review, then order the six protein-path steps on paper."
+  },
+  {
     "id": "openscied-b3-cancer-rates",
     "title": "Cancer Rates Data Dive",
     "unit": 3,
