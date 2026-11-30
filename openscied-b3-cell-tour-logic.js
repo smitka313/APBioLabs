@@ -130,7 +130,7 @@
     { id: 'dna', name: 'DNA stain', color: 'blue', shows: 'Glows where there is DNA.' },
     { id: 'er', name: 'ER stain', color: 'green', shows: 'Glows on the endoplasmic reticulum.' },
     { id: 'mito', name: 'Mitochondria stain', color: 'red', shows: 'Glows on mitochondria.' },
-    { id: 'tubule', name: 'Microtubule stain', color: 'yellow', shows: 'Glows on microtubules, including a division spindle.' }
+    { id: 'tubule', name: 'Microtubule stain', color: 'yellow', shows: 'Glows on microtubules.' }
   ];
   // How strongly each stain lights up in each cell (0-3), used for drawing and for the observation notes.
   const SIGNAL = {
@@ -278,6 +278,8 @@
   const whatifRan = w => WHATIF.filter(x => w[x.id]?.ran).length;
   const whatifRight = w => WHATIF.filter(x => w[x.id]?.ran && w[x.id].prediction === x.answer).length;
   const cellsSeen = seen => CELLS.filter(c => (seen[c.id] || []).some(t => t !== 'bright')).length;
+  // A fair comparison needs the same stain on every cell: each evidence question opens once its stain has been seen on all three.
+  const stainCompared = (seen, stain) => CELLS.every(c => (seen[c.id] || []).includes(stain));
   const myQuestions = s => [...WONDERS.filter(w => s.wonders.includes(w.id)).map(w => ({ id: w.id, text: w.text })), ...(s.ownQuestion.trim() ? [{ id: 'own', text: s.ownQuestion.trim() }] : [])];
 
   // Which steps are complete (used by the page, the report and the dashboard).
@@ -286,7 +288,7 @@
     return {
       phenomenon: s.daysSeen.length === SCRAPE_DAYS.length && s.notices.length >= 2 && qs.length >= 1,
       model: s.initialDone && s.confidence > 0,
-      investigate: cellsSeen(s.seen) === CELLS.length && evidenceScore(s.evidence) === EVIDENCE.length && claimScore(s.claims) === CLAIMS.length,
+      investigate: EVIDENCE.every(e => stainCompared(s.seen, e.stain)) && evidenceScore(s.evidence) === EVIDENCE.length && claimScore(s.claims) === CLAIMS.length,
       explore: UNIT3.every(id => s.explored.includes(id)) && findDone(s.find) === FIND.length,
       whatif: whatifRan(s.whatif) === WHATIF.length,
       protein: s.orderChecked && orderCorrect(s.order),
@@ -301,7 +303,7 @@
 
   const api = { ORGANELLES, byId, UNIT3, SCRAPE_DAYS, NOTICES, WONDERS, ZONES, TOKENS, PLANT_ONLY, trayOrder, tokenById, tokenRight, modelScore, modelPlaced,
     CELLS, STAINS, SIGNAL, OBSERVE, EVIDENCE, CLAIMS, FIND, WHATIF, PROTEIN_STEPS, CORRECT_ORDER, START_ORDER, READY, STEPS, STEP_NAMES,
-    optionName, fresh, clean, findDone, orderCorrect, orderPlaced, readyScore, evidenceScore, claimScore, whatifRan, whatifRight, cellsSeen,
+    optionName, fresh, clean, findDone, orderCorrect, orderPlaced, readyScore, evidenceScore, claimScore, whatifRan, whatifRight, cellsSeen, stainCompared,
     myQuestions, stepsDone, progress };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.CellTourLogic = api;

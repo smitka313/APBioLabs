@@ -46,6 +46,11 @@
   const CENTRO = { x: 470, y: 384 };
   const FREE_RIBO = [[250, 160], [262, 172], [244, 182], [520, 120], [532, 130], [512, 136], [430, 440], [442, 452], [418, 456], [300, 452], [700, 200], [92, 230]];
   const RECEPTORS = [-150, -100, -60, -20, 30, 75, 120, 165].map(onMembrane);
+  // A point on the curved microtubule from the centrosome toward (x, y), at fraction t along it.
+  function fiberPoint(x, y, t) {
+    const tx = CENTRO.x + (x - CENTRO.x) * .82, ty = CENTRO.y + (y - CENTRO.y) * .82, mx = (CENTRO.x + tx) / 2 + 18, my = (CENTRO.y + ty) / 2 - 14, u = 1 - t;
+    return { x: u * u * CENTRO.x + 2 * u * t * mx + t * t * tx, y: u * u * CENTRO.y + 2 * u * t * my + t * t * ty };
+  }
   // Each part: where its ring sits (for highlight, zoom and find feedback) and its anchor point for labels.
   const SHAPE = {
     nucleus: { x: N.cx - 30, y: N.cy + 40, ring: { x: N.cx, y: N.cy, rx: N.r + 6, ry: N.r + 6 } },
@@ -58,9 +63,10 @@
     mitochondrion: { x: MITO[1].x, y: MITO[1].y, ring: { x: MITO[1].x, y: MITO[1].y, rx: 50, ry: 34 } },
     lysosome: { x: LYSO[1].x, y: LYSO[1].y, ring: { x: LYSO[1].x, y: LYSO[1].y, rx: 26, ry: 26 } },
     centrosome: { x: CENTRO.x, y: CENTRO.y, ring: { x: CENTRO.x, y: CENTRO.y, rx: 30, ry: 30 } },
-    cytoskeleton: { x: 560, y: 470, ring: { x: 560, y: 462, rx: 60, ry: 30 } },
+    // The cytoskeleton's ring is the aster of microtubules around the centrosome; the label anchor sits on one fiber.
+    cytoskeleton: { ...fiberPoint(90, 470, .55), ring: { x: CENTRO.x - 40, y: CENTRO.y + 10, rx: 110, ry: 70 } },
     membrane: { ...onMembrane(-118), ring: { ...onMembrane(-118), rx: 40, ry: 26 } },
-    cytoplasm: { x: 112, y: 340, ring: { x: 112, y: 340, rx: 34, ry: 34 } }
+    cytoplasm: { x: 150, y: 336, ring: { x: 160, y: 345, rx: 40, ry: 32 } }
   };
 
   const svg = $('cell');
@@ -82,12 +88,18 @@
     // Cytoplasm (bottom layer; tapping empty space selects it).
     const cyto = part('cytoplasm');
     cyto.append(sv('ellipse', { cx: C.cx, cy: C.cy, rx: C.rx - 6, ry: C.ry - 6, fill: 'url(#ct-cyto)', class: 'ct-hit-fill' }));
+    // Cytosol texture: the cytoplasm is crowded with dissolved proteins and small molecules (faint specks).
+    for (let i = 0, a = 7; i < 700; i++) {
+      a = (a * 16807) % 2147483647; const u = a / 2147483647; a = (a * 16807) % 2147483647; const v = a / 2147483647;
+      const t = u * Math.PI * 2, d = Math.sqrt(v) * .93;
+      cyto.append(sv('circle', { cx: (C.cx + Math.cos(t) * d * (C.rx - 10)).toFixed(1), cy: (C.cy + Math.sin(t) * d * (C.ry - 10)).toFixed(1), r: i % 3 ? .8 : 1.3, fill: '#b48a62', opacity: .3 }));
+    }
     // Cytoskeleton: microtubules radiating from the centrosome.
     const sk = part('cytoskeleton');
     [[90, 470], [250, 500], [700, 460], [760, 300], [140, 120], [640, 60], [300, 40], [80, 360]].forEach(([x, y]) => {
       const tx = CENTRO.x + (x - CENTRO.x) * .82, ty = CENTRO.y + (y - CENTRO.y) * .82;
       const d = `M${CENTRO.x} ${CENTRO.y}Q${(CENTRO.x + tx) / 2 + 18} ${(CENTRO.y + ty) / 2 - 14} ${tx} ${ty}`;
-      sk.append(sv('path', { d, fill: 'none', stroke: '#b98c66', 'stroke-width': 1.4, opacity: .55, 'stroke-dasharray': '6 3' }));
+      sk.append(sv('path', { d, fill: 'none', stroke: '#a8794f', 'stroke-width': 2.2, opacity: .8, 'stroke-linecap': 'round' }));
       sk.append(sv('path', { d, fill: 'none', stroke: 'transparent', 'stroke-width': 16, class: 'ct-hit-stroke' }));
     });
     // Smooth ER: branching tubes without ribosomes.
@@ -466,7 +478,7 @@
     if (!seen.includes(microStain)) { s.seen = { ...s.seen, [microCell]: [...seen, microStain] }; save(); }
     const cell = L.CELLS.find(c => c.id === microCell), stain = L.STAINS.find(x => x.id === microStain);
     $('micro-text').textContent = `${cell.name}. ${cell.role} ${microStain === 'bright' ? stain.shows : stain.shows + ' ' + L.OBSERVE[microCell][microStain]}`;
-    renderObs();
+    renderObs(); renderEvidence();
   }
   function renderObs() {
     const t = $('obs'); t.replaceChildren();
@@ -486,7 +498,9 @@
     const host = $('evidence'); host.replaceChildren();
     L.EVIDENCE.forEach(e => {
       const fs = el('fieldset', { class: 'ct-q' }); fs.append(el('legend', {}, e.q));
-      const fb = el('p', { class: 'ct-feedback' });
+      const fb = el('p', { class: 'ct-feedback' }), stainName = L.STAINS.find(x => x.id === e.stain).name;
+      const looked = L.CELLS.filter(c => (s.seen[c.id] || []).includes(e.stain)).length, open = looked === L.CELLS.length;
+      if (!open) { fs.disabled = true; fs.append(el('p', { class: 'ct-hint' }, `🔒 First look at all three cells with the ${stainName} (${looked} of ${L.CELLS.length} so far).`)); }
       L.CELLS.forEach(c => {
         const id = `ct-${e.id}-${c.id}`, lab = el('label', { class: 'ct-q-opt', for: id }), inp = el('input', { type: 'radio', name: 'ct-' + e.id, id, value: c.id });
         if (s.evidence[e.id] === c.id) inp.checked = true;
@@ -494,7 +508,7 @@
         lab.append(inp, document.createTextNode(' ' + c.name)); fs.append(lab);
       });
       const show = () => {
-        const a = s.evidence[e.id]; if (!a) { fb.textContent = ''; return; }
+        const a = s.evidence[e.id]; if (!a || !open) { fb.textContent = ''; return; }
         const ok = a === e.answer, stain = L.STAINS.find(x => x.id === e.stain).name;
         fb.textContent = ok ? '✓ Yes. ' + L.OBSERVE[e.answer][e.stain] : `✗ Look again with the ${stain} on each cell.`;
         fb.className = 'ct-feedback ' + (ok ? 'is-good' : 'is-bad');
@@ -571,6 +585,8 @@
     const w = L.WHATIF.find(x => x.id === simPick), rec = s.whatif[w.id];
     if (!rec || rec.prediction === undefined) return say('Choose a prediction first.');
     cancelAnimationFrame(simFrame);
+    const ranNow = L.whatifRan({ ...s.whatif, [w.id]: { ran: true } });
+    $('whatif-count').textContent = `Changes tested: ${ranNow} of ${L.WHATIF.length}.`;
     const finish = () => { s.whatif = { ...s.whatif, [w.id]: { prediction: rec.prediction, ran: true } }; save(); renderWhatIf(); say($('whatif-result').textContent); };
     if (reduced()) return finish();
     const t0 = performance.now(), dur = 4200;
@@ -645,7 +661,8 @@
       const g = el('div', { class: 'ct-seg', role: 'group', 'aria-label': 'Answer status for: ' + q.text });
       [['now', 'I can start to answer it'], ['still', 'Still wondering']].forEach(([v, label]) => {
         const b = el('button', { type: 'button', class: 'btn btn--sm', 'aria-pressed': String(s.answered[q.id] === v) }, label);
-        b.addEventListener('click', () => { s.answered = { ...s.answered, [q.id]: v }; save(); renderRevisit(); renderSummary(); });
+        // Update the pressed state in place, so focus stays on the button and nothing else on the page moves.
+        b.addEventListener('click', () => { s.answered = { ...s.answered, [q.id]: v }; save(); g.querySelectorAll('button').forEach((x, k) => x.setAttribute('aria-pressed', String(k === (v === 'now' ? 0 : 1)))); renderSummary(); say(label + ': ' + q.text); });
         g.append(b);
       });
       li.append(g); host.append(li);
@@ -735,10 +752,14 @@
           rows: L.TOKENS.map(t => [t.name, zone(s.initialModel[t.id]), zone(s.revisedModel[t.id]), t.accept.map(zone).join(' or ')]) },
           { type: 'text', text: 'How sure I felt about my first model: ' + ['Not answered', 'Not sure', 'A little', 'Mostly', 'Very sure'][s.confidence] + '.' }] },
         { title: 'Microscope evidence', items: [
+          { type: 'table', title: 'My observations (simulated images)', columns: ['Stain', ...L.CELLS.map(c => c.name)],
+            rows: L.STAINS.filter(x => x.id !== 'bright').map(x => [x.name, ...L.CELLS.map(c => (s.seen[c.id] || []).includes(x.id) ? L.OBSERVE[c.id][x.id] : 'Not looked at')]) },
           { type: 'table', title: 'Which cell?', columns: ['Question', 'My answer', 'Result'], rows: L.EVIDENCE.map(e => [e.q, L.CELLS.find(c => c.id === s.evidence[e.id])?.name || '—', !s.evidence[e.id] ? 'Not answered' : s.evidence[e.id] === e.answer ? 'Correct' : 'Needs review']) },
           { type: 'table', title: 'What the evidence shows', columns: ['Claim', 'My answer', 'Result'], rows: L.CLAIMS.map(c => [c.q, c.options[s.claims[c.id]] || '—', s.claims[c.id] === undefined ? 'Not answered' : s.claims[c.id] === c.answer ? 'Correct' : 'Needs review']) }] },
         { title: 'What if one part stops working?', items: [{ type: 'table', title: 'Predictions and results', columns: ['Change', 'My prediction', 'What happened'],
           rows: L.WHATIF.map(w => [w.label, w.options[s.whatif[w.id]?.prediction] || '—', s.whatif[w.id]?.ran ? w.result : 'Not run']) }] },
+        { title: 'Follow a protein', items: [{ type: 'table', title: 'My order for the receptor protein', columns: ['Step', 'What happens', 'Result'],
+          rows: s.order.map((id, i) => [String(i + 1), L.PROTEIN_STEPS.find(p => p.id === id).text, !s.orderChecked ? 'Not checked yet' : id === L.CORRECT_ORDER[i] ? 'Correct' : 'Needs review']) }] },
         { title: 'Ready for Unit 3', items: [{ type: 'table', title: 'Looking ahead', columns: ['Question', 'My answer', 'Result'],
           rows: L.READY.map(r => [r.q, s.ready[r.id] ? short(s.ready[r.id]) : '—', !s.ready[r.id] ? 'Not answered' : s.ready[r.id] === r.answer ? 'Correct' : 'Needs review']) },
           { type: 'text', text: 'Which part will matter most for cancer, and why: ' + (s.reflection.trim() || 'Not answered.') }] }

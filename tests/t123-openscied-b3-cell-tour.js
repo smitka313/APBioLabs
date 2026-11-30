@@ -46,10 +46,15 @@ const AXE = process.env.AXE;
 
     // 3. Microscope: try the stains, then evidence and claims.
     await p.locator('.ct-step-btn[data-step=investigate]').click();
-    for (const [cell, stain] of [['Pancreas cell', 'ER stain'], ['Muscle cell', 'Mitochondria stain'], ['Dividing skin cell', 'Microtubule stain'], ['Dividing skin cell', 'DNA stain']]) {
-      await p.locator('#ct-cell-pick button', { hasText: cell }).click(); await p.locator('#ct-stain-pick button', { hasText: stain }).click();
-    }
+    const look = async (cell, stain) => { await p.locator('#ct-cell-pick button', { hasText: cell }).click(); await p.locator('#ct-stain-pick button', { hasText: stain }).click(); };
+    for (const [cell, stain] of [['Pancreas cell', 'ER stain'], ['Muscle cell', 'Mitochondria stain'], ['Dividing skin cell', 'Microtubule stain'], ['Dividing skin cell', 'DNA stain']]) await look(cell, stain);
     T.ok(/spindle/.test(await p.locator('#ct-obs').textContent()) && /Rows of mitochondria/.test(await p.locator('#ct-obs').textContent()), 'observations fill in from what the student looked at');
+    T.ok(await p.locator('#ct-evidence fieldset[disabled]').count() === 3 && /1 of 3 so far/.test(await p.locator('#ct-evidence').textContent()),
+      'evidence questions stay locked until the same stain has been seen on all three cells');
+    await look('Pancreas cell', 'Microtubule stain');
+    T.ok(!/spindle/.test(await p.locator('#ct-micro-text').textContent()), 'a non-dividing cell under the microtubule stain is not described as having a spindle');
+    for (const cell of ['Pancreas cell', 'Muscle cell', 'Dividing skin cell']) for (const stain of ['ER stain', 'Mitochondria stain', 'Microtubule stain']) await look(cell, stain);
+    T.ok(await p.locator('#ct-evidence fieldset[disabled]').count() === 0, 'each question opens once its stain is compared on all three cells');
     await p.locator('#ct-e1-muscle').check();
     T.ok(/^✗/.test(await p.locator('#ct-evidence .ct-feedback').first().textContent()), 'a wrong evidence answer sends the student back to look');
     for (const e of L.EVIDENCE) await p.locator(`#ct-${e.id}-${e.answer}`).check();
@@ -62,6 +67,9 @@ const AXE = process.env.AXE;
     T.ok(await p.locator('#ct-layer-label .ct-anchor').count() === 1, 'the selected part has a label with an anchor dot');
     await p.locator('#ct-g-centrosome').focus(); await p.keyboard.press('Enter');
     T.ok((await p.locator('#ct-info-name').textContent()) === L.byId.centrosome.name, 'Enter on a focused part of the drawing opens it');
+    await p.locator('#ct-part-list [data-id="cytoskeleton"]').click();
+    T.ok(await p.evaluate(() => { const [x, y, w, h] = document.getElementById('ct-zoom').getAttribute('viewBox').split(' ').map(Number); return x < 470 && 470 < x + w && y < 384 && 384 < y + h; }),
+      'the cytoskeleton close-up shows the fibers around the centrosome, not the cell edge');
     await p.locator('#ct-explore-mode [data-sub=find]').click();
     const tap = id => p.evaluate(id => document.getElementById('ct-g-' + id).dispatchEvent(new MouseEvent('click', { bubbles: true })), id);
     await tap('golgi');
@@ -107,6 +115,9 @@ const AXE = process.env.AXE;
     await p.locator('#ct-revised-check').click();
     T.ok(/First model: 10 of 11 · Revised model: 11 of 11/.test(await p.locator('#ct-compare').textContent()), 'the comparison shows the model improving (10 → 11)');
     T.ok(await p.locator('#revise .ct-mark').count() === 11, 'each part shows ✓ or ✗ after checking');
+    const firstNow = p.locator('#ct-revisit .ct-note').first().locator('button', { hasText: 'I can start' });
+    await firstNow.click();
+    T.ok(await firstNow.evaluate(b => b === document.activeElement && b.getAttribute('aria-pressed') === 'true'), 'marking a question keeps focus on the same button');
     for (const li of await p.locator('#ct-revisit .ct-note').all()) await li.locator('button', { hasText: 'I can start' }).click();
     for (const r of L.READY) await p.locator(`#ct-${r.id}-${r.answer}`).check();
     await p.fill('#ct-reflection', 'The nucleus, because mutations in DNA can make cells divide too much.');
@@ -115,6 +126,11 @@ const AXE = process.env.AXE;
     await p.reload(); await p.waitForTimeout(500);
     T.ok(JSON.stringify(await p.locator('#model .ct-token').evaluateAll(b => b.map(x => x.dataset.token))) === JSON.stringify(order), 'the tray order is the same after a reload');
     T.ok((await p.locator('#ct-progress').textContent()) === '7 of 7 steps complete', 'progress survives a reload');
+    T.ok((await p.locator('#bench-save-receipt').textContent()) === 'Saved to this browser', 'the header confirms the save');
+    await p.getByRole('button', { name: 'Preview report' }).click(); await p.waitForTimeout(300);
+    const rep = await p.locator('dialog[open]').textContent();
+    T.ok(/My order for the receptor protein/.test(rep) && /My observations/.test(rep) && /Rows of mitochondria packed between the fibers/.test(rep), 'the report includes the protein order and the microscope observations');
+    await p.keyboard.press('Escape');
     const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('aplab:openscied:b3-cell-tour:v1')));
     T.ok(saved.doneSteps?.length === 7, 'the save lists the seven done steps for the dashboard');
     T.ok(errs.length === 0, 'no page errors (' + errs.join('; ') + ')');
@@ -131,6 +147,12 @@ const AXE = process.env.AXE;
         small += await pg.evaluate(() => [...document.querySelectorAll('#ct-main button, #ct-main select, #ct-main input')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 24 && e.type !== 'radio').length);
       }
       T.ok(!over, `no sideways scroll on any step at ${width} px ${dark ? 'dark' : 'light'}`);
+      if (width >= 1366) T.ok(await pg.evaluate(() => { const ol = document.querySelector('.ct-steps ol'); return ol.scrollWidth <= ol.clientWidth + 1; }), `all seven step buttons fit at ${width} px`);
+      if (width === 1366) {
+        await pg.evaluate(() => { location.hash = 'whatif'; }); await pg.waitForTimeout(200);
+        await pg.locator('#ct-wi-ribosome-0').check(); await pg.locator('#ct-whatif-run').click();
+        T.ok(/Changes tested: 1 of 4/.test(await pg.locator('#ct-whatif-count').textContent()), 'the changes-tested count updates as soon as a run starts');
+      }
       T.ok(small === 0, `all controls are at least 24 px tall at ${width} px`);
       if (AXE && (width === 375 || width === 1366)) {
         await pg.addScriptTag({ content: fs.readFileSync(AXE, 'utf8') });

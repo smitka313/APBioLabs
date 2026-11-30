@@ -254,3 +254,13 @@ html:has(> body > main .ct-steps){scroll-padding-top:calc(var(--bar-h,0px) + 6.5
   .ct-primer-svg .ct-sim-small,.ct-primer-svg .ct-primer-in{font-size:20px}
   .ct-primer-svg .ct-sim-label{font-size:22px}
 }
+/* Wide screens: all seven steps share one row; long names wrap inside their button instead of scrolling. */
+@media (min-width:900px){
+  .ct-steps ol{overflow-x:visible}
+  .ct-steps li{flex:1 1 0;min-width:0;display:flex}
+  .ct-step-btn{flex:1 1 auto;min-width:0;white-space:normal;text-align:left;padding-right:.6rem;font-size:.88rem}
+}
+/* Long questions wrap inside the box instead of running past it. */
+.ct-q{min-width:0}
+.ct-q legend{float:left;width:100%;padding:0;margin:0 0 .45rem;white-space:normal}
+.ct-q legend + *{clear:both}

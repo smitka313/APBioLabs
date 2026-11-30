@@ -253,7 +253,10 @@
       const bin = z === 'none';
       g.append(icon(t.id, slot[0], bin ? slot[1] : slot[1] - 6, z === 'center' && t.id === 'nucleus' ? 1.6 : bin ? .6 : 1));
       const name = sv('text', bin ? { x: f1(slot[0] + 18), y: f1(slot[1] + 4), 'text-anchor': 'start', class: 'ct-placed-label ct-placed-label--bin' } : { x: f1(slot[0]), y: f1(slot[1] + 22), 'text-anchor': 'middle', class: 'ct-placed-label' });
-      name.textContent = t.name.replace('Large central vacuole', 'Central vacuole');
+      // Use the same full name as the tray; long names wrap onto two lines.
+      const words = t.name.split(' '), cut = words.length > 2 ? 2 : words.length > 1 && t.name.length > 14 ? 1 : 0;
+      if (!cut) name.textContent = t.name;
+      else [words.slice(0, cut).join(' '), words.slice(cut).join(' ')].forEach((line, k) => { const ts = sv('tspan', { x: name.getAttribute('x'), dy: k ? '1.1em' : (bin ? '-.45em' : '0') }); ts.textContent = line; name.append(ts); });
       g.append(name);
       if (opts.check) {
         const ok = L.tokenRight(t.id, z);

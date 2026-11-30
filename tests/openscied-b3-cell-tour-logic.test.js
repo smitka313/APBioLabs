@@ -56,7 +56,7 @@ test('scores and steps: a full save is complete; protein order starts fully scra
   const s = L.fresh();
   assert.equal(L.progress(s).started, false);
   Object.assign(s, { daysSeen: [0, 1, 2, 3, 4], notices: ['n1', 'n2'], wonders: ['w1'], initialModel: { ...right, nucleus: 'cyto' }, initialDone: true, confidence: 2,
-    seen: { pancreas: ['er'], muscle: ['mito'], dividing: ['tubule'] }, evidence: Object.fromEntries(L.EVIDENCE.map(e => [e.id, e.answer])),
+    seen: { pancreas: ['er', 'mito', 'tubule'], muscle: ['er', 'mito', 'tubule'], dividing: ['er', 'mito', 'tubule'] }, evidence: Object.fromEntries(L.EVIDENCE.map(e => [e.id, e.answer])),
     claims: Object.fromEntries(L.CLAIMS.map(c => [c.id, c.answer])), explored: L.UNIT3.slice(), find: Object.fromEntries(L.FIND.map(f => [f.id, { tries: 1, found: true }])),
     whatif: Object.fromEntries(L.WHATIF.map(w => [w.id, { prediction: 0, ran: true }])), order: L.CORRECT_ORDER.slice(), orderChecked: true,
     revisedModel: right, revisedDone: true, answered: { w1: 'now' }, ready: Object.fromEntries(L.READY.map(r => [r.id, r.answer])), reflection: 'The nucleus, because DNA mutations matter.' });
@@ -99,4 +99,9 @@ test('the parts tray is shuffled per student, repeatable, and never groups the p
   assert.ok(orders.size > 250, 'students get different orders');
   const ends = [...orders].filter(o => L.PLANT_ONLY.every(id => o.split(',').slice(-3).includes(id))).length;
   assert.equal(ends, 0, 'the plant-only parts are never all together at the end');
+});
+
+test('the microtubule stain text does not promise a spindle in cells that are not dividing', () => {
+  assert.doesNotMatch(L.STAINS.find(x => x.id === 'tubule').shows, /spindle/);
+  assert.match(L.OBSERVE.dividing.tubule, /spindle/);
 });
