@@ -109,10 +109,16 @@ html:has(> body > main .ct-steps){scroll-padding-top:calc(var(--bar-h,0px) + 6.5
 
 /* Protein */
 .ct-order{list-style:none;margin:0 0 .8rem;padding:0;display:grid;gap:.45rem}
-.ct-order-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem}
+.ct-order-row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y;position:relative;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem}
 .ct-order-n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface-2);font-weight:800}
 .ct-order-row .btn--sm{min-width:44px;min-height:44px}
-@media(max-width:480px){.ct-order-row{grid-template-columns:auto minmax(0,1fr) auto auto}.ct-order-row .ct-chip-mark{grid-column:2}}
+@media(max-width:480px){.ct-order-row{grid-template-columns:auto auto minmax(0,1fr) auto auto}.ct-order-row .ct-chip-mark{grid-column:3}}
+.ct-grip{display:inline-grid;place-items:center;width:28px;min-height:44px;color:var(--muted);touch-action:none;cursor:grab}
+.ct-grip svg{width:12px;height:18px}
+.ct-order.is-sorting .ct-order-row{transition:transform .15s ease}
+.ct-order.is-sorting .ct-order-row.is-dragging{transition:none;z-index:2;cursor:grabbing;border-color:var(--accent);box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.ct-order.is-locked .ct-order-row{cursor:default}.ct-order.is-locked .ct-grip{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.ct-order.is-sorting .ct-order-row{transition:none}}
 
 /* Ready */
 .ct-q{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;margin:0 0 .8rem}
@@ -264,3 +270,10 @@ html:has(> body > main .ct-steps){scroll-padding-top:calc(var(--bar-h,0px) + 6.5
 .ct-q{min-width:0}
 .ct-q legend{float:left;width:100%;padding:0;margin:0 0 .45rem;white-space:normal}
 .ct-q legend + *{clear:both}
+/* Step instructions: a short background, then numbered steps. */
+.ct-brief{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r,14px);padding:.8rem 1rem;margin:0 0 1rem}
+.ct-card .ct-brief{background:var(--surface-2)}
+.ct-brief-why{margin:0 0 .55rem;line-height:1.55}
+.ct-brief-label{margin:0 0 .25rem;font-weight:800}
+.ct-brief-do{margin:0;padding-left:1.4rem;line-height:1.45}
+.ct-brief-do li{margin:.1rem 0;padding:0}
