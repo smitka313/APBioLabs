@@ -434,17 +434,15 @@
       return w.label + '. Make a prediction, then press Run it.';
     }
     if (id === 'ribosome') {
-      const split = t >= .7;
-      if (!split) { const g = cellAt(200, 180); [[70, -50], [90, -30], [60, 40], [100, 50], [80, 10]].forEach(([x, y]) => g.append(sv('circle', { cx: x, cy: y, r: 5, fill: '#9aa0a8' }))); off(300, 140, 'ribosomes off'); }
-      else { cellAt(120, 180, .62); cellAt(285, 180, .62); }
-      const damage = t >= .35;
-      const stars = split ? [[107, 180], [272, 180]] : (damage ? [[180, 180]] : []);
-      stars.forEach(([x, y]) => { svgEl.append(sv('path', { d: `M${x} ${y - 14}l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1Z`, class: 'ct-damage' })); });
-      if (damage && !split) txt(150, 320, 'DNA damage', 'ct-sim-small');
-      meter(60, 'Proteins made', 0); meter(120, 'p53 present', 0);
-      txt(410, 200, 'Cells: ' + (split ? 2 : 1), 'ct-sim-big');
-      if (split) txt(410, 232, 'Damage passed on', 'ct-sim-label');
-      readout = `Ribosomes off. Proteins made: 0%. p53: 0%. ${damage ? 'DNA damage appears. ' : ''}Cells: ${split ? 2 : 1}${split ? '. Both new cells carry the damage.' : '.'}`;
+      const g = cellAt(200, 180);
+      [[70, -50], [90, -30], [60, 40], [100, 50], [80, 10]].forEach(([x, y]) => g.append(sv('circle', { cx: x, cy: y, r: 5, fill: '#9aa0a8' })));
+      off(300, 140, 'ribosomes off');
+      meter(60, 'New protein production', 0);
+      if (t >= .45) {
+        txt(410, 150, 'Existing proteins', 'ct-sim-label');
+        txt(410, 176, 'are not replaced.', 'ct-sim-label');
+      }
+      readout = 'Ribosomes off. New protein production: 0%.' + (t >= .45 ? ' The cell cannot replace existing proteins.' : '');
     } else if (id === 'centrosome') {
       const phase = t < .4 ? 0 : t < .7 ? 1 : 2;
       if (phase < 2) {
@@ -593,3 +591,4 @@
 
   root.CellTourScenes = { scrape, model, micro, sim, iconSvg, ICON, signalPrimer, proteinPrimer, PROTEIN_FRAMES };
 })(typeof window !== 'undefined' ? window : globalThis);
+

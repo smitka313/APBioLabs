@@ -129,3 +129,11 @@ test('steps unlock in order, and a step once reached stays open', () => {
   assert.match(L.stepNeeds(L.fresh(), 'investigate')[0], /^look at all three cells with the DNA, ER, Mitochondria and Microtubule stains$/);
   assert.equal(L.clean({ ...L.fresh(), reached: 99 }).reached, 0); assert.equal(L.clean({ ...L.fresh(), reached: 3 }).reached, 3);
 });
+
+
+test('revision reasoning is bounded, survives cleaning, and has an empty legacy default', () => {
+  assert.equal(L.clean({ v: 1 }).revisionReason, '');
+  assert.equal(L.clean({ v: 1, revisionReason: 7 }).revisionReason, '');
+  assert.equal(L.clean({ v: 1, revisionReason: 'x'.repeat(601) }).revisionReason.length, 600);
+  assert.equal(L.clean({ v: 1, revisionReason: 'I kept the nucleus based on the DNA stain.' }).revisionReason, 'I kept the nucleus based on the DNA stain.');
+});

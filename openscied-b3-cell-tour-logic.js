@@ -168,8 +168,8 @@
   /* ---------- Step 5: what if one part stops working? ---------- */
   const WHATIF = [
     { id: 'ribosome', label: 'Ribosomes stop working', part: 'ribosome',
-      options: ['No new proteins are made, including p53.', 'The cell makes extra energy.', 'The DNA disappears from the nucleus.'], answer: 0,
-      result: 'No new proteins are made. Without p53, the cell can’t pause to repair damaged DNA, so damage can be passed on when it divides.' },
+      options: ['No new proteins are made.', 'The cell makes extra energy.', 'The DNA disappears from the nucleus.'], answer: 0,
+      result: 'No new proteins are made. The cell can no longer replace the proteins it needs for everyday work, including the proteins needed for division.' },
     { id: 'centrosome', label: 'A centrosome isn’t copied before division', part: 'centrosome',
       options: ['Division is perfectly normal.', 'The chromosomes are split unevenly between the new cells.', 'The cell stops making ATP.'], answer: 1,
       result: 'The spindle is lopsided, so the copied chromosomes are split unevenly. One new cell gets too many chromosomes and the other too few.' },
@@ -232,7 +232,7 @@
     explored: [], find: {},
     whatif: {},
     order: START_ORDER.slice(), orderChecked: false,
-    revisedModel: {}, revisedDone: false, answered: {}, ready: {}, reflection: '', signalOn: false, reached: 0, lastVisitedAt: 0 });
+    revisedModel: {}, revisedDone: false, revisionReason: '', answered: {}, ready: {}, reflection: '', signalOn: false, reached: 0, lastVisitedAt: 0 });
 
   const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
   const pickList = (arr, allowed) => Array.isArray(arr) ? allowed.filter(id => arr.includes(id)) : [];
@@ -264,6 +264,7 @@
     s.revisedModel = cleanModel(x.revisedModel); s.revisedDone = x.revisedDone === true && modelPlaced(s.revisedModel) === TOKENS.length;
     if (isObj(x.answered)) for (const q of [...WONDERS.map(w => w.id), 'own']) if (['now', 'still'].includes(x.answered[q])) s.answered[q] = x.answered[q];
     if (isObj(x.ready)) for (const r of READY) if (r.options.includes(x.ready[r.id])) s.ready[r.id] = x.ready[r.id];
+    s.revisionReason = typeof x.revisionReason === 'string' ? x.revisionReason.slice(0, 600) : '';
     s.reflection = typeof x.reflection === 'string' ? x.reflection.slice(0, 600) : '';
     s.signalOn = x.signalOn === true;
     s.reached = Number.isInteger(x.reached) && x.reached >= 0 && x.reached < STEPS.length ? x.reached : 0;
@@ -346,3 +347,4 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.CellTourLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+

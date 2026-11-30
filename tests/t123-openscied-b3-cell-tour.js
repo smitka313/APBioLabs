@@ -105,7 +105,19 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
     T.ok((await p.locator('#ct-signal-toggle').getAttribute('aria-pressed')) === 'true' && /sends a “divide” message/.test(await p.locator('#ct-signal-text').textContent()) && await p.locator('#ct-signal-svg path[stroke-dasharray]').count() === 1,
       'turning the growth signal on switches the receptor on and draws the message to the nucleus');
     T.ok(!/0%|Cells: /.test(await p.locator('#ct-sim-text').textContent()), 'before a run, the scene does not give away the result');
-    for (const w of L.WHATIF) {
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await p.locator('#ct-wi-ribosome-0').check();
+    await p.locator('#ct-whatif-run').click();
+    T.ok(/Running/.test(await p.locator('#ct-whatif-result').textContent()) && /0 of 4/.test(await p.locator('#ct-whatif-count').textContent()), 'a running result is not counted early');
+    await p.locator('#ct-whatif-pick button', { hasText: 'A centrosome' }).click();
+    T.ok(/1 of 4/.test(await p.locator('#ct-whatif-count').textContent()) &&
+      await p.evaluate(() => JSON.parse(localStorage.getItem('aplab:openscied:b3-cell-tour:v1')).whatif.ribosome.ran),
+      'switching scenarios saves the interrupted run');
+    await p.locator('#ct-whatif-pick button', { hasText: 'Ribosomes' }).click();
+    const ribosomeResult = await p.locator('#ct-sim-text').textContent();
+    T.ok(/New protein production: 0%/.test(ribosomeResult) && !/p53|damage|Cells: 2/.test(ribosomeResult), 'the ribosome animation does not imply immediate loss of p53 or division');
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    for (const w of L.WHATIF.slice(1)) {
       await p.locator('#ct-whatif-pick button', { hasText: w.label }).click();
       await p.locator(`#ct-wi-${w.id}-${w.answer}`).check(); await p.locator('#ct-whatif-run').click(); await p.waitForTimeout(100);
     }
@@ -155,6 +167,7 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
     await p.locator('#revise .ct-token[data-token=nucleus]').click(); await p.locator('#revise [data-zone=center]').focus(); await p.keyboard.press('Enter');
     await p.locator('#ct-revised-check').click();
     T.ok(/First model: 10 of 11 · Revised model: 11 of 11/.test(await p.locator('#ct-compare').textContent()), 'the comparison shows the model improving (10 → 11)');
+    await p.locator('#ct-revision-reason').fill('I moved the nucleus after comparing the DNA stain and the model.');
     T.ok(await p.locator('#revise .ct-mark').count() === 11, 'each part shows ✓ or ✗ after checking');
     const firstNow = p.locator('#ct-revisit .ct-note').first().locator('button', { hasText: 'I can start' });
     await firstNow.click();
@@ -169,7 +182,9 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
     T.ok((await p.locator('#ct-progress').textContent()) === '7 of 7 steps complete', 'progress survives a reload');
     T.ok((await p.locator('#bench-save-receipt').textContent()) === 'Saved to this browser', 'the header confirms the save');
     await p.getByRole('button', { name: 'Preview report' }).click(); await p.waitForTimeout(300);
+    T.ok(await p.locator('#ct-revision-reason').inputValue() === 'I moved the nucleus after comparing the DNA stain and the model.', 'revision evidence survives reload');
     const rep = await p.locator('dialog[open]').textContent();
+    T.ok(rep.includes('I moved the nucleus after comparing the DNA stain and the model.'), 'the report includes the student’s revision evidence');
     T.ok(/My order for the receptor protein/.test(rep) && /My observations/.test(rep) && /Rows of mitochondria packed between the fibers/.test(rep), 'the report includes the protein order and the microscope observations');
     await p.keyboard.press('Escape');
     const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('aplab:openscied:b3-cell-tour:v1')));
@@ -209,7 +224,8 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
       if (width === 1366) {
         await pg.evaluate(() => { location.hash = 'whatif'; }); await pg.waitForTimeout(200);
         await pg.locator('#ct-wi-ribosome-0').check(); await pg.locator('#ct-whatif-run').click();
-        T.ok(/Changes tested: 4 of 4/.test(await pg.locator('#ct-whatif-count').textContent()), 'the changes-tested count updates as soon as a run starts');
+        await pg.waitForFunction(() => /Changes tested: 4 of 4/.test(document.getElementById('ct-whatif-count').textContent));
+        T.ok(/Changes tested: 4 of 4/.test(await pg.locator('#ct-whatif-count').textContent()), 'the changes-tested count updates when the animated run finishes');
       }
       T.ok(small === 0, `all controls are at least 24 px tall at ${width} px`);
       if (AXE && (width === 375 || width === 1366)) {
@@ -225,3 +241,4 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
   } finally { await browser.close(); server.close(); }
   T.done('t123-openscied-b3-cell-tour');
 })().catch(e => { console.error(e); process.exit(1); });
+

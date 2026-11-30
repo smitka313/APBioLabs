@@ -435,7 +435,7 @@
     const t = L.tokenById[b.selected];
     s[b.key] = { ...s[b.key], [t.id]: zone };
     if (b.key === 'initialModel') { s.initialDone = false; $('initial-result').textContent = ''; }
-    if (b.key === 'revisedModel') { s.revisedDone = false; b.check = false; $('compare').hidden = true; }
+    if (b.key === 'revisedModel') { s.revisedDone = false; b.check = false; $('compare').hidden = true; $('revision-note').hidden = true; }
     b.selected = null; save(); renderBuilder(b);
     say(`${t.name} placed: ${L.ZONES.find(z => z.id === zone).name}. ${L.modelPlaced(s[b.key])} of ${L.TOKENS.length} placed.`);
   }
@@ -547,7 +547,7 @@
   }
 
   /* ---------- 5. what if? ---------- */
-  let simPick = L.WHATIF[0].id, simFrame = 0;
+  let simPick = L.WHATIF[0].id, simFrame = 0, simRun = null;
   /* Background primers: growth signals (before What if?) and protein making (before the protein path). */
   let makeFrame = 0;
   function renderSignal() {
@@ -571,11 +571,16 @@
     L.WHATIF.forEach(w => {
       const ran = s.whatif[w.id]?.ran, b = el('button', { type: 'button', class: 'btn btn--sm', 'aria-pressed': String(w.id === simPick) });
       b.append(document.createTextNode(w.label)); if (ran) b.append(el('span', { class: 'ct-seen', 'aria-label': ' (run)' }, ' ✓'));
-      b.addEventListener('click', () => { simPick = w.id; cancelAnimationFrame(simFrame); renderWhatIf(); say(w.label + '. Make a prediction, then run it.'); });
+      b.addEventListener('click', () => {
+        if (w.id === simPick) return;
+        const prior = finishWhatIf(false);
+        simPick = w.id; renderWhatIf(); host.children[L.WHATIF.indexOf(w)]?.focus();
+        say([prior, w.label + '. Make a prediction, then run it.'].filter(Boolean).join(' '));
+      });
       host.append(b);
     });
     const w = L.WHATIF.find(x => x.id === simPick), rec = s.whatif[w.id];
-    const fs = $('whatif-q'); fs.replaceChildren(el('legend', {}, 'Predict: ' + w.label + '. What happens?'));
+    const fs = $('whatif-q'); fs.disabled = false; fs.replaceChildren(el('legend', {}, 'Predict: ' + w.label + '. What happens?'));
     w.options.forEach((o, i) => {
       const id = `ct-wi-${w.id}-${i}`, lab = el('label', { class: 'ct-q-opt', for: id }), inp = el('input', { type: 'radio', name: 'ct-wi-' + w.id, id, value: String(i) });
       if (rec?.prediction === i) inp.checked = true;
@@ -583,6 +588,7 @@
       inp.addEventListener('change', () => { s.whatif = { ...s.whatif, [w.id]: { prediction: i, ran: false } }; save(); $('whatif-result').textContent = ''; });
       lab.append(inp, document.createTextNode(' ' + o)); fs.append(lab);
     });
+    $('whatif-run').removeAttribute('aria-disabled');
     $('whatif-run').textContent = rec?.ran ? 'Run it again' : 'Run it';
     $('sim-text').textContent = SC.sim($('sim'), w.id, rec?.ran ? 1 : -1);
     showWhatIfResult();
@@ -595,16 +601,37 @@
     $('whatif-result').textContent = (ok ? '✓ Your prediction matched. ' : '✗ Not what you predicted. ') + w.result;
     $('whatif-result').className = 'ct-feedback ' + (ok ? 'is-good' : 'is-bad');
   }
+  // The model outcome is deterministic. If a student leaves early, finish the trial
+  // without the remaining frames so their prediction and result are not lost.
+  function finishWhatIf(render = true) {
+    if (!simRun) return '';
+    const { w, prediction } = simRun;
+    simRun = null;
+    cancelAnimationFrame(simFrame);
+    s.whatif = { ...s.whatif, [w.id]: { prediction, ran: true } };
+    const saved = save();
+    const message = preview ? 'Trial complete in preview.' : saved ? w.label + ': result saved.' : 'Result available in this tab. It could not be saved to this browser.';
+    if (render) {
+      renderWhatIf();
+      say(message + ' ' + $('whatif-result').textContent);
+    }
+    return message;
+  }
+  addEventListener('pagehide', () => finishWhatIf(false));
   $('whatif-run').addEventListener('click', () => {
+    if (simRun) return;
     const w = L.WHATIF.find(x => x.id === simPick), rec = s.whatif[w.id];
     if (!rec || rec.prediction === undefined) return say('Choose a prediction first.');
-    cancelAnimationFrame(simFrame);
-    const ranNow = L.whatifRan({ ...s.whatif, [w.id]: { ran: true } });
-    $('whatif-count').textContent = `Changes tested: ${ranNow} of ${L.WHATIF.length}.`;
-    const finish = () => { s.whatif = { ...s.whatif, [w.id]: { prediction: rec.prediction, ran: true } }; save(); renderWhatIf(); say($('whatif-result').textContent); };
-    if (reduced()) return finish();
+    simRun = { w, prediction: rec.prediction };
+    if (reduced()) return finishWhatIf();
+    const run = $('whatif-run');
+    run.textContent = 'Running…'; run.setAttribute('aria-disabled', 'true');
+    $('whatif-q').disabled = true;
+    $('whatif-result').textContent = 'Running… This trial counts when the result is ready.';
+    $('whatif-result').className = 'ct-feedback';
+    say('Trial running.');
     const t0 = performance.now(), dur = 4200;
-    const tick = now => { const t = Math.min(1, (now - t0) / dur); $('sim-text').textContent = SC.sim($('sim'), w.id, t); if (t < 1) simFrame = requestAnimationFrame(tick); else finish(); };
+    const tick = now => { const t = Math.min(1, (now - t0) / dur); $('sim-text').textContent = SC.sim($('sim'), w.id, t); if (t < 1) simFrame = requestAnimationFrame(tick); else finishWhatIf(); };
     simFrame = requestAnimationFrame(tick);
   });
   /* ---------- protein ---------- */
@@ -620,7 +647,7 @@
       const up = el('button', { type: 'button', class: 'btn btn--sm', 'aria-label': `Move up: ${st.text}` }, '↑');
       const down = el('button', { type: 'button', class: 'btn btn--sm', 'aria-label': `Move down: ${st.text}` }, '↓');
       up.disabled = i === 0 || s.orderChecked; down.disabled = i === s.order.length - 1 || s.orderChecked;
-      const move = (k, which) => { const o = s.order.slice(); [o[i], o[i + k]] = [o[i + k], o[i]]; s.order = o; save(); renderOrder(); $('order-result').textContent = ''; host.querySelectorAll('.ct-order-row')[i + k]?.querySelectorAll('button')[which]?.focus(); say(`Moved to position ${i + k + 1}.`); };
+      const move = (k, which) => { const o = s.order.slice(); [o[i], o[i + k]] = [o[i + k], o[i]]; s.order = o; save(); renderOrder(); $('order-result').textContent = ''; const buttons = host.children[i + k]?.querySelectorAll('button'); (buttons?.[which]?.disabled ? buttons?.[1 - which] : buttons?.[which])?.focus(); say(`Moved to position ${i + k + 1}.`); };
       up.addEventListener('click', () => move(-1, 0)); down.addEventListener('click', () => move(1, 1));
       li.append(up, down); host.append(li);
     });
@@ -687,6 +714,7 @@
   });
   function renderCompare() {
     const box = $('compare');
+    $('revision-note').hidden = !s.revisedDone;
     if (!s.revisedDone) { box.hidden = true; return; }
     const first = L.modelScore(s.initialModel), now = L.modelScore(s.revisedModel), zone = id => L.ZONES.find(z => z.id === id)?.name || '—';
     box.hidden = false; box.replaceChildren();
@@ -733,6 +761,9 @@
       show(); fs.append(fb); host.append(fs);
     });
   }
+  const revisionReason = $('revision-reason');
+  revisionReason.value = s.revisionReason;
+  revisionReason.addEventListener('input', () => { s.revisionReason = revisionReason.value.slice(0, 600); save(); });
   const reflection = $('reflection');
   reflection.value = s.reflection;
   reflection.addEventListener('input', () => { s.reflection = reflection.value.slice(0, 600); save(); renderSummary(); });
@@ -783,7 +814,8 @@
   function go(step, focus) {
     if (!L.STEPS.includes(step)) step = 'phenomenon';
     if (!open(step)) { const asked = step; step = L.STEPS[L.reachedIndex(s)]; if (focus) say(lockText(asked)); }
-    clearInterval(playTimer); cancelAnimationFrame(simFrame);
+    clearInterval(playTimer);
+    const finishedTrial = finishWhatIf(false);
     if (s.step !== step) $('status').textContent = '';
     s.step = step;
     document.querySelectorAll('.ct-step').forEach(sec => { sec.hidden = sec.dataset.step !== step; });
@@ -798,6 +830,7 @@
     $('back').disabled = i === 0; $('next').hidden = i === L.STEPS.length - 1;
     save();
     if (focus) document.getElementById(step + '-title')?.focus();
+    if (finishedTrial) say(finishedTrial);
     if (location.hash.slice(1) !== step) history.replaceState(null, '', '#' + step);
   }
   $('back').addEventListener('click', () => go(L.STEPS[Math.max(0, L.STEPS.indexOf(s.step) - 1)], true));
@@ -829,7 +862,8 @@
           { type: 'table', title: 'My question board', columns: ['Question', 'At the end'], rows: L.myQuestions(s).map(q => [q.text, { now: 'I can start to answer it', still: 'Still wondering' }[s.answered[q.id]] || 'Not marked']) }] },
         { title: 'My cell model', items: [{ type: 'table', title: 'First and revised models', columns: ['Part', 'First model', 'Revised model', 'Right place'],
           rows: L.TOKENS.map(t => [t.name, zone(s.initialModel[t.id]), zone(s.revisedModel[t.id]), t.accept.map(zone).join(' or ')]) },
-          { type: 'text', text: 'How sure I felt about my first model: ' + ['Not answered', 'Not sure', 'A little', 'Mostly', 'Very sure'][s.confidence] + '.' }] },
+          { type: 'text', text: 'How sure I felt about my first model: ' + ['Not answered', 'Not sure', 'A little', 'Mostly', 'Very sure'][s.confidence] + '.' },
+          { type: 'text', text: 'What I moved or kept, and the evidence I used: ' + (s.revisionReason.trim() || 'Not answered.') }] },
         { title: 'Microscope evidence', items: [
           { type: 'table', title: 'My observations (simulated images)', columns: ['Stain', ...L.CELLS.map(c => c.name)],
             rows: L.STAINS.filter(x => x.id !== 'bright').map(x => [x.name, ...L.CELLS.map(c => (s.seen[c.id] || []).includes(x.id) ? L.OBSERVE[c.id][x.id] : 'Not looked at')]) },
@@ -858,3 +892,4 @@
   go(L.STEPS.includes(requested) ? requested : s.step, false);
   if (recovery) say('Saved work could not be opened in this tab. Use Preview report to keep a copy of new work.');
 })();
+
