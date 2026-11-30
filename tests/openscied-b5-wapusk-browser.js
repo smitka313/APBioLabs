@@ -22,7 +22,7 @@ const {chromium}=require('playwright'),{ROOT,serve}=require('./_h');
        assert(await by('reset').isDisabled());
        await receipt.ready(by('save'));await receipt.readableDisabled(by('reset'));
        await page.getByRole('button',{name:'Enter your name and class period'}).click();
-       await page.getByRole('textbox',{name:'Enter your name as your teacher knows it'}).fill('Avery Wapusk');
+       await page.getByRole('textbox',{name:'Enter your first and last name'}).fill('Avery Wapusk');
        await page.getByLabel('Class period',{exact:true}).selectOption('2');
        await by('identity').getByRole('button',{name:'Save',exact:true}).click();
        assert.match(await by('identity').innerText(),/Avery Wapusk.*Period 2/s);

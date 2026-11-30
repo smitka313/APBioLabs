@@ -37,7 +37,7 @@ const server=http.createServer((req,res)=>{
    assert(await nav('fossils').isDisabled());assert(await at('reset').isDisabled());
    if(width===1366){
     await p.getByRole('button',{name:'Enter your name and class period'}).click();
-    await p.getByRole('textbox',{name:'Enter your name as your teacher knows it'}).fill('Avery Ice');
+    await p.getByRole('textbox',{name:'Enter your first and last name'}).fill('Avery Ice');
     await p.getByLabel('Class period',{exact:true}).selectOption('2');
     await at('identity').getByRole('button',{name:'Save',exact:true}).click();
    }
@@ -46,7 +46,8 @@ const server=http.createServer((req,res)=>{
    await p.locator('#ice-video > summary').click();
    const place=p.locator('.ice-zone'),bear=i=>at('bear-tray').locator('button').nth(i);
    for(let i=0;i<3;i++){
-    if(width===1366&&i===0)await bear(i).dragTo(place.nth(i));
+    // Centre the drop zone first: next to the sticky course bar it sits in the browser's drag auto-scroll band, so the page would scroll away mid-drag.
+    if(width===1366&&i===0){await place.nth(i).evaluate(n=>n.scrollIntoView({block:'center'}));await bear(i).dragTo(place.nth(i));}
     else {await bear(i).focus();await bear(i).press('Space');await place.nth(i).focus();await place.nth(i).press('Enter');}
    }
    assert.match(await at('placement').innerText(),/Glacial: 3 of 3/);
