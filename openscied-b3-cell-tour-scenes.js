@@ -419,7 +419,7 @@
       svgEl.append(sv('rect', { x: 410, y: y + 8, width: f1(Math.max(0, Math.min(1, value)) * 200), height: 16, rx: 8, class: 'ct-meter' }));
       txt(612, y, unit === '' ? '' : Math.round(value * 100) + unit, 'ct-sim-label', { 'text-anchor': 'end' });
     };
-    const off = (x, y, s) => { svgEl.append(sv('circle', { cx: x, cy: y, r: 15, class: 'ct-off-dot' })); txt(x, y + 6, '✗', 'ct-off-x', { 'text-anchor': 'middle' }); if (s) txt(x, y + 34, s, 'ct-sim-small', { 'text-anchor': 'middle' }); };
+    const off = (x, y, s) => { svgEl.append(sv('circle', { cx: x, cy: y, r: 15, class: 'ct-off-dot' })); txt(x, y + 6, '✗', 'ct-off-x', { 'text-anchor': 'middle' }); if (s) txt(x, y < 80 ? y - 24 : y + 34, s, 'ct-sim-small', { 'text-anchor': 'middle' }); };
     let readout = '';
     // Before a run: show the change, but no results, so the prediction is not given away.
     if (t < 0) {
@@ -488,5 +488,105 @@
     return readout;
   }
 
-  root.CellTourScenes = { scrape, model, micro, sim, iconSvg, ICON };
+  /* ---------- background primers ----------
+     Growth signals: a neighboring cell releases a growth signal (a growth factor). It fits a receptor protein in the
+     membrane; the receptor switches on and relays a "divide" message to the nucleus, where genes for dividing turn on.
+     When the signal is gone, the receptor switches off. (Simplified: the real relay is a chain of proteins.)
+     Protein synthesis: a gene (a section of DNA) stays in the nucleus; an mRNA copy leaves through a nuclear pore; a
+     ribosome reads the mRNA three bases (one codon) at a time and links amino acids in order; the chain folds. */
+  function signalPrimer(svgEl, on) {
+    svgEl.replaceChildren();
+    svgEl.append(sv('rect', { x: 0, y: 0, width: 640, height: 270, rx: 14, class: 'ct-sim-bg' }));
+    const txt = (x, y, s, cls = 'ct-sim-small', a = {}) => { const e = sv('text', { x, y, class: cls, ...a }); e.textContent = s; svgEl.append(e); return e; };
+    // neighbor cell (left, partly out of view) and the main cell
+    svgEl.append(sv('ellipse', { cx: 30, cy: 140, rx: 80, ry: 100, fill: '#efd9bd', stroke: '#9a6235', 'stroke-width': 5 }));
+    txt(14, 254, 'Neighbor cell', 'ct-sim-small');
+    svgEl.append(sv('ellipse', { cx: 430, cy: 140, rx: 200, ry: 112, fill: '#f6e2c6', stroke: '#9a6235', 'stroke-width': 6 }));
+    svgEl.append(sv('circle', { cx: 480, cy: 140, r: 48, fill: on ? '#d9c8f2' : '#c7b4e6', stroke: '#4c3784', 'stroke-width': 3 }));
+    svgEl.append(sv('circle', { cx: 490, cy: 130, r: 12, fill: '#4a3480' }));
+    // receptor in the membrane at the left edge of the main cell, pointing outward
+    const rx = 230, ry = 140, rec = sv('g', { transform: `translate(${rx} ${ry})` });
+    rec.append(sv('path', { d: 'M8 0H-14M-14 0l-16-14M-14 0l-16 14', fill: 'none', stroke: on ? '#1f7a5c' : '#6b7280', 'stroke-width': 6, 'stroke-linecap': 'round' }));
+    rec.append(sv('rect', { x: -2, y: -8, width: 16, height: 16, rx: 3, fill: on ? '#2fbf8f' : '#9ca3af', stroke: on ? '#0f5c43' : '#4b5563', 'stroke-width': 2 }));
+    svgEl.append(rec);
+    txt(rx - 6, ry - 40, 'Receptor', 'ct-sim-small', { 'text-anchor': 'middle' });
+    txt(rx - 6, ry + 54, on ? 'ON' : 'OFF', 'ct-sim-label', { 'text-anchor': 'middle' });
+    // growth signals: green diamonds released by the neighbor; one sits in the receptor when on
+    const diamond = (x, y) => svgEl.append(sv('path', { d: `M${x} ${y - 8}l8 8-8 8-8-8Z`, fill: '#3fae6a', stroke: '#1b5e34', 'stroke-width': 1.5 }));
+    if (on) {
+      [[122, 96], [140, 176], [168, 120]].forEach(([x, y]) => diamond(x, y)); diamond(rx - 38, ry);
+      txt(112, 70, 'Growth signal', 'ct-sim-small');
+      // relay message to the nucleus
+      svgEl.append(sv('path', { d: `M${rx + 22} ${ry}C300 110 360 170 424 146`, fill: 'none', stroke: '#1f7a5c', 'stroke-width': 4, 'stroke-dasharray': '10 8' }));
+      svgEl.append(sv('path', { d: 'M424 146l-14-10 2 16Z', fill: '#1f7a5c' }));
+      txt(332, 122, 'Message: “divide”', 'ct-primer-in', { 'text-anchor': 'middle' });
+      txt(440, 210, 'Genes for dividing turn on', 'ct-primer-in', { 'text-anchor': 'middle' });
+      txt(440, 232, '→ the cell divides', 'ct-primer-in', { 'text-anchor': 'middle' });
+    } else {
+      txt(112, 70, 'No growth signal', 'ct-sim-small');
+      txt(440, 210, 'No message to the nucleus', 'ct-primer-in', { 'text-anchor': 'middle' });
+      txt(440, 232, '→ the cell does not divide', 'ct-primer-in', { 'text-anchor': 'middle' });
+    }
+    return on
+      ? 'Growth signal on: a signal from a neighbor cell fits the receptor in the membrane. The receptor turns on and sends a “divide” message to the nucleus, so the cell divides.'
+      : 'Growth signal off: with no signal, the receptor stays off. No message reaches the nucleus, so the cell does not divide.';
+  }
+  const AMINO = ['#e07a5f', '#3d85c6', '#81b29a', '#f2cc8f', '#9b72cf', '#e56b9f'];
+  function beads(svgEl, pts, r = 9) { pts.forEach(([x, y], i) => svgEl.append(sv('circle', { cx: f1(x), cy: f1(y), r, fill: AMINO[i % AMINO.length], stroke: '#3a2f25', 'stroke-width': 1.5 }))); }
+  function helix(svgEl, x0, x1, y, gene) {
+    const a = [], b = [];
+    for (let x = x0; x <= x1; x += 4) { a.push(`${x},${f1(y + Math.sin((x - x0) / 10) * 10)}`); b.push(`${x},${f1(y - Math.sin((x - x0) / 10) * 10)}`); }
+    if (gene) svgEl.append(sv('rect', { x: gene[0], y: y - 16, width: gene[1] - gene[0], height: 32, rx: 6, fill: '#ffe27a', opacity: .75 }));
+    for (let x = x0 + 5; x < x1; x += 10) svgEl.append(sv('path', { d: `M${x} ${f1(y + Math.sin((x - x0) / 10) * 10)}V${f1(y - Math.sin((x - x0) / 10) * 10)}`, stroke: '#7a6a5a', 'stroke-width': 1.5 }));
+    svgEl.append(sv('polyline', { points: a.join(' '), fill: 'none', stroke: '#2e5fa8', 'stroke-width': 3 }));
+    svgEl.append(sv('polyline', { points: b.join(' '), fill: 'none', stroke: '#b5483a', 'stroke-width': 3 }));
+  }
+  const PROTEIN_FRAMES = [
+    { title: 'What is a protein?', text: 'A protein is a chain of smaller building blocks called amino acids. The chain folds into a shape that does a job. Receptors, enzymes and p53 are all proteins.' },
+    { title: 'The instructions', text: 'A gene is a section of DNA with the instructions for one protein. The DNA stays inside the nucleus.' },
+    { title: 'A copy leaves the nucleus', text: 'The cell copies the gene into a messenger molecule called mRNA. The mRNA leaves the nucleus through a nuclear pore.' },
+    { title: 'A ribosome builds the chain', text: 'A ribosome reads the mRNA, three letters at a time, and links amino acids in that order. The finished chain folds into the protein.' }
+  ];
+  function proteinPrimer(svgEl, frame) {
+    svgEl.replaceChildren();
+    svgEl.append(sv('rect', { x: 0, y: 0, width: 640, height: 240, rx: 14, class: 'ct-sim-bg' }));
+    const txt = (x, y, s, a = {}, cls = 'ct-sim-small') => { const e = sv('text', { x, y, class: cls, ...a }); e.textContent = s; svgEl.append(e); };
+    const arrow = (x1, y, x2) => { svgEl.append(sv('path', { d: `M${x1} ${y}H${x2 - 10}`, class: 'ct-primer-arrow', 'stroke-width': 4 })); svgEl.append(sv('path', { d: `M${x2} ${y}l-14-8v16Z`, class: 'ct-primer-arrowhead' })); };
+    if (frame === 0) {
+      svgEl.append(sv('path', { d: 'M50 120H242', class: 'ct-primer-link', 'stroke-width': 2.5 }));
+      beads(svgEl, Array.from({ length: 9 }, (_, i) => [50 + i * 24, 120]));
+      txt(150, 90, 'amino acids in a chain', { 'text-anchor': 'middle' });
+      arrow(290, 120, 350);
+      const fold = [[420, 90], [442, 78], [464, 88], [478, 108], [470, 130], [448, 140], [426, 132], [440, 112], [462, 112], [486, 150], [462, 162], [438, 160]];
+      svgEl.append(sv('path', { d: 'M' + fold.map(p => p.join(' ')).join('L'), fill: 'none', class: 'ct-primer-link', 'stroke-width': 2.5 }));
+      beads(svgEl, fold);
+      txt(455, 200, 'folds into a working shape', { 'text-anchor': 'middle' });
+    } else {
+      svgEl.append(sv('path', { d: 'M0 20H250A20 20 0 0 1 270 40V200A20 20 0 0 1 250 220H0Z', fill: '#d9c8f2', stroke: '#4c3784', 'stroke-width': 4 }));
+      txt(20, 44, 'Nucleus', {}, 'ct-primer-in');
+      helix(svgEl, 20, 236, 120, frame >= 1 ? [96, 176] : null);
+      if (frame === 1) { txt(136, 160, 'gene', { 'text-anchor': 'middle' }, 'ct-primer-in'); txt(136, 196, 'DNA stays in the nucleus', { 'text-anchor': 'middle' }, 'ct-primer-in'); }
+      if (frame >= 2) {
+        svgEl.append(sv('rect', { x: 262, y: 70, width: 16, height: 26, class: 'ct-primer-pore' })); // the nuclear pore: a gap in the envelope
+        txt(286, 50, 'nuclear pore', { 'text-anchor': 'start' });
+        const m = frame === 2 ? 'M110 92C160 60 220 82 270 83S350 84 400 90' : 'M300 150H600';
+        svgEl.append(sv('path', { d: m, fill: 'none', stroke: '#c77d1a', 'stroke-width': 4, 'stroke-dasharray': '2 5', 'stroke-linecap': 'round' }));
+        if (frame === 2) { svgEl.append(sv('path', { d: 'M110 92C160 60 220 82 270 83S350 84 400 90', fill: 'none', stroke: '#c77d1a', 'stroke-width': 2 })); txt(420, 96, 'mRNA copy'); }
+      }
+      if (frame === 3) {
+        svgEl.append(sv('path', { d: 'M300 150H600', fill: 'none', stroke: '#c77d1a', 'stroke-width': 2 }));
+        txt(560, 176, 'mRNA', { 'text-anchor': 'middle' });
+        svgEl.append(sv('ellipse', { cx: 420, cy: 132, rx: 34, ry: 22, fill: '#8d99b8', stroke: '#283a6b', 'stroke-width': 2 }));
+        svgEl.append(sv('ellipse', { cx: 420, cy: 162, rx: 26, ry: 14, fill: '#a9b3cc', stroke: '#283a6b', 'stroke-width': 2 }));
+        txt(420, 200, 'ribosome', { 'text-anchor': 'middle' });
+        const chain = [[404, 104], [392, 84], [404, 64], [426, 56], [448, 64], [470, 56], [492, 64]];
+        svgEl.append(sv('path', { d: 'M' + chain.map(p => p.join(' ')).join('L'), fill: 'none', class: 'ct-primer-link', 'stroke-width': 2.5 }));
+        beads(svgEl, chain, 8);
+        txt(520, 40, 'growing chain', { 'text-anchor': 'middle' });
+      }
+    }
+    return PROTEIN_FRAMES[frame].title + '. ' + PROTEIN_FRAMES[frame].text;
+  }
+
+  root.CellTourScenes = { scrape, model, micro, sim, iconSvg, ICON, signalPrimer, proteinPrimer, PROTEIN_FRAMES };
 })(typeof window !== 'undefined' ? window : globalThis);

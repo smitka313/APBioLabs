@@ -520,6 +520,24 @@
 
   /* ---------- 5. what if? ---------- */
   let simPick = L.WHATIF[0].id, simFrame = 0;
+  /* Background primers: growth signals (before What if?) and protein making (before the protein path). */
+  let signalOn = false, makeFrame = 0;
+  function renderSignal() {
+    const text = SC.signalPrimer($('signal-svg'), signalOn);
+    $('signal-text').textContent = text;
+    const b = $('signal-toggle'); b.setAttribute('aria-pressed', String(signalOn)); b.textContent = 'Growth signal: ' + (signalOn ? 'On' : 'Off');
+    return text;
+  }
+  $('signal-toggle').addEventListener('click', () => { signalOn = !signalOn; say(renderSignal()); });
+  function renderMake() {
+    const n = SC.PROTEIN_FRAMES.length, f = SC.PROTEIN_FRAMES[makeFrame];
+    SC.proteinPrimer($('make-svg'), makeFrame);
+    $('make-count').textContent = `${makeFrame + 1} of ${n} · ${f.title}`;
+    $('make-text').textContent = f.text;
+    $('make-prev').disabled = makeFrame === 0; $('make-next').disabled = makeFrame === n - 1;
+  }
+  $('make-prev').addEventListener('click', () => { makeFrame = Math.max(0, makeFrame - 1); renderMake(); say($('make-count').textContent + '. ' + $('make-text').textContent); });
+  $('make-next').addEventListener('click', () => { makeFrame = Math.min(SC.PROTEIN_FRAMES.length - 1, makeFrame + 1); renderMake(); say($('make-count').textContent + '. ' + $('make-text').textContent); });
   function renderWhatIf() {
     const host = $('whatif-pick'); host.replaceChildren();
     L.WHATIF.forEach(w => {
@@ -733,7 +751,7 @@
   drawCell();
   renderScrape(); chipGroup('notices', L.NOTICES, 'notices'); chipGroup('wonders', L.WONDERS, 'wonders', renderBoard); renderBoard();
   document.querySelectorAll('.ct-builder').forEach(mountBuilder);
-  renderConfidence(); renderEvidence(); renderClaims(); renderPartList(); renderOrder(); renderReady();
+  renderConfidence(); renderEvidence(); renderClaims(); renderPartList(); renderOrder(); renderReady(); renderSignal(); renderMake();
   const requested = location.hash.slice(1);
   go(L.STEPS.includes(requested) ? requested : s.step, false);
   if (recovery) say('Saved work could not be opened in this tab. Use Preview report to keep a copy of new work.');

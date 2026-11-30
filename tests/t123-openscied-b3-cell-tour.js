@@ -71,6 +71,10 @@ const AXE = process.env.AXE;
 
     // 5. What if: the result is hidden until the run; then all four are tested.
     await p.locator('.ct-step-btn[data-step=whatif]').click();
+    T.ok(/receptor stays off/.test(await p.locator('#ct-signal-text').textContent()), 'the growth-signal background starts with the signal off');
+    await p.locator('#ct-signal-toggle').click();
+    T.ok((await p.locator('#ct-signal-toggle').getAttribute('aria-pressed')) === 'true' && /sends a “divide” message/.test(await p.locator('#ct-signal-text').textContent()) && await p.locator('#ct-signal-svg path[stroke-dasharray]').count() === 1,
+      'turning the growth signal on switches the receptor on and draws the message to the nucleus');
     T.ok(!/0%|Cells: /.test(await p.locator('#ct-sim-text').textContent()), 'before a run, the scene does not give away the result');
     for (const w of L.WHATIF) {
       await p.locator('#ct-whatif-pick button', { hasText: w.label }).click();
@@ -82,6 +86,9 @@ const AXE = process.env.AXE;
 
     // 6. Protein path.
     await p.locator('.ct-step-btn[data-step=protein]').click();
+    T.ok(/1 of 4 · What is a protein/.test(await p.locator('#ct-make-count').textContent()) && await p.locator('#ct-make-prev').isDisabled(), 'the protein background starts at frame 1');
+    for (let i = 0; i < 3; i++) await p.locator('#ct-make-next').click();
+    T.ok(/4 of 4 · A ribosome builds the chain/.test(await p.locator('#ct-make-count').textContent()) && await p.locator('#ct-make-next').isDisabled(), 'the protein background steps through all four frames');
     for (let i = 0; i < L.CORRECT_ORDER.length; i++) {
       const text = L.PROTEIN_STEPS.find(s => s.id === L.CORRECT_ORDER[i]).text;
       for (let guard = 0; guard < 6; guard++) {
@@ -127,7 +134,7 @@ const AXE = process.env.AXE;
       T.ok(small === 0, `all controls are at least 24 px tall at ${width} px`);
       if (AXE && (width === 375 || width === 1366)) {
         await pg.addScriptTag({ content: fs.readFileSync(AXE, 'utf8') });
-        for (const step of ['phenomenon', 'model', 'investigate', 'explore', 'whatif', 'revise']) {
+        for (const step of ['phenomenon', 'model', 'investigate', 'explore', 'whatif', 'protein', 'revise']) {
           await pg.evaluate(s => { location.hash = s; }, step); await pg.waitForTimeout(300);
           const v = await pg.evaluate(async () => (await axe.run(document.querySelector('#ct-main'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(x => x.id + ':' + x.nodes.length));
           T.ok(v.length === 0, `axe clean on ${step} at ${width} px ${dark ? 'dark' : 'light'} (${v.join(', ') || 'none'})`);

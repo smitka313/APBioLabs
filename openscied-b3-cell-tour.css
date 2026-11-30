@@ -235,3 +235,22 @@ html:has(> body > main .ct-steps){scroll-padding-top:calc(var(--bar-h,0px) + 6.5
   .ct-token-where{font-size:0}
   .ct-token-where::before{content:"✓";font-size:.95rem}
 }
+/* Background primers */
+.ct-primer{margin:0 0 1rem;border-left:4px solid var(--accent)}
+.ct-primer h3{margin-top:0}
+.ct-primer-grid{display:grid;gap:.8rem;align-items:start}
+@media(min-width:860px){.ct-primer-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.ct-primer-svg{display:block;width:100%;height:auto;aspect-ratio:640/270}
+.ct-primer-svg--wide{aspect-ratio:640/240}
+.ct-primer-count{font-weight:800;margin:0 0 .3rem}
+.ct-primer-nav{display:flex;gap:.5rem;flex-wrap:wrap}
+.ct-primer .btn--sm{min-height:44px}
+.ct-primer-pore{fill:var(--surface-2)}
+.ct-primer-arrow{stroke:var(--ink)}
+.ct-primer-arrowhead{fill:var(--ink)}
+.ct-primer-in{fill:#2b2118;font-size:14px;font-weight:700;paint-order:stroke;stroke:#fdf6ec;stroke-width:3.5px}
+.ct-primer-link{stroke:var(--muted);fill:none}
+@media (max-width:560px){
+  .ct-primer-svg .ct-sim-small,.ct-primer-svg .ct-primer-in{font-size:20px}
+  .ct-primer-svg .ct-sim-label{font-size:22px}
+}

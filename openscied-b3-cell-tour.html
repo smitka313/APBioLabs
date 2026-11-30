@@ -180,6 +180,18 @@
 <!-- 5. What if? -->
 <section class="ct-step" id="whatif" data-step="whatif" aria-labelledby="whatif-title" hidden>
   <h2 id="whatif-title" tabindex="-1"><span class="ct-num">5</span> What if one part stops working?</h2>
+  <div class="ct-card ct-primer">
+    <h3>Background: how does a cell know when to divide?</h3>
+    <p>Cells don’t divide on their own schedule. Nearby cells send <strong>growth signals</strong>: small proteins that say “divide now.” A signal works only when it fits a <strong>receptor</strong>, a protein in the cell membrane that acts like a switch. Turn the signal on and off to see what happens.</p>
+    <div class="ct-primer-grid">
+      <svg class="ct-primer-svg" id="ct-signal-svg" viewBox="0 0 640 270" role="img" aria-labelledby="ct-signal-text"></svg>
+      <div>
+        <button class="btn btn--sm" type="button" id="ct-signal-toggle" aria-pressed="false">Growth signal: Off</button>
+        <p class="ct-scope-note" id="ct-signal-text"></p>
+        <p class="ct-hint">Also useful: <strong>p53</strong> is a protein that can stop a cell with damaged DNA from dividing until the damage is repaired.</p>
+      </div>
+    </div>
+  </div>
   <p class="ct-lead">Cancer starts when changes break the parts that control division. Pick a change, predict what happens, then run it. Try all four.</p>
   <div class="ct-seg" role="group" aria-label="Change to test" id="ct-whatif-pick"></div>
   <div class="ct-whatif">
@@ -199,6 +211,18 @@
 <!-- 6. Follow a protein -->
 <section class="ct-step" id="protein" data-step="protein" aria-labelledby="protein-title" hidden>
   <h2 id="protein-title" tabindex="-1"><span class="ct-num">6</span> Follow a protein</h2>
+  <div class="ct-card ct-primer">
+    <h3>Background: how does a cell make a protein?</h3>
+    <div class="ct-primer-grid">
+      <svg class="ct-primer-svg ct-primer-svg--wide" id="ct-make-svg" viewBox="0 0 640 240" role="img" aria-labelledby="ct-make-text"></svg>
+      <div>
+        <p class="ct-primer-count" id="ct-make-count"></p>
+        <p id="ct-make-text"></p>
+        <div class="ct-primer-nav"><button class="btn btn--sm" type="button" id="ct-make-prev">← Back</button><button class="btn btn--sm" type="button" id="ct-make-next">Next →</button></div>
+      </div>
+    </div>
+    <p class="ct-hint">A receptor protein must end up in the cell membrane. Use what you learned about the rough ER, Golgi and vesicles to finish its path below.</p>
+  </div>
   <p class="ct-lead">The receptor that got stuck “on” is a protein. Put these steps in order to follow it from its DNA instructions to the cell surface. You will use this path when you study how genes are expressed.</p>
   <ol class="ct-order" id="ct-order"></ol>
   <button class="btn btn--primary" type="button" id="ct-order-check">Check my order</button>
