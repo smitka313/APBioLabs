@@ -117,3 +117,15 @@ test('claim questions are full questions, and evidence questions name the stains
   assert.equal(L.clean({ ...L.fresh(), signalOn: true }).signalOn, true);
   assert.equal(L.clean({ ...L.fresh(), signalOn: 'yes' }).signalOn, false);
 });
+
+test('steps unlock in order, and a step once reached stays open', () => {
+  const s = L.fresh();
+  assert.deepEqual(L.STEPS.map(k => L.stepUnlocked(s, k)), [true, false, false, false, false, false, false]);
+  Object.assign(s, { daysSeen: [0, 1, 2, 3, 4], notices: ['n1', 'n2'], wonders: ['w1'] });
+  assert.equal(L.stepUnlocked(s, 'model'), true); assert.equal(L.stepUnlocked(s, 'investigate'), false);
+  s.reached = L.reachedIndex(s); s.notices = ['n1'];
+  assert.equal(L.stepsDone(s).phenomenon, false); assert.equal(L.stepUnlocked(s, 'model'), true, 'undoing earlier work does not relock a reached step');
+  assert.deepEqual(L.stepNeeds(s, 'phenomenon'), ['tap at least 2 things you notice (1 of 2)']);
+  assert.match(L.stepNeeds(L.fresh(), 'investigate')[0], /^look at all three cells with the DNA, ER, Mitochondria and Microtubule stains$/);
+  assert.equal(L.clean({ ...L.fresh(), reached: 99 }).reached, 0); assert.equal(L.clean({ ...L.fresh(), reached: 3 }).reached, 3);
+});

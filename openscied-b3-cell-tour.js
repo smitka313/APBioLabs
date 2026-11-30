@@ -25,6 +25,7 @@
   const savable = () => !recovery && !!session?.check(KEY).ok;
   function save() {
     s.lastVisitedAt = Date.now();
+    s.reached = L.reachedIndex(s); // remember the furthest step opened
     const p = L.progress(s);
     const out = { ...s, doneSteps: L.STEPS.filter(k => p.done[k]) }; // read by the dashboard
     const r = !recovery && session?.write(KEY, JSON.stringify(out));
@@ -736,21 +737,47 @@
   }
 
   /* ---------- steps and pager ---------- */
+  // Steps lock in order: each opens once the steps before it are done (see L.stepUnlocked).
+  // The buttons are built once and updated in place, so a save never replaces a button in the middle of a click.
+  const lockText = k => {
+    const i = L.STEPS.indexOf(k), prev = L.STEPS.slice(0, i).find(x => !L.stepsDone(s)[x]) || L.STEPS[i - 1];
+    return `Step ${i + 1} opens after you finish Step ${L.STEPS.indexOf(prev) + 1}, ${L.STEP_NAMES[prev]}. Still to do: ${L.stepNeeds(s, prev).join('; ')}.`;
+  };
   function renderSteps() {
-    const p = L.progress(s), list = $('step-list'); list.replaceChildren();
+    const p = L.progress(s), list = $('step-list');
+    if (list.children.length !== L.STEPS.length) {
+      list.replaceChildren();
+      L.STEPS.forEach(k => {
+        const li = el('li'), b = el('button', { type: 'button', class: 'ct-step-btn', 'data-step': k });
+        b.addEventListener('click', () => { if (L.stepUnlocked(s, k)) go(k, true); else { say(lockText(k)); showNeeds(lockText(k)); } });
+        li.append(b); list.append(li);
+      });
+    }
     L.STEPS.forEach((k, i) => {
-      const li = el('li'), b = el('button', { type: 'button', class: 'ct-step-btn' + (p.done[k] ? ' is-done' : ''), 'data-step': k });
-      if (s.step === k) b.setAttribute('aria-current', 'step');
-      b.append(el('span', { class: 'ct-step-n', 'aria-hidden': 'true' }, p.done[k] ? '✓' : String(i + 1)), el('span', {}, L.STEP_NAMES[k]));
+      const b = list.children[i].firstChild, open = L.stepUnlocked(s, k);
+      b.className = 'ct-step-btn' + (p.done[k] ? ' is-done' : '') + (open ? '' : ' is-locked');
+      if (s.step === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      if (open) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
+      b.title = open ? '' : lockText(k);
+      b.replaceChildren(el('span', { class: 'ct-step-n', 'aria-hidden': 'true' }, p.done[k] ? '✓' : open ? String(i + 1) : '🔒'), el('span', {}, L.STEP_NAMES[k]));
       if (p.done[k]) b.append(el('span', { class: 'sr-only' }, ' (done)'));
-      b.addEventListener('click', () => go(k, true));
-      li.append(b); list.append(li);
+      else if (!open) b.append(el('span', { class: 'sr-only' }, ' (locked)'));
     });
     $('progress').textContent = `${p.count} of ${L.STEPS.length} steps complete`;
+    renderNeeds();
     renderSummary();
   }
+  // Under the Next button: what is left before the next step opens.
+  function renderNeeds() {
+    const i = L.STEPS.indexOf(s.step), hint = $('pager-hint');
+    if (i === L.STEPS.length - 1 || L.stepsDone(s)[s.step]) { hint.hidden = true; hint.textContent = ''; return; }
+    hint.hidden = false;
+    hint.textContent = `To open Step ${i + 2}, finish this step. Still to do: ${L.stepNeeds(s, s.step).join('; ')}.`;
+  }
+  function showNeeds(text) { const hint = $('pager-hint'); hint.hidden = false; hint.textContent = text; }
   function go(step, focus) {
     if (!L.STEPS.includes(step)) step = 'phenomenon';
+    if (!L.stepUnlocked(s, step)) { const asked = step; step = L.STEPS[L.reachedIndex(s)]; if (focus) say(lockText(asked)); }
     clearInterval(playTimer); cancelAnimationFrame(simFrame);
     if (s.step !== step) $('status').textContent = '';
     s.step = step;
@@ -769,7 +796,10 @@
     if (location.hash.slice(1) !== step) history.replaceState(null, '', '#' + step);
   }
   $('back').addEventListener('click', () => go(L.STEPS[Math.max(0, L.STEPS.indexOf(s.step) - 1)], true));
-  $('next').addEventListener('click', () => go(L.STEPS[Math.min(L.STEPS.length - 1, L.STEPS.indexOf(s.step) + 1)], true));
+  $('next').addEventListener('click', () => {
+    const next = L.STEPS[Math.min(L.STEPS.length - 1, L.STEPS.indexOf(s.step) + 1)];
+    if (L.stepUnlocked(s, next)) go(next, true); else { say(lockText(next)); renderNeeds(); $('pager-hint').focus?.(); }
+  });
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (L.STEPS.includes(h) && h !== s.step) go(h, true); });
 
   /* ---------- report ---------- */

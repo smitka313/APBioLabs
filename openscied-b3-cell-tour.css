@@ -277,3 +277,12 @@ html:has(> body > main .ct-steps){scroll-padding-top:calc(var(--bar-h,0px) + 6.5
 .ct-brief-label{margin:0 0 .25rem;font-weight:800}
 .ct-brief-do{margin:0;padding-left:1.4rem;line-height:1.45}
 .ct-brief-do li{margin:.1rem 0;padding:0}
+.ct-step-btn.is-locked{color:var(--muted);cursor:not-allowed;border-style:dashed}
+.ct-step-btn.is-locked .ct-step-n{background:transparent;font-size:.85rem}
+.ct-pager-hint{margin:.6rem 0 0;padding:.55rem .8rem;border:1px dashed var(--line);border-radius:10px;color:var(--ink);background:var(--surface)}
+.ct-step-btn{position:relative} /* keeps the screen-reader "(done)"/"(locked)" text inside the scrolling step bar */
+/* A full observation table must not push the page wider on phones. */
+.ct-scope > *{min-width:0}
+#ct-obs{width:100%;table-layout:fixed}
+#ct-obs th,#ct-obs td{overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:480px){#ct-obs{font-size:.8rem}#ct-obs th,#ct-obs td{padding:.3rem .25rem}}

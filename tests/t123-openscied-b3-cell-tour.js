@@ -8,12 +8,25 @@ const fs = require('fs');
 const PAGE = 'openscied-b3-cell-tour.html';
 const stub = pg => pg.route(/gc\.zgo\.at|fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
 const AXE = process.env.AXE;
+// A finished save, so the layout checks can open every (otherwise locked) step.
+const RIGHT = Object.fromEntries(L.TOKENS.map(t => [t.id, t.accept[0]]));
+const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: ['n1', 'n2'], wonders: ['w1'], initialModel: RIGHT, initialDone: true, confidence: 2,
+  seen: Object.fromEntries(L.CELLS.map(c => [c.id, ['dna', 'er', 'mito', 'tubule']])), evidence: Object.fromEntries(L.EVIDENCE.map(e => [e.id, e.answer])),
+  claims: Object.fromEntries(L.CLAIMS.map(c => [c.id, c.answer])), explored: L.UNIT3.slice(), find: Object.fromEntries(L.FIND.map(f => [f.id, { tries: 1, found: true }])),
+  whatif: Object.fromEntries(L.WHATIF.filter(w => w.id !== 'ribosome').map(w => [w.id, { prediction: w.answer, ran: true }])), order: L.CORRECT_ORDER.slice(), orderChecked: true, // ribosome left to run in the layout check
+  revisedModel: RIGHT, revisedDone: true, answered: { w1: 'now' }, ready: Object.fromEntries(L.READY.map(r => [r.id, r.answer])), reflection: 'The nucleus, because it holds the DNA.', reached: 6 });
 (async () => {
   const browser = await T.launch(), server = await T.serve();
   try {
     const ctx = await T.ctxFor(browser, { width: 1366, height: 900, reduced: true }), p = await ctx.newPage();
     const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await stub(p); await p.goto(server.url + PAGE); await p.waitForTimeout(500);
+    await stub(p); await p.goto(server.url + PAGE + '#whatif'); await p.waitForTimeout(500);
+    // Steps are locked in order.
+    T.ok(!(await p.locator('#phenomenon').isHidden()) && await p.locator('#whatif').isHidden(), 'a link to a locked step lands on the first unfinished step');
+    await p.locator('#ct-next').click();
+    T.ok(await p.locator('#model').isHidden() && /To open Step 2, finish this step\. Still to do: view all 5 days \(1 of 5\)/.test(await p.locator('#ct-pager-hint').textContent()), 'Next does not open Step 2 until Step 1 is done, and says what is left');
+    await p.locator('.ct-step-btn[data-step=revise]').click({ force: true }); await p.waitForTimeout(100); // aria-disabled: still clickable, so it can explain why it is locked
+    T.ok(await p.locator('#revise').isHidden() && (await p.locator('.ct-step-btn[data-step=revise]').getAttribute('aria-disabled')) === 'true' && /Step 7 opens after you finish Step 1/.test(await p.locator('#ct-status').textContent()), 'a locked step tab explains what to finish instead of opening');
 
     // 1. Phenomenon: every day; the drawing shows exactly the data's number of dividing cells.
     const drawn = () => p.locator('#ct-scrape').getAttribute('data-dividing').then(Number);
@@ -167,7 +180,9 @@ const AXE = process.env.AXE;
     // Layout and accessibility.
     for (const [width, dark] of [[375, true], [768, false], [1366, false], [1920, true]]) {
       const c = await T.ctxFor(browser, { width, height: 900, dark }), pg = await c.newPage();
-      await stub(pg); await pg.goto(server.url + PAGE); await pg.waitForTimeout(400);
+      await stub(pg); await pg.goto(server.url + 'nonexistent-seed.html'); await pg.addScriptTag({ url: server.url + 'openscied-save-session.js' });
+      await pg.evaluate(v => { const K = 'aplab:openscied:b3-cell-tour:v1'; OpenSciEdSaveSession.open(localStorage, 'b3-cell-tour', [K]).write(K, v); }, JSON.stringify(COMPLETE));
+      await pg.goto(server.url + PAGE); await pg.waitForTimeout(400);
       let over = false, small = 0;
       for (const step of L.STEPS) {
         await pg.evaluate(s => { location.hash = s; }, step); await pg.waitForTimeout(250);
@@ -179,7 +194,7 @@ const AXE = process.env.AXE;
       if (width === 1366) {
         await pg.evaluate(() => { location.hash = 'whatif'; }); await pg.waitForTimeout(200);
         await pg.locator('#ct-wi-ribosome-0').check(); await pg.locator('#ct-whatif-run').click();
-        T.ok(/Changes tested: 1 of 4/.test(await pg.locator('#ct-whatif-count').textContent()), 'the changes-tested count updates as soon as a run starts');
+        T.ok(/Changes tested: 4 of 4/.test(await pg.locator('#ct-whatif-count').textContent()), 'the changes-tested count updates as soon as a run starts');
       }
       T.ok(small === 0, `all controls are at least 24 px tall at ${width} px`);
       if (AXE && (width === 375 || width === 1366)) {

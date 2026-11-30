@@ -232,7 +232,7 @@
     explored: [], find: {},
     whatif: {},
     order: START_ORDER.slice(), orderChecked: false,
-    revisedModel: {}, revisedDone: false, answered: {}, ready: {}, reflection: '', signalOn: false, lastVisitedAt: 0 });
+    revisedModel: {}, revisedDone: false, answered: {}, ready: {}, reflection: '', signalOn: false, reached: 0, lastVisitedAt: 0 });
 
   const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
   const pickList = (arr, allowed) => Array.isArray(arr) ? allowed.filter(id => arr.includes(id)) : [];
@@ -266,6 +266,7 @@
     if (isObj(x.ready)) for (const r of READY) if (r.options.includes(x.ready[r.id])) s.ready[r.id] = x.ready[r.id];
     s.reflection = typeof x.reflection === 'string' ? x.reflection.slice(0, 600) : '';
     s.signalOn = x.signalOn === true;
+    s.reached = Number.isInteger(x.reached) && x.reached >= 0 && x.reached < STEPS.length ? x.reached : 0;
     s.lastVisitedAt = Number.isFinite(x.lastVisitedAt) ? x.lastVisitedAt : 0;
     return s;
   }
@@ -296,6 +297,42 @@
       revise: s.revisedDone && qs.every(q => s.answered[q.id]) && READY.every(r => s.ready[r.id]) && s.reflection.trim().length >= 10
     };
   }
+  // Step locking: a step opens once every step before it is done. The furthest step reached is remembered, so
+  // going back to change earlier work never locks the student out of steps they already opened.
+  function firstOpen(s) { const d = stepsDone(s), i = STEPS.findIndex(k => !d[k]); return i < 0 ? STEPS.length - 1 : i; }
+  const reachedIndex = s => Math.max(Number.isInteger(s.reached) ? s.reached : 0, firstOpen(s));
+  const stepUnlocked = (s, k) => STEPS.includes(k) && STEPS.indexOf(k) <= reachedIndex(s);
+  // What is still needed to finish a step, in short student-facing phrases.
+  function stepNeeds(s, k) {
+    const out = [], qs = myQuestions(s);
+    if (k === 'phenomenon') {
+      if (s.daysSeen.length < SCRAPE_DAYS.length) out.push(`view all ${SCRAPE_DAYS.length} days (${s.daysSeen.length} of ${SCRAPE_DAYS.length})`);
+      if (s.notices.length < 2) out.push(`tap at least 2 things you notice (${s.notices.length} of 2)`);
+      if (!qs.length) out.push('add at least 1 question');
+    } else if (k === 'model') {
+      if (!s.initialDone) out.push(`place all ${TOKENS.length} parts and save your first model (${modelPlaced(s.initialModel)} of ${TOKENS.length} placed)`);
+      if (!s.confidence) out.push('choose how sure you feel');
+    } else if (k === 'investigate') {
+      const missing = STAINS.filter(x => EVIDENCE.some(e => e.stains.includes(x.id)) && !stainCompared(s.seen, x.id)).map(x => x.name);
+      if (missing.length) { const names = missing.map(n => n.replace(' stain', '')); out.push('look at all three cells with the ' + (names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names.at(-1)) + (names.length === 1 ? ' stain' : ' stains')); }
+      if (evidenceScore(s.evidence) < EVIDENCE.length) out.push(`answer the “Which cell?” questions correctly (${evidenceScore(s.evidence)} of ${EVIDENCE.length})`);
+      if (claimScore(s.claims) < CLAIMS.length) out.push(`answer the “What does the evidence tell you?” questions correctly (${claimScore(s.claims)} of ${CLAIMS.length})`);
+    } else if (k === 'explore') {
+      const n = UNIT3.filter(id => s.explored.includes(id)).length;
+      if (n < UNIT3.length) out.push(`open all ${UNIT3.length} ★ Unit 3 parts (${n} of ${UNIT3.length})`);
+      if (findDone(s.find) < FIND.length) out.push(`find all ${FIND.length} parts in the location challenge (${findDone(s.find)} of ${FIND.length})`);
+    } else if (k === 'whatif') {
+      if (whatifRan(s.whatif) < WHATIF.length) out.push(`run all ${WHATIF.length} changes (${whatifRan(s.whatif)} of ${WHATIF.length})`);
+    } else if (k === 'protein') {
+      if (!(s.orderChecked && orderCorrect(s.order))) out.push('put the steps in order and select Check my order');
+    } else if (k === 'revise') {
+      if (!s.revisedDone) out.push('check your revised model');
+      if (!qs.every(q => s.answered[q.id])) out.push('mark each question on your board');
+      if (!READY.every(r => s.ready[r.id])) out.push('answer the Looking ahead questions');
+      if (s.reflection.trim().length < 10) out.push('write your answer to the last question');
+    }
+    return out;
+  }
   function progress(s) {
     const done = stepsDone(s), n = STEPS.filter(k => done[k]).length;
     const started = n > 0 || s.notices.length > 0 || s.wonders.length > 0 || modelPlaced(s.initialModel) > 0 || s.daysSeen.length > 1;
@@ -305,7 +342,7 @@
   const api = { ORGANELLES, byId, UNIT3, SCRAPE_DAYS, NOTICES, WONDERS, ZONES, TOKENS, PLANT_ONLY, trayOrder, tokenById, tokenRight, modelScore, modelPlaced,
     CELLS, STAINS, SIGNAL, OBSERVE, EVIDENCE, CLAIMS, FIND, WHATIF, PROTEIN_STEPS, CORRECT_ORDER, START_ORDER, READY, STEPS, STEP_NAMES,
     optionName, fresh, clean, findDone, orderCorrect, orderPlaced, readyScore, evidenceScore, claimScore, whatifRan, whatifRight, cellsSeen, stainCompared,
-    myQuestions, stepsDone, progress };
+    myQuestions, stepsDone, firstOpen, reachedIndex, stepUnlocked, stepNeeds, progress };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.CellTourLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);
