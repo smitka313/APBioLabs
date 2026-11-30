@@ -1,6 +1,6 @@
-.cr-shell{--cr-a:#08634d;--cr-b:#5945a8;--cr-amber:#925111;--cr-a-bg:#e2f5ee;--cr-b-bg:#eee8fd;--cr-grid:#b5c5be;max-width:1240px;margin-inline:auto;padding:.55rem clamp(.68rem,2vw,1.35rem) 1.3rem;}
-:root[data-theme="dark"] .cr-shell{--cr-a:#70dfc0;--cr-b:#c6b5ff;--cr-amber:#ffd392;--cr-a-bg:#183c36;--cr-b-bg:#352a53;--cr-grid:#58766c;}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cr-shell{--cr-a:#70dfc0;--cr-b:#c6b5ff;--cr-amber:#ffd392;--cr-a-bg:#183c36;--cr-b-bg:#352a53;--cr-grid:#58766c;}}
+.cr-shell{--cr-death:#a94c14;--cr-a:#08634d;--cr-b:#5945a8;--cr-amber:#925111;--cr-a-bg:#e2f5ee;--cr-b-bg:#eee8fd;--cr-grid:#b5c5be;max-width:1240px;margin-inline:auto;padding:.55rem clamp(.68rem,2vw,1.35rem) 1.3rem;}
+:root[data-theme="dark"] .cr-shell{--cr-death:#f4a36a;--cr-a:#70dfc0;--cr-b:#c6b5ff;--cr-amber:#ffd392;--cr-a-bg:#183c36;--cr-b-bg:#352a53;--cr-grid:#58766c;}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cr-shell{--cr-death:#f4a36a;--cr-a:#70dfc0;--cr-b:#c6b5ff;--cr-amber:#ffd392;--cr-a-bg:#183c36;--cr-b-bg:#352a53;--cr-grid:#58766c;}}
 .cr-shell [hidden]{display:none!important}
 .cr-shell h1,.cr-shell h2,.cr-shell h3,.cr-shell p{margin:0}
 .cr-shell p{line-height:1.42}
@@ -267,3 +267,34 @@ body:has(.cr-case-modal[open]){overflow:hidden}
 @supports (field-sizing: content) {
   main textarea:not([readonly]) { field-sizing:content; height:auto; max-height:none; }
 }
+
+/* Reading help: a plain "how to read" line in each exhibit and a "look for" line above each Explore chart. */
+.cr-how{margin:.15rem 0 .7rem;font-size:.96rem;line-height:1.5}
+.cr-pop{display:block;font-size:.74rem;font-weight:600;color:var(--muted)}
+.cr-look{margin:.35rem 0 .55rem;padding:.55rem .75rem;border-radius:8px;background:var(--surface-2);font-size:.92rem;font-weight:600;line-height:1.45}
+.cr-trend-words{margin:.55rem 0 0;padding:.55rem .75rem;border-radius:8px;background:var(--cr-a-bg);color:var(--ink);font-size:.92rem;font-weight:600;line-height:1.45}
+/* Map key with the original map's four shades. */
+.cr-map-key{margin:.6rem 0 .8rem;padding:.65rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.cr-map-key-title{margin:0 0 .4rem;font-weight:800}
+.cr-map-key ul{list-style:none;margin:0 0 .35rem;padding:0;display:grid;gap:.3rem}
+.cr-map-key li{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .55rem}
+.cr-map-key li span:last-child{color:var(--muted)}
+.cr-swatch{flex:none;width:1.9rem;height:1.1rem;border-radius:3px;border:1px solid #6b7c8f;background:var(--sw)}
+.cr-swatch--hatch{background:repeating-linear-gradient(45deg,#9aa5b1 0 3px,#fff 3px 7px)}
+/* Diagnoses and deaths side by side: solid bar = diagnoses, striped bar = deaths. */
+.cr-legend{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin:.1rem 0 .35rem;font-size:.82rem;font-weight:600}
+.cr-legend-item{display:inline-flex;align-items:center;gap:.4rem}
+.cr-legend-swatch{width:1.6rem;height:.6rem;border-radius:3px;background:linear-gradient(90deg,#13947a,#48bba7)}
+.cr-legend-swatch.is-death,.cr-bars .cr-bar .cr-bar-fill.is-death{background:repeating-linear-gradient(135deg,var(--cr-death) 0 4px,transparent 4px 6px);border:1px solid var(--cr-death)}
+.cr-bars--dual .cr-bar-track{height:auto;display:grid;gap:3px;padding:2px 0;background:transparent}
+.cr-bars--dual .cr-bar-fill{height:.5rem}
+.cr-bars--dual .cr-number{display:grid;gap:1px}
+.cr-number-second{font-weight:600;color:var(--muted)}
+.cr-bar-gap{list-style:none;text-align:center;font-size:.8rem;color:var(--muted);padding:.15rem 0}
+.cr-pair-more{margin-top:.3rem;font-size:.85rem}
+.cr-pair-more summary{cursor:pointer;min-height:24px;font-weight:700}
+.cr-bars--dual .cr-bar .cr-bar-fill:not(.is-death){background:linear-gradient(90deg,#13947a,#48bba7)}
+.cr-bars--dual .cr-bar.is-a .cr-bar-fill:not(.is-death),.cr-bars--dual .cr-bar.is-b .cr-bar-fill:not(.is-death){background:var(--cr-a)}
+.cr-bar-empty{display:block;height:.5rem}
+.cr-bars--dual .cr-number-second{font-size:.72rem}
+.cr-bars--dual .cr-bar{grid-template-columns:minmax(7.75rem,1fr) minmax(3.3rem,1.28fr) 6.4rem}

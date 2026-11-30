@@ -34,6 +34,7 @@ jobs:
       - run: node tests/openscied-b3-cancer-rates-browser.js
         env:
           REQUIRE_CANCER_PDF_TEXT: '1'
+      - run: node tests/openscied-b3-cancer-rates-clarity.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:

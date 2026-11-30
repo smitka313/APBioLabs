@@ -53,7 +53,16 @@
   const full=(v,key)=>!finite(v)?value(v,key):value(v,key)+' '+unit[key];
   const rowBatch=()=>window.matchMedia('(max-width: 600px)').matches?6:12;
   const newSetting=view=>({measure:view==='stage'?'early-share':view==='michigan'?'late-rate':'incidence',a:spec[view].pair[0],b:spec[view].pair[1],sort:view==='stage'?'early-share':view==='michigan'?'late-rate':'incidence',dir:'desc',query:'',rows:rowBatch(),region:'all',x:'screening'});
-  const defaults={labels:true,marks:true,benchmark:true,'pair-only':false,trend:false};
+  const defaults={both:true,all:false,labels:true,marks:true,benchmark:true,'pair-only':false,trend:false};
+  // One plain sentence per view: what pattern to look for in the chart.
+  const lookFor={
+    types:'Look for: cancers with a long diagnosis bar (solid) but a short death bar (striped), and cancers where the two bars are closer in length.',
+    states:'Look for: the highest and lowest states, and how far each one is from the dashed U.S. line. Turn on “All rows” to see every state.',
+    poverty:'Look for: as you move right, do the dots drift up, drift down, or stay level? Read the trend summary under the chart, then find states that do not fit the pattern.',
+    race:'Look for: groups with similar diagnosis rates (solid bars) but different death rates (striped bars).',
+    michigan:'Look for: do counties where more women get mammograms have fewer cancers found late? Each mark is one county; squares are rural.',
+    stage:'Look for: how much more often cancer was found early in one group than in the other.'
+  };
   const designItems={access:'Access evidence',cost:'Prototype cost ($)',visible:'Trials with visible target',trials:'Total trials',quality:'Image quality',durability:'Durability',recommendation:'Design recommendation and remaining evidence'};
   const lessonNotes=['diagnoses','deaths','map'];
   const exhibits=['access','diagnosis','test-cost'];
@@ -253,8 +262,11 @@
     text('chart-unit',v==='poverty'?'Diagnosis rate per 100,000':unit[s.measure]);
     for(const k of Object.keys(defaults))$(k).checked=state.layer[k];
     $('trend').parentElement.hidden=!scatterView()||(isMI()&&s.measure===(miMeasures().includes('income')?s.x:'screening'));
+    text('look',v==='states'&&s.measure==='count'?'Look for: big states have more cases mostly because they have more people. Switch to “Diagnosis rate” to compare states fairly.':lookFor[v]);
+    $('both').parentElement.hidden=!['types','race'].includes(v);
+    $('all').parentElement.hidden=scatterView()||D[v].rows.length<=15;
     $('benchmark').parentElement.hidden=isMI()||v==='types'||v==='stage'||(v==='states'&&s.measure==='count');
-    text('chart-key','● A and ◆ B are your picks. '+(v==='poverty'?'Use the table for exact values. A trend line summarizes the visible dots, not a cause.':'Bars start at zero. Your picks stay visible while you search. Use the table for the complete list.'));
+    text('chart-key','● A and ◆ B are your picks. '+(v==='poverty'?'Use the table for exact values. A trend line summarizes the visible dots, not a cause.':'Bars start at zero. Your picks stay visible while you search.'+(D[v].rows.length>15&&!state.layer.all?' The chart shows the highest and lowest rows; use “All rows” or the table for the rest.':'')));
     renderChart();renderPair();renderTable();
     $('to-explain').disabled=!state.evidence.length;
     $('explain-unlock').hidden=!$('to-explain').disabled;
@@ -278,8 +290,13 @@
     if(scatterView())return state.layer['pair-only']?rows.filter(r=>[s.a,s.b].includes(r.id)):rows;
     const picks=D[v].rows.filter(r=>[s.a,s.b].includes(r.id));
     if(state.layer['pair-only'])return picks;
-    const shown=rows.filter(r=>finite(r[s.measure])).slice(0,6);
-    return shown.concat(picks.filter(r=>!shown.includes(r)));
+    const ranked=rows.filter(r=>finite(r[s.measure]));
+    // Few rows: show them all. Many rows (states): highest five and lowest five, so the spread is visible.
+    if(ranked.length<=15||state.layer.all||s.query)return ranked.concat(picks.filter(r=>!ranked.includes(r)));
+    const top=ranked.slice(0,5),bottom=ranked.slice(-5),middle=ranked.slice(5,-5);
+    const pickedMiddle=middle.filter(r=>picks.includes(r));
+    const gap={gap:middle.length-pickedMiddle.length};
+    return [...top,...pickedMiddle,...(gap.gap?[gap]:[]),...bottom].concat(picks.filter(r=>!ranked.includes(r)));
   }
   function benchmark(){
     const v=state.view,k=current().measure;
@@ -292,24 +309,43 @@
   function renderChart(){
     const v=state.view,s=current(),rows=plotRows(),box=$('chart'),base=benchmark();
     text('inspect','');
+    $('trend-words').hidden=true;
     if(!rows.length){box.replaceChildren(node('p','No points or bars match this search. Clear the search to see the data.','cr-chart-hint'));return;}
     if(scatterView()){scatter(box,rows,base);return;}
-    const m=s.measure,max=Math.max(m==='early-share'?100:1,finite(base)?base:0,...D[v].rows.map(r=>finite(r[m])?r[m]:0));
-    const ul=node('ul',undefined,'cr-bars');
+    const m=s.measure;
+    // Diagnoses and deaths together (same unit), so students can see where the two rates differ.
+    const dual=state.layer.both&&['types','race'].includes(v)?(m==='incidence'?'mortality':'incidence'):null;
+    const max=Math.max(m==='early-share'?100:1,finite(base)?base:0,...D[v].rows.map(r=>Math.max(finite(r[m])?r[m]:0,dual&&finite(r[dual])?r[dual]:0)));
+    const ul=node('ul',undefined,'cr-bars'+(dual?' cr-bars--dual':''));
+    const parts=[];
+    if(dual){
+      const legend=node('p',undefined,'cr-legend');legend.setAttribute('aria-hidden','true');
+      for(const k of ['incidence','mortality']){const item=node('span',undefined,'cr-legend-item');item.append(node('span',undefined,'cr-legend-swatch'+(k==='mortality'?' is-death':'')),document.createTextNode(k==='incidence'?'Diagnoses per 100,000':'Deaths per 100,000'));legend.append(item);}
+      parts.push(legend);
+    }
     for(const r of rows){
+      if(r.gap){const li=node('li',undefined,'cr-bar-gap');li.textContent='⋯ '+r.gap+' more in between ⋯';ul.append(li);continue;}
       const li=node('li'),b=node('button',undefined,'cr-bar');b.type='button';b.dataset.chartRow=r.id;
       if(r.id===s.a)b.classList.add('is-selected','is-a');
       if(r.id===s.b)b.classList.add('is-selected','is-b');
-      b.setAttribute('aria-label',badge(r,s)+r.name+': '+full(r[m],m)+'. Pick for '+state.slot.toUpperCase());
+      b.setAttribute('aria-label',badge(r,s)+r.name+': '+full(r[m],m)+(dual?'; '+labels[dual].toLowerCase()+' '+full(r[dual],dual):'')+'. Pick for '+state.slot.toUpperCase());
       const mark=node('span',undefined,'cr-bar-fill'),track=node('span',undefined,'cr-bar-track');
+      if(dual&&m==='mortality')mark.classList.add('is-death');
       if(state.layer.marks&&finite(r[m])){mark.style.width=(100*r[m]/max)+'%';track.append(mark);}
+      else if(dual)track.append(node('span',undefined,'cr-bar-empty'));
+      if(dual){
+        // No published value: draw no bar (an empty slot keeps the rows aligned), never a zero or a full-width bar.
+        if(state.layer.marks&&finite(r[dual])){const second=node('span',undefined,'cr-bar-fill cr-bar-fill--second'+(dual==='mortality'?' is-death':''));second.style.width=(100*r[dual]/max)+'%';track.append(second);}
+        else track.append(node('span',undefined,'cr-bar-empty'));
+      }
       if(finite(base)){const line=node('span',undefined,'cr-baseline');line.style.left=(100*base/max)+'%';track.append(line);}
       track.setAttribute('aria-hidden','true');
       const label=node('span',badge(r,s)+r.name),num=node('span',state.layer.labels?value(r[m],m):'','cr-number');
+      if(dual&&state.layer.labels){num.replaceChildren(node('span',value(r[m],m)),node('span',value(r[dual],dual),'cr-number-second'));}
       label.setAttribute('aria-hidden','true');num.setAttribute('aria-hidden','true');
       b.append(label,track,num);b.addEventListener('click',()=>pick(r.id,'bar'));li.append(b);ul.append(li);
     }
-    box.replaceChildren(ul);
+    box.replaceChildren(...parts,ul);
     if(finite(base))text('inspect','Dashed reference: U.S. overall '+full(base,m)+'.');
   }
   function scatter(box,rows,base){
@@ -363,9 +399,28 @@
       if(state.layer.labels&&(isA||isB))chart.append(svg('text',{x:px+(px>right-40?-8:9),y:py-9,'text-anchor':px>right-40?'end':'start',class:'cr-selected-label'},mi?r.name.replace(/ County$/,''):r.id));
     }
     box.replaceChildren(chart);
+    trendWords(matched,key,yKey);
     const baseText=finite(base)?'Dashed amber: U.S. diagnosis-rate reference ('+value(base,'incidence')+'). ':'';
     const fitText=fit?'Dashed purple: straight-line fit for '+fit.n+(mi?' visible counties (':' visible states or D.C. (')+(Math.abs(fit.slope)<1e-12?'flat':fit.slope>0?'slopes up':'slopes down')+').':(showFit?'Trend line needs at least three visible locations with different x values.':'');
     text('chart-key','● A and ◆ B are your picks. '+baseText+fitText+(mi?' Squares are rural; circles are urban except A/B markers.':'')+' A fitted line summarizes the points; it does not prove a cause.');
+  }
+  // Describe the pattern in the visible points in plain words (Pearson r), so students can name a trend and its strength.
+  const plain={poverty:'the poverty rate',income:'median household income',incidence:'the cancer diagnosis rate',screening:'mammogram use','late-rate':'the late-stage cancer rate','late-share':'the share of cancers found late'};
+  function trendWords(points,xKey,yKey){
+    const el=$('trend-words');el.hidden=false;
+    const n=points.length;
+    if(n<5){el.textContent='Trend: too few points to describe a pattern. Clear the search or turn off “Only A & B” to see more.';return;}
+    const mx=points.reduce((a,p)=>a+p[xKey],0)/n,my=points.reduce((a,p)=>a+p[yKey],0)/n;
+    let sxy=0,sxx=0,syy=0;for(const p of points){const dx=p[xKey]-mx,dy=p[yKey]-my;sxy+=dx*dy;sxx+=dx*dx;syy+=dy*dy;}
+    if(!sxx||!syy){el.textContent='Trend: the points do not vary enough to describe a pattern.';return;}
+    const rv=sxy/Math.sqrt(sxx*syy),a=Math.abs(rv),rs=(rv<0?'−':'')+a.toFixed(2);
+    const X=plain[xKey]||labels[xKey].toLowerCase(),Y=plain[yKey]||labels[yKey].toLowerCase();
+    const where=isMI()?'counties':'states';
+    if(a<0.2)el.textContent='Trend: little or no pattern. As '+X+' goes up, '+Y+' does not clearly rise or fall (r = '+rs+'). r runs from −1 to 1; close to 0 means no straight-line pattern.';
+    else{
+      const strength=a<0.4?'weak':a<0.7?'moderate':'strong';
+      el.textContent='Trend: '+strength+' pattern. As '+X+' goes up, '+Y+' tends to go '+(rv>0?'up':'down')+' (r = '+rs+', from '+n+' '+where+').'+(strength==='strong'?'':' Many '+where+' do not follow it.')+' A pattern does not show a cause.';
+    }
   }
   function renderMICounts(box,rows,key){
     const max=key==='screening'?100:Math.max(...D.michigan.rows.map(r=>r.income||0));
@@ -396,12 +451,15 @@
       el.append(node('strong',(i?'◆ B · ':'● A · ')+r.name+(isMI()?' · '+r.region:'')));
       if(isMI()){
         for(const k of miMeasures())el.append(node('p',labels[k]+': '+formatPair(r,k,v)));
-        if(finite(r.annualAllCount))el.append(node('p','Average all-stage cases per year: '+r.annualAllCount+'.','cr-muted'));
-        if(r.allCI?.every(finite))el.append(node('p','All-stage rate range (95% CI): '+r.allCI.map(n=>number(n,1)).join('–')+'.','cr-muted'));
-        if(finite(r.annualLateCount))el.append(node('p','Average late-stage cases per year: '+r.annualLateCount+'.','cr-muted'));
-        if(r.lateCI?.every(finite))el.append(node('p','Late-stage rate range (95% CI): '+r.lateCI.map(n=>number(n,1)).join('–')+'.','cr-muted'));
-        if(r.incomeCI?.every(finite))el.append(node('p','Income estimate range (90% CI): $'+r.incomeCI.map(n=>number(n)).join('–$')+'.','cr-muted'));
-        if(r.screeningCI?.every(finite))el.append(node('p','Mammography range (95% CI): '+r.screeningCI.map(n=>number(n,1)).join('–')+'%.','cr-muted'));
+        // Counts and uncertainty ranges matter, but they bury the main numbers: keep them one click away.
+        const more=node('details',undefined,'cr-pair-more'),sum=node('summary','Case counts and likely ranges');more.append(sum);
+        if(finite(r.annualAllCount))more.append(node('p','Average all-stage cases per year: '+r.annualAllCount+'.','cr-muted'));
+        if(r.allCI?.every(finite))more.append(node('p','All-stage rate range (95% CI): '+r.allCI.map(n=>number(n,1)).join('–')+'.','cr-muted'));
+        if(finite(r.annualLateCount))more.append(node('p','Average late-stage cases per year: '+r.annualLateCount+'.','cr-muted'));
+        if(r.lateCI?.every(finite))more.append(node('p','Late-stage rate range (95% CI): '+r.lateCI.map(n=>number(n,1)).join('–')+'.','cr-muted'));
+        if(r.incomeCI?.every(finite))more.append(node('p','Income estimate range (90% CI): $'+r.incomeCI.map(n=>number(n)).join('–$')+'.','cr-muted'));
+        if(r.screeningCI?.every(finite))more.append(node('p','Mammography range (95% CI): '+r.screeningCI.map(n=>number(n,1)).join('–')+'%.','cr-muted'));
+        if(more.children.length>1)el.append(more);
       }else if(v==='stage')el.append(...spec.stage.measures.map(k=>node('p',labels[k]+': '+formatPair(r,k,v))));
       else el.append(node('p',labels.incidence+': '+formatPair(r,'incidence',v)),node('p',labels[second]+': '+formatPair(r,second,v)));
       if(v==='poverty'){const margin=second==='income'?'$'+number(r.incomeMarginOfError):number(r.povertyMarginOfError,1)+' percentage points';el.append(node('p','Census margin of error: ±'+margin+'.','cr-muted'));}
