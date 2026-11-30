@@ -188,7 +188,7 @@
       <div>
         <button class="btn btn--sm" type="button" id="ct-signal-toggle" aria-pressed="false">Growth signal: Off</button>
         <p class="ct-scope-note" id="ct-signal-text"></p>
-        <p class="ct-hint">Also useful: <strong>p53</strong> is a protein that can stop a cell with damaged DNA from dividing until the damage is repaired.</p>
+        <p class="ct-hint">Also useful: <strong>p53</strong> is a protein that helps a cell respond to damaged DNA. It can help pause division so the cell has time to repair the damage.</p>
       </div>
     </div>
   </div>
@@ -206,6 +206,10 @@
       <p class="ct-hint" id="ct-whatif-count"></p>
     </div>
   </div>
+  <details class="ct-card">
+    <summary>What if only p53 stops working?</summary>
+    <p>Imagine a cell with damaged DNA. With working p53, the cell can pause before dividing and give repair more time. If p53 stops working, that safeguard is weaker. If the cell divides before repair, it can pass damaged DNA to its new cells. Other safeguards still exist, so one change does not guarantee cancer.</p>
+  </details>
 </section>
 
 <!-- 6. Follow a protein -->
@@ -235,10 +239,15 @@
   <h2 id="revise-title" tabindex="-1"><span class="ct-num">7</span> Revise your model</h2>
   <div class="ct-card">
     <h3>Improve your model</h3>
-    <div class="ct-brief"><p class="ct-brief-why"><strong>Background:</strong> Scientists change their models when they find new evidence. You now know much more about cells than when you built your first model.</p><p class="ct-brief-label">What to do</p><ol class="ct-brief-do"><li>Your first model is loaded below. Move any part that your evidence says belongs somewhere else.</li><li>Select <strong>Check my revised model</strong> to see ✓ or ✗ on each part and compare it with your first model.</li><li>In <strong>Back to my question board</strong>, mark each question.</li><li>Answer the four <strong>Looking ahead</strong> questions and write one or two sentences at the end.</li><li>Select <strong>Preview report</strong>, check your name and class period, then download or print it to hand in.</li></ol></div>
+    <div class="ct-brief"><p class="ct-brief-why"><strong>Background:</strong> Scientists change their models when they find new evidence. You now know much more about cells than when you built your first model.</p><p class="ct-brief-label">What to do</p><ol class="ct-brief-do"><li>Your first model is loaded below. Move any part that your evidence says belongs somewhere else.</li><li>Select <strong>Check my revised model</strong> to see ✓ or ✗ on each part. Use the comparison to explain one placement you moved or kept.</li><li>In <strong>Back to my question board</strong>, mark each question.</li><li>Answer the four <strong>Looking ahead</strong> questions and write one or two sentences at the end.</li><li>Select <strong>Preview report</strong>, check your name and class period, then download or print it to hand in.</li></ol></div>
     <div class="ct-builder" data-model="revisedModel"></div>
     <button class="btn btn--primary" type="button" id="ct-revised-check">Check my revised model</button>
     <div class="ct-compare" id="ct-compare" hidden></div>
+    <div class="ct-card" id="ct-revision-note" hidden>
+      <h4><label for="ct-revision-reason">What did you move or keep, and what evidence helped you decide?</label></h4>
+      <p class="ct-hint" id="ct-revision-hint">Name one part and point to something you saw in the microscope or cell model. This explanation goes in your report but does not lock any steps.</p>
+      <textarea id="ct-revision-reason" aria-describedby="ct-revision-hint" rows="3" maxlength="600"></textarea>
+    </div>
   </div>
   <div class="ct-card">
     <h3>Back to my question board</h3>
@@ -272,3 +281,4 @@
 <footer class="site-footer"><div class="wrap wrap--wide gutter"><p><strong>Created by Robert Smitka.</strong> This original activity is licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p><p>Independent warm-up for <a href="https://openscied.org/instructional-materials/b-3-inheritance-variation-of-traits/">OpenSciEd B.3</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>). It follows an OpenSciEd-style routine (phenomenon, question board, initial and revised models) with original prompts and illustrations; no OpenSciEd text or images are used. Not affiliated with or endorsed by OpenSciEd. See <a href="https://www.openscied.org/">openscied.org</a>.</p></div></footer>
 <script src="lab.js"></script><script src="openscied-save-session.js"></script><script src="openscied-submission-report.js"></script><script src="openscied-b3-cell-tour-logic.js"></script><script src="openscied-b3-cell-tour-scenes.js"></script><script src="openscied-b3-cell-tour.js"></script>
 </body></html>
+
