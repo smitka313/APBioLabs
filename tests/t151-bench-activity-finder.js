@@ -40,7 +40,7 @@ for (const [index, file] of files.entries()) {
   for (const [, id] of form.matchAll(/<option value="((?:bi|unit)\d+)">/g)) {
     assert.ok(html.includes('aria-labelledby="' + id + '"'), file + ' filter targets an existing group');
   }
-  assert.equal([...html.matchAll(ap ? /<a class="card" href="lab\d+\.html">/g : /<article class="dashboard-activity">/g)].length, ap ? 13 : 24);
+  assert.equal([...html.matchAll(ap ? /<a class="card" href="lab\d+\.html">/g : /<article class="dashboard-activity">/g)].length, ap ? 13 : 25);
   assert.match(html, /<script src="bench-activity-finder\.js"><\/script>/);
 }
 
@@ -56,7 +56,7 @@ if (process.argv.includes('--logic-only')) {
         const ctx = await T.ctxFor(browser, { width, dark: width === 390, reduced: true });
         try {
           for (const [index, file] of files.entries()) {
-            const ap = variants[index], total = ap ? 13 : 24;
+            const ap = variants[index], total = ap ? 13 : 25;
             const p = await T.open(ctx, file, '', server.url);
             const prefix = layout + ' ' + file + ': ';
             const finder = p.getByRole('search', { name: ap ? 'AP Biology investigations' : 'OpenSciEd activities' });
@@ -98,7 +98,7 @@ if (process.argv.includes('--logic-only')) {
           await p.goto(server.url + file);
           T.ok(!(await p.locator('.activity-finder').isVisible()), file + ' hides inactive finder without JavaScript');
           const cards = p.locator((index ? '#activities .dashboard-activity' : '#labs .cards .card') + ':visible');
-          T.ok(await cards.count() === (index ? 24 : 13), file + ' keeps all course cards available without JavaScript');
+          T.ok(await cards.count() === (index ? 25 : 13), file + ' keeps all course cards available without JavaScript');
           await p.close();
         }
       } finally { await noJs.close(); }
