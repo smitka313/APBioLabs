@@ -264,3 +264,10 @@ html:has(> body > main .ct-steps){scroll-padding-top:calc(var(--bar-h,0px) + 6.5
 .ct-q{min-width:0}
 .ct-q legend{float:left;width:100%;padding:0;margin:0 0 .45rem;white-space:normal}
 .ct-q legend + *{clear:both}
+/* Step instructions: a short background, then numbered steps. */
+.ct-brief{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r,14px);padding:.8rem 1rem;margin:0 0 1rem}
+.ct-card .ct-brief{background:var(--surface-2)}
+.ct-brief-why{margin:0 0 .55rem;line-height:1.55}
+.ct-brief-label{margin:0 0 .25rem;font-weight:800}
+.ct-brief-do{margin:0;padding-left:1.4rem;line-height:1.45}
+.ct-brief-do li{margin:.1rem 0;padding:0}

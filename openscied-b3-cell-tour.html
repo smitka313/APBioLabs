@@ -71,7 +71,7 @@
 <!-- 1. Phenomenon -->
 <section class="ct-step" id="phenomenon" data-step="phenomenon" aria-labelledby="phenomenon-title">
   <h2 id="phenomenon-title" tabindex="-1"><span class="ct-num">1</span> A healing scrape</h2>
-  <p class="ct-lead">This is a simplified view of skin cells under a microscope, right after a scrape. Move through the days and watch what the cells do.</p>
+  <div class="ct-brief"><p class="ct-brief-why"><strong>Background:</strong> When you scrape your skin, cells are lost and a gap opens. The skin cells around the gap fill it back in. The picture shows a simulated microscope view of skin cells, seen from above, over five days.</p><p class="ct-brief-label">What to do</p><ol class="ct-brief-do"><li>Look at every day, from Day 0 to Day 4. Use ▶ or <strong>Play time-lapse</strong>.</li><li>Watch the gap in the middle. Also look for round, bright cells with dark threads inside: those cells are dividing.</li><li>Under <strong>What do you notice?</strong>, tap at least two things you saw.</li><li>Under <strong>What do you wonder?</strong>, tap at least one question or write your own. Your questions go on your question board.</li></ol></div>
   <div class="ct-card ct-scope-card">
     <canvas class="ct-scrape" id="ct-scrape" width="600" height="340" role="img" aria-labelledby="ct-scrape-text"></canvas>
     <div class="ct-day-row">
@@ -87,12 +87,12 @@
   <div class="ct-grid2">
     <div class="ct-card">
       <h3>What do you notice?</h3>
-      <p class="ct-hint">Tap at least two things you saw.</p>
+      <p class="ct-hint">Tap at least two.</p>
       <div class="ct-chips" id="ct-notices" role="group" aria-label="Things you notice"></div>
     </div>
     <div class="ct-card">
       <h3>What do you wonder?</h3>
-      <p class="ct-hint">Tap questions to add them to your question board, or write your own.</p>
+      <p class="ct-hint">Tap at least one question, or write your own below.</p>
       <div class="ct-chips" id="ct-wonders" role="group" aria-label="Questions you wonder about"></div>
       <label class="ct-own-label" for="ct-own">My own question (optional)</label>
       <input id="ct-own" type="text" maxlength="160" autocomplete="off" placeholder="I wonder…">
@@ -100,7 +100,7 @@
   </div>
   <div class="ct-card">
     <h3>My question board</h3>
-    <p class="ct-hint">These questions come back at the end. Cells are where the answers start.</p>
+    <p class="ct-hint">You will come back to these questions in step 7.</p>
     <ul class="ct-board" id="ct-board" aria-label="My questions"></ul>
   </div>
 </section>
@@ -108,7 +108,7 @@
 <!-- 2. Initial model -->
 <section class="ct-step" id="model" data-step="model" aria-labelledby="model-title" hidden>
   <h2 id="model-title" tabindex="-1"><span class="ct-num">2</span> Your first model</h2>
-  <p class="ct-lead">The skin cells in the scrape are animal cells. What is inside one? Build your best model from memory. Drag each part into the cell, or out to the side if it doesn’t belong. You can also tap a part, then tap a place.</p>
+  <div class="ct-brief"><p class="ct-brief-why"><strong>Background:</strong> The skin cells you just watched are animal cells. Inside each one are small parts called organelles. Each part has a job and a usual place in the cell. You may remember some of them from middle school.</p><p class="ct-brief-label">What to do</p><ol class="ct-brief-do"><li>Pick a part from the row of parts above the cell.</li><li>Tap where you think it belongs: the <strong>center</strong>, <strong>next to the nucleus</strong>, out in the <strong>cytoplasm</strong>, or at the <strong>outer edge</strong>. You can also drag the part there.</li><li>Some parts are found only in plant cells. Put those in the box labeled <strong>Not in an animal cell</strong>.</li><li>Place all 11 parts. To move a part, pick it again and tap a new place.</li><li>Select <strong>Save my first model</strong>, then choose how sure you feel. Your best guess is fine. This model is not graded.</li></ol></div>
   <div class="ct-card">
     <div class="ct-builder" data-model="initialModel"></div>
     <button class="btn btn--primary" type="button" id="ct-initial-save">Save my first model</button>
@@ -123,7 +123,7 @@
 <!-- 3. Investigation -->
 <section class="ct-step" id="investigate" data-step="investigate" aria-labelledby="investigate-title" hidden>
   <h2 id="investigate-title" tabindex="-1"><span class="ct-num">3</span> Under the microscope</h2>
-  <p class="ct-lead">Scientists use stains that make one kind of cell part glow. Compare three animal cells that do very different jobs. To compare fairly, look at all three cells with the same stain. Each evidence question opens once you have, so try every stain on each cell.</p>
+  <div class="ct-brief"><p class="ct-brief-why"><strong>Background:</strong> Most cell parts are clear and hard to see. Scientists add stains that make one kind of part glow, such as DNA or mitochondria. A cell that does a lot of one job usually has a lot of the part that does that job.</p><p class="ct-brief-label">What to do</p><ol class="ct-brief-do"><li>Pick a cell: a pancreas cell, a muscle cell, or a dividing skin cell.</li><li>Pick a stain and look closely. What you see is recorded in the <strong>Observations</strong> table.</li><li>To compare fairly, look at all three cells with the same stain. Each question below opens once you have.</li><li>Answer <strong>Evidence: which cell?</strong> and then <strong>What does the evidence tell you?</strong></li></ol></div>
   <div class="ct-scope">
     <div class="ct-card ct-scope-card">
       <div class="ct-seg" role="group" aria-label="Cell type" id="ct-cell-pick"></div>
@@ -150,7 +150,7 @@
 <!-- 4. Explore and find -->
 <section class="ct-step" id="explore" data-step="explore" aria-labelledby="explore-title" hidden>
   <h2 id="explore-title" tabindex="-1"><span class="ct-num">4</span> Explore and find</h2>
-  <p class="ct-lead">Now meet every part by name. Open all eight parts marked <span class="ct-star-key"><span aria-hidden="true">★</span> Unit 3</span>, then take the location challenge.</p>
+  <div class="ct-brief"><p class="ct-brief-why"><strong>Background:</strong> Now you will meet each part of an animal cell by name. Parts marked ★ Unit 3 are the ones you will use most when you study cell division, DNA, and cancer.</p><p class="ct-brief-label">What to do</p><ol class="ct-brief-do"><li>In <strong>Explore parts</strong>, tap a part in the drawing or pick it from the list. Read what it does and where it is.</li><li>Open all eight parts marked ★ Unit 3.</li><li>Switch to <strong>Location challenge</strong>. Read each prompt, then tap that part in the drawing. Find all six.</li></ol></div>
   <div class="ct-seg ct-mode" role="group" aria-label="Explore or find" id="ct-explore-mode">
     <button class="btn btn--sm" type="button" data-sub="explore" aria-pressed="true">Explore parts</button>
     <button class="btn btn--sm" type="button" data-sub="find" aria-pressed="false">Location challenge</button>
@@ -182,7 +182,7 @@
   <h2 id="whatif-title" tabindex="-1"><span class="ct-num">5</span> What if one part stops working?</h2>
   <div class="ct-card ct-primer">
     <h3>Background: how does a cell know when to divide?</h3>
-    <p>Cells don’t divide on their own schedule. Nearby cells send <strong>growth signals</strong>: small proteins that say “divide now.” A signal works only when it fits a <strong>receptor</strong>, a protein in the cell membrane that acts like a switch. Turn the signal on and off to see what happens.</p>
+    <p>Cells don’t divide on their own schedule. Nearby cells send <strong>growth signals</strong>: small proteins that say “divide now.” A signal works only when it fits a <strong>receptor</strong>, a protein in the cell membrane that acts like a switch. Select the <strong>Growth signal</strong> button to turn the signal on and off, and watch what the receptor and the nucleus do.</p>
     <div class="ct-primer-grid">
       <svg class="ct-primer-svg" id="ct-signal-svg" viewBox="0 0 640 270" role="img" aria-labelledby="ct-signal-text"></svg>
       <div>
@@ -192,7 +192,7 @@
       </div>
     </div>
   </div>
-  <p class="ct-lead">Cancer starts when changes break the parts that control division. Pick a change, predict what happens, then run it. Try all four.</p>
+  <div class="ct-brief"><p class="ct-brief-why"><strong>Your task:</strong> Cancer can start when a change breaks a part that helps control cell division. Now test what happens when one part stops working.</p><p class="ct-brief-label">What to do</p><ol class="ct-brief-do"><li>Pick a change.</li><li>Choose what you predict will happen.</li><li>Select <strong>Run it</strong> and compare the result with your prediction.</li><li>Test all four changes.</li></ol></div>
   <div class="ct-seg" role="group" aria-label="Change to test" id="ct-whatif-pick"></div>
   <div class="ct-whatif">
     <div class="ct-card">
@@ -221,9 +221,9 @@
         <div class="ct-primer-nav"><button class="btn btn--sm" type="button" id="ct-make-prev">← Back</button><button class="btn btn--sm" type="button" id="ct-make-next">Next →</button></div>
       </div>
     </div>
-    <p class="ct-hint">A receptor protein must end up in the cell membrane. Use what you learned about the rough ER, Golgi and vesicles to finish its path below.</p>
+    
   </div>
-  <p class="ct-lead">The receptor that got stuck “on” is a protein. Put these steps in order to follow it from its DNA instructions to the cell surface. You will use this path when you study how genes are expressed.</p>
+  <div class="ct-brief"><p class="ct-brief-why"><strong>Your task:</strong> The growth-signal receptor from step 5 is a protein. It is built inside the cell, but it works in the cell membrane. Use the background above and what you learned about the rough ER, Golgi, and vesicles to trace its path.</p><p class="ct-brief-label">What to do</p><ol class="ct-brief-do"><li>Use ↑ and ↓ to put the six steps in order, from the DNA instructions to the cell surface.</li><li>Select <strong>Check my order</strong>. If some steps are out of place, keep moving them and check again.</li><li>When the order is right, the path is drawn on the cell.</li></ol></div>
   <ol class="ct-order" id="ct-order"></ol>
   <button class="btn btn--primary" type="button" id="ct-order-check">Check my order</button>
   <p class="ct-feedback" id="ct-order-result"></p>
@@ -235,14 +235,14 @@
   <h2 id="revise-title" tabindex="-1"><span class="ct-num">7</span> Revise your model</h2>
   <div class="ct-card">
     <h3>Improve your model</h3>
-    <p class="ct-hint">Your first model is loaded. Move anything your evidence says belongs somewhere else, then check it.</p>
+    <div class="ct-brief"><p class="ct-brief-why"><strong>Background:</strong> Scientists change their models when they find new evidence. You now know much more about cells than when you built your first model.</p><p class="ct-brief-label">What to do</p><ol class="ct-brief-do"><li>Your first model is loaded below. Move any part that your evidence says belongs somewhere else.</li><li>Select <strong>Check my revised model</strong> to see ✓ or ✗ on each part and compare it with your first model.</li><li>In <strong>Back to my question board</strong>, mark each question.</li><li>Answer the four <strong>Looking ahead</strong> questions and write one or two sentences at the end.</li><li>Select <strong>Preview report</strong>, check your name and class period, then download or print it to hand in.</li></ol></div>
     <div class="ct-builder" data-model="revisedModel"></div>
     <button class="btn btn--primary" type="button" id="ct-revised-check">Check my revised model</button>
     <div class="ct-compare" id="ct-compare" hidden></div>
   </div>
   <div class="ct-card">
     <h3>Back to my question board</h3>
-    <p class="ct-hint">For each question, can you start to answer it now, or are you still wondering? Unit 3 will help with the rest.</p>
+    <p class="ct-hint">For each question, choose whether you can start to answer it now or are still wondering. Unit 3 will help with the rest.</p>
     <ul class="ct-board ct-board--revisit" id="ct-revisit"></ul>
   </div>
   <div class="ct-card">
