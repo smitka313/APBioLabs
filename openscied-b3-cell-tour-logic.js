@@ -209,6 +209,21 @@
   // Plant-only parts are at least three places apart (never side by side, nor one above the other in the
   // two-column phone tray), so the distractors do not stand out as a group.
   const PLANT_ONLY = TOKENS.filter(t => t.accept.includes('none')).map(t => t.id);
+  // Order of the answer choices for one question, shuffled per student and per question (seeded by the Dataset ID
+  // and the question id, so it is the same after a reload). Never the authored order, so the right answer's
+  // position follows no pattern. Answers are saved by value or by original index, never by display position.
+  function choiceOrder(seed, key, n) {
+    let h = 2166136261;
+    for (const ch of String(key)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+    let a = ((Number(seed) >>> 0) ^ (h >>> 0)) >>> 0 || 1;
+    const rand = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const idx = Array.from({ length: n }, (_, i) => i);
+    for (let attempt = 0; attempt < 50; attempt++) {
+      for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+      if (n < 2 || idx.some((v, i) => v !== i)) return idx.slice();
+    }
+    return idx.reverse();
+  }
   function trayOrder(seed) {
     let a = (Number(seed) >>> 0) || 1;
     const rand = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -340,7 +355,7 @@
     return { done, count: n, total: STEPS.length, started, complete: n === STEPS.length };
   }
 
-  const api = { ORGANELLES, byId, UNIT3, SCRAPE_DAYS, NOTICES, WONDERS, ZONES, TOKENS, PLANT_ONLY, trayOrder, tokenById, tokenRight, modelScore, modelPlaced,
+  const api = { ORGANELLES, byId, UNIT3, SCRAPE_DAYS, NOTICES, WONDERS, ZONES, TOKENS, PLANT_ONLY, trayOrder, choiceOrder, tokenById, tokenRight, modelScore, modelPlaced,
     CELLS, STAINS, SIGNAL, OBSERVE, EVIDENCE, CLAIMS, FIND, WHATIF, PROTEIN_STEPS, CORRECT_ORDER, START_ORDER, READY, STEPS, STEP_NAMES,
     optionName, fresh, clean, findDone, orderCorrect, orderPlaced, readyScore, evidenceScore, claimScore, whatifRan, whatifRight, cellsSeen, stainCompared,
     myQuestions, stepsDone, firstOpen, reachedIndex, stepUnlocked, stepNeeds, progress };

@@ -137,3 +137,17 @@ test('revision reasoning is bounded, survives cleaning, and has an empty legacy 
   assert.equal(L.clean({ v: 1, revisionReason: 'x'.repeat(601) }).revisionReason.length, 600);
   assert.equal(L.clean({ v: 1, revisionReason: 'I kept the nucleus based on the DNA stain.' }).revisionReason, 'I kept the nucleus based on the DNA stain.');
 });
+
+test('answer choices are shuffled per student and per question, repeatably, never in the authored order', () => {
+  const keys = [...L.EVIDENCE.map(e => [e.id, L.CELLS.length]), ...L.CLAIMS.map(c => [c.id, c.options.length]), ...L.WHATIF.map(w => ['wi-' + w.id, w.options.length]), ...L.READY.map(r => [r.id, r.options.length])];
+  const firstSlot = new Map();
+  for (let seed = 1; seed <= 200; seed++) for (const [k, n] of keys) {
+    const o = L.choiceOrder(seed, k, n);
+    assert.deepEqual(o.slice().sort(), Array.from({ length: n }, (_, i) => i), 'a permutation');
+    assert.deepEqual(L.choiceOrder(seed, k, n), o, 'same seed, same order');
+    assert.ok(o.some((v, i) => v !== i), 'never the authored order');
+    firstSlot.set(k + ':' + o[0], (firstSlot.get(k + ':' + o[0]) || 0) + 1);
+  }
+  for (const [k, n] of keys) for (let i = 0; i < n; i++) assert.ok((firstSlot.get(k + ':' + i) || 0) > 10, `each choice of ${k} is sometimes listed first`);
+  assert.notDeepEqual(L.choiceOrder(5, 'c1', 3).concat(L.choiceOrder(5, 'c2', 3), L.choiceOrder(5, 'c3', 3)), [0, 1, 2, 0, 1, 2, 0, 1, 2]);
+});

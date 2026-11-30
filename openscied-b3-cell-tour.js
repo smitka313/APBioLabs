@@ -411,7 +411,10 @@
     new ResizeObserver(() => { const c = art.clientWidth > 0 && art.clientWidth < 560; if (c !== b.compact) renderBuilder(b); }).observe(art);
   }
   // The tray order is shuffled per student (Dataset ID) and stays the same after a reload.
-  const trayIds = L.trayOrder(window.Lab?.identity?.seed?.seed ?? 0);
+  const SEED = window.Lab?.identity?.seed?.seed ?? 0;
+  const trayIds = L.trayOrder(SEED);
+  // Answer choices appear in a per-student shuffled order (see L.choiceOrder); `i` is always the original index.
+  const shuffled = (key, list) => L.choiceOrder(SEED, key, list.length).map(i => [list[i], i]);
   function renderBuilder(b) {
     const m = s[b.key];
     b.compact = b.svg.parentElement.clientWidth > 0 && b.svg.parentElement.clientWidth < 560;
@@ -512,7 +515,7 @@
       const need = e.stains.map(st => ({ name: L.STAINS.find(x => x.id === st).name, looked: L.CELLS.filter(c => (s.seen[c.id] || []).includes(st)).length }));
       const open = need.every(n => n.looked === L.CELLS.length);
       if (!open) { fs.disabled = true; fs.append(el('p', { class: 'ct-hint' }, `🔒 First look at all three cells with the ${need.map(n => n.name).join(' and the ')} (${need.length === 1 ? `${need[0].looked} of ${L.CELLS.length} so far` : need.map(n => `${n.name.replace(' stain', '')}: ${n.looked} of ${L.CELLS.length}`).join(', ')}).`)); }
-      L.CELLS.forEach(c => {
+      shuffled(e.id, L.CELLS).forEach(([c]) => {
         const id = `ct-${e.id}-${c.id}`, lab = el('label', { class: 'ct-q-opt', for: id }), inp = el('input', { type: 'radio', name: 'ct-' + e.id, id, value: c.id });
         if (s.evidence[e.id] === c.id) inp.checked = true;
         inp.addEventListener('change', () => { s.evidence[e.id] = c.id; save(); show(); renderClaims(); say(fb.textContent); });
@@ -535,7 +538,7 @@
       const ev = L.EVIDENCE[ci], ready = s.evidence[ev.id] === ev.answer;
       if (!ready) { fs.disabled = true; fs.append(el('p', { class: 'ct-hint' }, `🔒 Answer “${ev.q}” correctly first.`)); }
       const fb = el('p', { class: 'ct-feedback' });
-      c.options.forEach((o, i) => {
+      shuffled(c.id, c.options).forEach(([o, i]) => {
         const id = `ct-${c.id}-${i}`, lab = el('label', { class: 'ct-q-opt', for: id }), inp = el('input', { type: 'radio', name: 'ct-' + c.id, id, value: String(i) });
         if (s.claims[c.id] === i) inp.checked = true;
         inp.addEventListener('change', () => { s.claims[c.id] = i; save(); show(); say(fb.textContent); });
@@ -581,7 +584,7 @@
     });
     const w = L.WHATIF.find(x => x.id === simPick), rec = s.whatif[w.id];
     const fs = $('whatif-q'); fs.disabled = false; fs.replaceChildren(el('legend', {}, 'Predict: ' + w.label + '. What happens?'));
-    w.options.forEach((o, i) => {
+    shuffled('wi-' + w.id, w.options).forEach(([o, i]) => {
       const id = `ct-wi-${w.id}-${i}`, lab = el('label', { class: 'ct-q-opt', for: id }), inp = el('input', { type: 'radio', name: 'ct-wi-' + w.id, id, value: String(i) });
       if (rec?.prediction === i) inp.checked = true;
       if (rec?.ran) inp.disabled = true;
@@ -751,7 +754,7 @@
     L.READY.forEach((r, qi) => {
       const fs = el('fieldset', { class: 'ct-q' }); fs.append(el('legend', {}, `${qi + 1}. ${r.q}`));
       const fb = el('p', { class: 'ct-feedback' });
-      r.options.forEach(o => {
+      shuffled(r.id, r.options).forEach(([o]) => {
         const id = `ct-${r.id}-${o}`, lab = el('label', { class: 'ct-q-opt', for: id }), inp = el('input', { type: 'radio', name: 'ct-' + r.id, id, value: o });
         if (s.ready[r.id] === o) inp.checked = true;
         inp.addEventListener('change', () => { s.ready[r.id] = o; save(); show(); say(fb.textContent); });
