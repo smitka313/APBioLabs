@@ -40,7 +40,7 @@ function unzipWord(zip){
        const title=await p.locator('.th-hero h1 span').evaluate(n=>({rects:n.getClientRects().length,fit:n.getBoundingClientRect().right<=innerWidth}));
        assert.deepEqual(title,{rects:1,fit:true},'Thermoregulation must stay intact and fit');
        await p.getByRole('button',{name:'Enter your name and class period'}).click();
-       await p.getByRole('textbox',{name:'Enter your name as your teacher knows it'}).fill('Avery Thermal');
+       await p.getByRole('textbox',{name:'Enter your first and last name'}).fill('Avery Thermal');
        await p.getByLabel('Class period',{exact:true}).selectOption('2');
        await by('identity').getByRole('button',{name:'Save',exact:true}).click();
        assert.match(await by('identity').innerText(),/Avery Thermal.*Period 2/s);

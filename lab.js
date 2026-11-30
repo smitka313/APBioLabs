@@ -1104,7 +1104,7 @@
           : previousWork ? 'Work is already saved on this device. Enter your name only if it is your work. If another student used this device, choose Switch student first.'
             : 'Your name goes on your lab reports, and your simulated data will be unique to you. You only need to do this once on this computer.'),
         h('div', { class: 'id-fields' },
-          h('div', { class: 'field id-f-name' }, h('label', { for: uid + '-name' }, 'Enter your name as your teacher knows it'), nameIn),
+          h('div', { class: 'field id-f-name' }, h('label', { for: uid + '-name' }, 'Enter your first and last name'), nameIn),
           h('div', { class: 'field id-f-period' }, h('label', { for: uid + '-period' }, 'Class period'), perSel),
           h('div', { class: 'id-actions' }, h('button', { class: 'btn btn--primary', type: 'submit' }, 'Save'),
             idn || box._compact ? h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => { renderIdentity(box); focusIn(box, '.id-change'); } }, 'Cancel') : null)),
@@ -1112,7 +1112,7 @@
       form.addEventListener('submit', ev => {
         ev.preventDefault();
         const name = normName(nameIn.value), period = perSel.value;
-        if (name.length < 2) { err.textContent = 'Type your name as your teacher knows it.'; nameIn.focus(); return; }
+        if (name.length < 2) { err.textContent = 'Type your first and last name.'; nameIn.focus(); return; }
         if (!period) { err.textContent = 'Choose your class period.'; perSel.focus(); return; }
         if (wiped || staleEditor()) { err.textContent = staleEditorMessage; return; }
         const ok = setIdentity({ name, period });

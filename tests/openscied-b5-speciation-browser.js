@@ -37,7 +37,7 @@ const server=http.createServer((req,res)=>{
    assert(await nav('fossils').isDisabled());assert(await at('reset').isDisabled());
    if(width===1366){
     await p.getByRole('button',{name:'Enter your name and class period'}).click();
-    await p.getByRole('textbox',{name:'Enter your name as your teacher knows it'}).fill('Avery Ice');
+    await p.getByRole('textbox',{name:'Enter your first and last name'}).fill('Avery Ice');
     await p.getByLabel('Class period',{exact:true}).selectOption('2');
     await at('identity').getByRole('button',{name:'Save',exact:true}).click();
    }

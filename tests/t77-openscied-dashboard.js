@@ -48,7 +48,7 @@ const fs = require('node:fs');
       assert.equal((await palette()).background, 'rgb(15, 22, 19)', 'manual theme survives reload');
       assert.equal(await theme.getByRole('button', { name: 'Dark', exact: true }).getAttribute('aria-pressed'), 'true');
       const identity = p.locator('#openscied-student-identity');
-      await identity.getByLabel('Enter your name as your teacher knows it').fill('Casey Student');
+      await identity.getByLabel('Enter your first and last name').fill('Casey Student');
       await identity.getByLabel('Class period', { exact: true }).selectOption('3');
       await identity.getByRole('button', { name: 'Save', exact: true }).click();
       assert.match(await identity.textContent(), /Name and period: Casey Student/);

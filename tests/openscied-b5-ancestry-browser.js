@@ -39,7 +39,7 @@ async function run(){
    assert(await at('lock').isDisabled());
    assert(await at('reset').isDisabled());
    await p.getByRole('button',{name:'Enter your name and class period'}).click();
-   await p.getByRole('textbox',{name:'Enter your name as your teacher knows it'}).fill('Avery Test');
+   await p.getByRole('textbox',{name:'Enter your first and last name'}).fill('Avery Test');
    await p.getByLabel('Class period',{exact:true}).selectOption('2');
    await p.locator('#ba-identity').getByRole('button',{name:'Save',exact:true}).click();
    assert.match(await at('identity').innerText(),/Avery Test.*Period 2/s);

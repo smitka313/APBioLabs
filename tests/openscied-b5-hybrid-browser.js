@@ -53,7 +53,7 @@ const server=http.createServer((req,res)=>{
    if(width===1366){
     // Begin as a guest, then add identity without replacing the saved data.
     await p.getByRole('button',{name:'Enter your name and class period'}).click();
-    await p.getByRole('textbox',{name:'Enter your name as your teacher knows it'}).fill('Avery Ice');
+    await p.getByRole('textbox',{name:'Enter your first and last name'}).fill('Avery Ice');
     await p.getByLabel('Class period',{exact:true}).selectOption('3');
     await at('identity').getByRole('button',{name:'Save',exact:true}).click();
     await p.reload();assert.equal((await save()).id,seed);assert.match(await at('identity').innerText(),/Avery Ice.*Period 3/s);
