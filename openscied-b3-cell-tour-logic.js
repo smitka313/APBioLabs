@@ -205,6 +205,22 @@
       why: 'Receptor proteins in the cell membrane receive signals from outside the cell.' }
   ];
 
+  // Order of the parts tray, shuffled per student (seeded by the Dataset ID, so it is the same after a reload).
+  // Plant-only parts are at least three places apart (never side by side, nor one above the other in the
+  // two-column phone tray), so the distractors do not stand out as a group.
+  const PLANT_ONLY = TOKENS.filter(t => t.accept.includes('none')).map(t => t.id);
+  function trayOrder(seed) {
+    let a = (Number(seed) >>> 0) || 1;
+    const rand = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const ids = TOKENS.map(t => t.id);
+      for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+      const at = PLANT_ONLY.map(id => ids.indexOf(id)).sort((x, y) => x - y);
+      if (at.every((v, i) => !i || v - at[i - 1] > 2)) return ids;
+    }
+    return ['nucleus', 'cell-wall', 'rough-er', 'golgi', 'chloroplast', 'centrosome', 'mitochondrion', 'central-vacuole', 'ribosome', 'lysosome', 'membrane'].filter(id => tokenById[id]);
+  }
+
   const STEPS = ['phenomenon', 'model', 'investigate', 'explore', 'whatif', 'protein', 'revise'];
   const STEP_NAMES = { phenomenon: 'A healing scrape', model: 'Your first model', investigate: 'Under the microscope', explore: 'Explore and find',
     whatif: 'What if?', protein: 'Follow a protein', revise: 'Revise your model' };
@@ -283,7 +299,7 @@
     return { done, count: n, total: STEPS.length, started, complete: n === STEPS.length };
   }
 
-  const api = { ORGANELLES, byId, UNIT3, SCRAPE_DAYS, NOTICES, WONDERS, ZONES, TOKENS, tokenById, tokenRight, modelScore, modelPlaced,
+  const api = { ORGANELLES, byId, UNIT3, SCRAPE_DAYS, NOTICES, WONDERS, ZONES, TOKENS, PLANT_ONLY, trayOrder, tokenById, tokenRight, modelScore, modelPlaced,
     CELLS, STAINS, SIGNAL, OBSERVE, EVIDENCE, CLAIMS, FIND, WHATIF, PROTEIN_STEPS, CORRECT_ORDER, START_ORDER, READY, STEPS, STEP_NAMES,
     optionName, fresh, clean, findDone, orderCorrect, orderPlaced, readyScore, evidenceScore, claimScore, whatifRan, whatifRight, cellsSeen,
     myQuestions, stepsDone, progress };

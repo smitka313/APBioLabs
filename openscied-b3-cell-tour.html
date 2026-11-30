@@ -73,7 +73,7 @@
   <h2 id="phenomenon-title" tabindex="-1"><span class="ct-num">1</span> A healing scrape</h2>
   <p class="ct-lead">This is a simplified view of skin cells under a microscope, right after a scrape. Move through the days and watch what the cells do.</p>
   <div class="ct-card ct-scope-card">
-    <svg class="ct-scrape" id="ct-scrape" viewBox="0 0 600 340" role="img" aria-labelledby="ct-scrape-text"></svg>
+    <canvas class="ct-scrape" id="ct-scrape" width="600" height="340" role="img" aria-labelledby="ct-scrape-text"></canvas>
     <div class="ct-day-row">
       <button class="btn btn--sm" type="button" id="ct-day-prev" aria-label="Previous day">◀</button>
       <label for="ct-day" class="ct-day-label">Day <output id="ct-day-out">0</output></label>
@@ -127,7 +127,7 @@
   <div class="ct-scope">
     <div class="ct-card ct-scope-card">
       <div class="ct-seg" role="group" aria-label="Cell type" id="ct-cell-pick"></div>
-      <svg class="ct-micro" id="ct-micro" viewBox="0 0 600 400" role="img" aria-labelledby="ct-micro-text"></svg>
+      <canvas class="ct-micro" id="ct-micro" width="600" height="400" role="img" aria-labelledby="ct-micro-text"></canvas>
       <div class="ct-seg" role="group" aria-label="Stain" id="ct-stain-pick"></div>
       <p class="ct-scope-note" id="ct-micro-text"></p>
     </div>
@@ -238,7 +238,7 @@
   </div>
   <details class="ct-model-notes">
     <summary>What this activity models</summary>
-    <p>All drawings are simplified illustrations, not microscope photos, and not to scale. Real cells have hundreds to thousands of mitochondria and millions of ribosomes. In a real healing wound, skin cells near the edge divide and move in, but blood, clotting and inflammation also play a part, and they are not drawn here. Stain colors follow common conventions (DNA blue, ER green, mitochondria red, microtubules yellow); real stained cells look grainier. The “What if” results are simplified one-change thought experiments: real cells have backup systems, and one change rarely causes cancer on its own.</p>
+    <p>All images are simulated, drawn in code, not microscope photos. The scrape and the unstained cells are drawn in the style of phase-contrast microscopy, where living cells have bright edges and dark nuclei, and dividing cells round up and look bright. The stained cells are drawn in the style of fluorescence microscopy. The microscope images are drawn to their scale bars (a skin cell about 20 µm across; muscle stripes about 2 µm apart); the cell model in steps 2, 4 and 7 is not to scale. Real cells have hundreds to thousands of mitochondria and millions of ribosomes. In a real healing wound, skin cells near the edge divide and move in, but blood, clotting and inflammation also play a part, and they are not drawn here. Stain colors follow common conventions (DNA blue, ER green, mitochondria red, microtubules yellow); real images are blurrier, and each cell type looks a little different from cell to cell. The “What if” results are simplified one-change thought experiments: real cells have backup systems, and one change rarely causes cancer on its own.</p>
   </details>
 </section>
 

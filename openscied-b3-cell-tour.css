@@ -139,8 +139,10 @@ html:has(> body > main .ct-steps){scroll-padding-top:calc(var(--bar-h,0px) + 6.5
 .ct-grid2{display:grid;gap:1rem}
 @media(min-width:860px){.ct-grid2{grid-template-columns:1fr 1fr}.ct-grid2 .ct-card{margin:0}}
 .ct-grid2{margin:0 0 1rem}
-.ct-scope-card svg{display:block;width:100%;height:auto;border-radius:12px}
+.ct-scope-card svg,.ct-scope-card canvas{display:block;width:100%;height:auto;border-radius:12px;background:#151a18}
 .ct-scrape{aspect-ratio:600/340}
+.ct-scrape.is-compact{aspect-ratio:340/400}
+@media(max-width:520px){.ct-scrape{aspect-ratio:340/400}}
 .ct-micro{aspect-ratio:600/400}
 .ct-sim{aspect-ratio:640/360}
 .ct-day-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .7rem;margin:.7rem 0 .2rem}
@@ -225,4 +227,11 @@ html:has(> body > main .ct-steps){scroll-padding-top:calc(var(--bar-h,0px) + 6.5
   .ct-compare-table tr{border:1px solid var(--line);border-radius:10px;padding:.4rem .6rem;margin:0 0 .5rem}
   .ct-compare-table th,.ct-compare-table td{border:0;padding:.1rem 0}
   .ct-compare-table td::before{content:attr(data-label) ": ";font-weight:700;color:var(--muted)}
+}
+/* Phones: two columns of parts, with a ✓ instead of the word "placed". */
+@media (max-width:560px){
+  .ct-tray{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+  .ct-token{font-size:.82rem;min-width:0}
+  .ct-token-where{font-size:0}
+  .ct-token-where::before{content:"✓";font-size:.95rem}
 }

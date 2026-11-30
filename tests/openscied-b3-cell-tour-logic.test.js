@@ -85,3 +85,18 @@ test('saved data is cleaned: bad values are dropped and a model only counts as d
   assert.deepEqual(s.answered, { w1: 'now' }); assert.equal(s.reflection, ''); assert.equal(s.lastVisitedAt, 0);
   assert.deepEqual(L.clean(null), L.fresh()); assert.deepEqual(L.clean({ v: 2 }), L.fresh());
 });
+
+test('the parts tray is shuffled per student, repeatable, and never groups the plant-only parts', () => {
+  const orders = new Set();
+  for (let seed = 1; seed <= 300; seed++) {
+    const o = L.trayOrder(seed);
+    assert.deepEqual(o.slice().sort(), L.TOKENS.map(t => t.id).sort(), 'every part appears once');
+    assert.deepEqual(L.trayOrder(seed), o, 'the same seed gives the same order');
+    const at = L.PLANT_ONLY.map(id => o.indexOf(id)).sort((x, y) => x - y);
+    assert.ok(at.every((v, i) => !i || v - at[i - 1] >= 3), 'plant-only parts are at least three places apart for seed ' + seed);
+    orders.add(o.join());
+  }
+  assert.ok(orders.size > 250, 'students get different orders');
+  const ends = [...orders].filter(o => L.PLANT_ONLY.every(id => o.split(',').slice(-3).includes(id))).length;
+  assert.equal(ends, 0, 'the plant-only parts are never all together at the end');
+});

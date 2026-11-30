@@ -16,7 +16,7 @@ const AXE = process.env.AXE;
     await stub(p); await p.goto(server.url + PAGE); await p.waitForTimeout(500);
 
     // 1. Phenomenon: every day; the drawing shows exactly the data's number of dividing cells.
-    const drawn = () => p.locator('#ct-scrape ellipse[stroke="#6e3a8a"]').count();
+    const drawn = () => p.locator('#ct-scrape').getAttribute('data-dividing').then(Number);
     const counts = [await drawn()];
     for (let d = 1; d < L.SCRAPE_DAYS.length; d++) { await p.locator('#ct-day-next').click(); counts.push(await drawn()); }
     T.ok(JSON.stringify(counts) === JSON.stringify(L.SCRAPE_DAYS.map(d => d.dividing)), 'each day draws exactly the data’s number of dividing cells (' + counts.join(',') + ')');
@@ -26,6 +26,10 @@ const AXE = process.env.AXE;
     T.ok(await p.locator('#ct-board .ct-note').count() === 2, 'the question board shows the chosen wonder and the student’s own question');
     T.ok(await p.locator('.ct-step-btn[data-step=phenomenon].is-done').count() === 1, 'step 1 is done');
 
+    T.ok(await p.evaluate(() => { const c = document.getElementById('ct-scrape'); return c.width >= c.clientWidth * devicePixelRatio - 1 && c.clientWidth > 300; }), 'the scrape canvas is sized for the screen and pixel ratio');
+    const order = await p.locator('#model .ct-token').evaluateAll(b => b.map(x => x.dataset.token));
+    const plant = ['cell-wall', 'chloroplast', 'central-vacuole'], idx = plant.map(id => order.indexOf(id)).sort((a, b) => a - b);
+    T.ok(idx.every((v, i) => !i || v - idx[i - 1] >= 3) && JSON.stringify(order) !== JSON.stringify(L.TOKENS.map(t => t.id)), 'the parts tray is shuffled and the plant-only parts are not grouped (' + order.join(',') + ')');
     // 2. Initial model: one part by dragging, the rest by tap-then-place; the nucleus goes in the wrong place.
     await p.locator('.ct-step-btn[data-step=model]').click();
     const zoneBox = async z => { const bx = await p.locator(`#model [data-zone=${z}] > :first-child`).boundingBox(); return z === 'edge' ? { x: bx.x + bx.width / 2, y: bx.y + 6 } : { x: bx.x + bx.width / 2, y: bx.y + bx.height * (z === 'cyto' ? .85 : .5) }; };
@@ -102,6 +106,7 @@ const AXE = process.env.AXE;
     T.ok(/All 7 steps are complete/.test(await p.locator('#ct-summary').textContent()), 'the summary says all seven steps are complete');
 
     await p.reload(); await p.waitForTimeout(500);
+    T.ok(JSON.stringify(await p.locator('#model .ct-token').evaluateAll(b => b.map(x => x.dataset.token))) === JSON.stringify(order), 'the tray order is the same after a reload');
     T.ok((await p.locator('#ct-progress').textContent()) === '7 of 7 steps complete', 'progress survives a reload');
     const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('aplab:openscied:b3-cell-tour:v1')));
     T.ok(saved.doneSteps?.length === 7, 'the save lists the seven done steps for the dashboard');

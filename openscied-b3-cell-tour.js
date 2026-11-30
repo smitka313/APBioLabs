@@ -388,13 +388,15 @@
     // Switch between the wide and phone layouts when the drawing's width crosses 560 px.
     new ResizeObserver(() => { const c = art.clientWidth > 0 && art.clientWidth < 560; if (c !== b.compact) renderBuilder(b); }).observe(art);
   }
+  // The tray order is shuffled per student (Dataset ID) and stays the same after a reload.
+  const trayIds = L.trayOrder(window.Lab?.identity?.seed?.seed ?? 0);
   function renderBuilder(b) {
     const m = s[b.key];
     b.compact = b.svg.parentElement.clientWidth > 0 && b.svg.parentElement.clientWidth < 560;
     SC.model(b.svg, m, { check: b.check, target: b.selected ? 'any' : null, compact: b.compact });
     b.svg.classList.toggle('has-pick', !!b.selected);
     b.tray.replaceChildren();
-    L.TOKENS.forEach(t => {
+    trayIds.map(id => L.tokenById[id]).forEach(t => {
       const z = m[t.id], btn = el('button', { type: 'button', class: 'ct-token' + (z ? ' is-placed' : ''), 'aria-pressed': String(b.selected === t.id), 'data-token': t.id,
         'aria-label': t.name + (z ? ', placed: ' + L.ZONES.find(x => x.id === z).name : ', not placed yet') });
       btn.innerHTML = SC.iconSvg(t.id); btn.append(el('span', {}, t.name));
