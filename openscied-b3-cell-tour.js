@@ -66,7 +66,8 @@
     // The cytoskeleton's ring is the aster of microtubules around the centrosome; the label anchor sits on one fiber.
     cytoskeleton: { ...fiberPoint(90, 470, .55), ring: { x: CENTRO.x - 40, y: CENTRO.y + 10, rx: 110, ry: 70 } },
     membrane: { ...onMembrane(-118), ring: { ...onMembrane(-118), rx: 40, ry: 26 } },
-    cytoplasm: { x: 150, y: 336, ring: { x: 160, y: 345, rx: 40, ry: 32 } }
+    // The cytoplasm close-up frames open cytosol with free ribosomes, a mitochondrion and fibers: the fluid and what floats in it.
+    cytoplasm: { x: 206, y: 214, ring: { x: 196, y: 196, rx: 70, ry: 52 } }
   };
 
   const svg = $('cell');
@@ -378,7 +379,10 @@
     qs.forEach((q, i) => host.append(el('li', { class: 'ct-note', style: `--tilt:${(i % 3) - 1}deg` }, q.text)));
   }
   const own = $('own'); own.value = s.ownQuestion;
-  own.addEventListener('input', () => { s.ownQuestion = own.value.slice(0, 160); save(); renderBoard(); });
+  // Save only when the text changed: leaving the box must not redraw the step buttons in the middle of a click.
+  const takeOwn = () => { const v = own.value.slice(0, 160); if (v === s.ownQuestion) return; s.ownQuestion = v; save(); renderBoard(); };
+  own.addEventListener('input', takeOwn); own.addEventListener('change', takeOwn);
+  own.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); takeOwn(); if (s.ownQuestion.trim()) say('Added to your question board: ' + s.ownQuestion.trim()); } });
 
   /* ---------- 2 and 7. model builder (drag, or tap a part then a place) ---------- */
   const builders = {};
@@ -492,19 +496,20 @@
       body.append(tr);
     });
     t.append(body);
-    $('seen-count').textContent = `Cells looked at with a stain: ${L.cellsSeen(s.seen)} of ${L.CELLS.length}.`;
+    $('seen-count').textContent = 'Cells looked at with each stain: ' + L.STAINS.filter(x => x.id !== 'bright').map(x => `${x.name.replace(' stain', '')} ${L.CELLS.filter(c => (s.seen[c.id] || []).includes(x.id)).length} of ${L.CELLS.length}`).join(' · ') + '.';
   }
   function renderEvidence() {
     const host = $('evidence'); host.replaceChildren();
     L.EVIDENCE.forEach(e => {
       const fs = el('fieldset', { class: 'ct-q' }); fs.append(el('legend', {}, e.q));
       const fb = el('p', { class: 'ct-feedback' }), stainName = L.STAINS.find(x => x.id === e.stain).name;
-      const looked = L.CELLS.filter(c => (s.seen[c.id] || []).includes(e.stain)).length, open = looked === L.CELLS.length;
-      if (!open) { fs.disabled = true; fs.append(el('p', { class: 'ct-hint' }, `🔒 First look at all three cells with the ${stainName} (${looked} of ${L.CELLS.length} so far).`)); }
+      const need = e.stains.map(st => ({ name: L.STAINS.find(x => x.id === st).name, looked: L.CELLS.filter(c => (s.seen[c.id] || []).includes(st)).length }));
+      const open = need.every(n => n.looked === L.CELLS.length);
+      if (!open) { fs.disabled = true; fs.append(el('p', { class: 'ct-hint' }, `🔒 First look at all three cells with the ${need.map(n => n.name).join(' and the ')} (${need.length === 1 ? `${need[0].looked} of ${L.CELLS.length} so far` : need.map(n => `${n.name.replace(' stain', '')}: ${n.looked} of ${L.CELLS.length}`).join(', ')}).`)); }
       L.CELLS.forEach(c => {
         const id = `ct-${e.id}-${c.id}`, lab = el('label', { class: 'ct-q-opt', for: id }), inp = el('input', { type: 'radio', name: 'ct-' + e.id, id, value: c.id });
         if (s.evidence[e.id] === c.id) inp.checked = true;
-        inp.addEventListener('change', () => { s.evidence[e.id] = c.id; save(); show(); say(fb.textContent); });
+        inp.addEventListener('change', () => { s.evidence[e.id] = c.id; save(); show(); renderClaims(); say(fb.textContent); });
         lab.append(inp, document.createTextNode(' ' + c.name)); fs.append(lab);
       });
       const show = () => {
@@ -518,8 +523,11 @@
   }
   function renderClaims() {
     const host = $('claims'); host.replaceChildren();
-    L.CLAIMS.forEach(c => {
+    L.CLAIMS.forEach((c, ci) => {
       const fs = el('fieldset', { class: 'ct-q' }); fs.append(el('legend', {}, c.q));
+      // Each claim uses the evidence above it, so it opens once that evidence question is answered correctly.
+      const ev = L.EVIDENCE[ci], ready = s.evidence[ev.id] === ev.answer;
+      if (!ready) { fs.disabled = true; fs.append(el('p', { class: 'ct-hint' }, `🔒 Answer “${ev.q}” correctly first.`)); }
       const fb = el('p', { class: 'ct-feedback' });
       c.options.forEach((o, i) => {
         const id = `ct-${c.id}-${i}`, lab = el('label', { class: 'ct-q-opt', for: id }), inp = el('input', { type: 'radio', name: 'ct-' + c.id, id, value: String(i) });
@@ -527,7 +535,7 @@
         inp.addEventListener('change', () => { s.claims[c.id] = i; save(); show(); say(fb.textContent); });
         lab.append(inp, document.createTextNode(' ' + o)); fs.append(lab);
       });
-      const show = () => { const a = s.claims[c.id]; if (a === undefined) { fb.textContent = ''; return; } const ok = a === c.answer; fb.textContent = ok ? '✓ That matches the evidence.' : '✗ Check that against what the stain showed.'; fb.className = 'ct-feedback ' + (ok ? 'is-good' : 'is-bad'); };
+      const show = () => { const a = s.claims[c.id]; if (a === undefined || !ready) { fb.textContent = ''; return; } const ok = a === c.answer; fb.textContent = ok ? '✓ That matches the evidence.' : '✗ Check that against what the stain showed.'; fb.className = 'ct-feedback ' + (ok ? 'is-good' : 'is-bad'); };
       show(); fs.append(fb); host.append(fs);
     });
   }
@@ -535,14 +543,14 @@
   /* ---------- 5. what if? ---------- */
   let simPick = L.WHATIF[0].id, simFrame = 0;
   /* Background primers: growth signals (before What if?) and protein making (before the protein path). */
-  let signalOn = false, makeFrame = 0;
+  let makeFrame = 0;
   function renderSignal() {
-    const text = SC.signalPrimer($('signal-svg'), signalOn);
+    const text = SC.signalPrimer($('signal-svg'), s.signalOn);
     $('signal-text').textContent = text;
-    const b = $('signal-toggle'); b.setAttribute('aria-pressed', String(signalOn)); b.textContent = 'Growth signal: ' + (signalOn ? 'On' : 'Off');
+    const b = $('signal-toggle'); b.setAttribute('aria-pressed', String(s.signalOn)); b.textContent = 'Growth signal: ' + (s.signalOn ? 'On' : 'Off');
     return text;
   }
-  $('signal-toggle').addEventListener('click', () => { signalOn = !signalOn; say(renderSignal()); });
+  $('signal-toggle').addEventListener('click', () => { s.signalOn = !s.signalOn; save(); say(renderSignal()); });
   function renderMake() {
     const n = SC.PROTEIN_FRAMES.length, f = SC.PROTEIN_FRAMES[makeFrame];
     SC.proteinPrimer($('make-svg'), makeFrame);

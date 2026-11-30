@@ -145,14 +145,14 @@
   };
   // Evidence questions (which cell?) and claims (what does the part do?).
   const EVIDENCE = [
-    { id: 'e1', q: 'Which cell has the most ER?', stain: 'er', answer: 'pancreas' },
-    { id: 'e2', q: 'Which cell is packed with mitochondria?', stain: 'mito', answer: 'muscle' },
-    { id: 'e3', q: 'Which cell shows lined-up chromosomes and a spindle?', stain: 'tubule', answer: 'dividing' }
+    { id: 'e1', q: 'Which cell has the most ER?', stain: 'er', stains: ['er'], answer: 'pancreas' },
+    { id: 'e2', q: 'Which cell is packed with mitochondria?', stain: 'mito', stains: ['mito'], answer: 'muscle' },
+    { id: 'e3', q: 'Which cell shows lined-up chromosomes and a spindle?', stain: 'tubule', stains: ['dna', 'tubule'], answer: 'dividing' }
   ];
   const CLAIMS = [
-    { id: 'c1', q: 'Pancreas cells make and ship lots of protein, and they are full of rough ER. So the rough ER…', options: ['helps make and ship proteins', 'stores the cell’s DNA', 'releases usable energy'], answer: 0 },
-    { id: 'c2', q: 'Muscle cells use a lot of energy to contract, and they are packed with mitochondria. So mitochondria…', options: ['build the division spindle', 'release usable energy (ATP)', 'control what enters the cell'], answer: 1 },
-    { id: 'c3', q: 'Only the dividing cell has a spindle from two centrosomes. So centrosomes…', options: ['package proteins for export', 'break down old parts', 'help pull copied chromosomes apart'], answer: 2 }
+    { id: 'c1', q: 'Pancreas cells make and ship lots of protein, and they are full of rough ER. What does this suggest the rough ER does?', options: ['It helps make and ship proteins.', 'It stores the cell’s DNA.', 'It releases usable energy.'], answer: 0 },
+    { id: 'c2', q: 'Muscle cells use a lot of energy to contract, and they are packed with mitochondria. What does this suggest mitochondria do?', options: ['They build the division spindle.', 'They release usable energy (ATP).', 'They control what enters the cell.'], answer: 1 },
+    { id: 'c3', q: 'Only the dividing cell has a spindle from two centrosomes. What does this suggest centrosomes do?', options: ['They package proteins for export.', 'They break down old parts.', 'They help pull copied chromosomes apart.'], answer: 2 }
   ];
 
   /* ---------- Step 4: find each part on the drawing ---------- */
@@ -232,7 +232,7 @@
     explored: [], find: {},
     whatif: {},
     order: START_ORDER.slice(), orderChecked: false,
-    revisedModel: {}, revisedDone: false, answered: {}, ready: {}, reflection: '', lastVisitedAt: 0 });
+    revisedModel: {}, revisedDone: false, answered: {}, ready: {}, reflection: '', signalOn: false, lastVisitedAt: 0 });
 
   const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
   const pickList = (arr, allowed) => Array.isArray(arr) ? allowed.filter(id => arr.includes(id)) : [];
@@ -265,6 +265,7 @@
     if (isObj(x.answered)) for (const q of [...WONDERS.map(w => w.id), 'own']) if (['now', 'still'].includes(x.answered[q])) s.answered[q] = x.answered[q];
     if (isObj(x.ready)) for (const r of READY) if (r.options.includes(x.ready[r.id])) s.ready[r.id] = x.ready[r.id];
     s.reflection = typeof x.reflection === 'string' ? x.reflection.slice(0, 600) : '';
+    s.signalOn = x.signalOn === true;
     s.lastVisitedAt = Number.isFinite(x.lastVisitedAt) ? x.lastVisitedAt : 0;
     return s;
   }
@@ -288,7 +289,7 @@
     return {
       phenomenon: s.daysSeen.length === SCRAPE_DAYS.length && s.notices.length >= 2 && qs.length >= 1,
       model: s.initialDone && s.confidence > 0,
-      investigate: EVIDENCE.every(e => stainCompared(s.seen, e.stain)) && evidenceScore(s.evidence) === EVIDENCE.length && claimScore(s.claims) === CLAIMS.length,
+      investigate: EVIDENCE.every(e => e.stains.every(st => stainCompared(s.seen, st))) && evidenceScore(s.evidence) === EVIDENCE.length && claimScore(s.claims) === CLAIMS.length,
       explore: UNIT3.every(id => s.explored.includes(id)) && findDone(s.find) === FIND.length,
       whatif: whatifRan(s.whatif) === WHATIF.length,
       protein: s.orderChecked && orderCorrect(s.order),

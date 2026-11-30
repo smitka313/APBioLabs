@@ -25,6 +25,9 @@ const AXE = process.env.AXE;
     await p.fill('#ct-own', 'Why does a scab form first?');
     T.ok(await p.locator('#ct-board .ct-note').count() === 2, 'the question board shows the chosen wonder and the student’s own question');
     T.ok(await p.locator('.ct-step-btn[data-step=phenomenon].is-done').count() === 1, 'step 1 is done');
+    await p.evaluate(() => { document.getElementById('ct-own').value = 'Why does a scab itch?'; });
+    await p.locator('#ct-own').press('Enter');
+    T.ok((await p.locator('#ct-board .ct-note').allTextContents()).includes('Why does a scab itch?'), 'pressing Enter adds the typed question to the board even if no typing events fired');
 
     T.ok(await p.evaluate(() => { const c = document.getElementById('ct-scrape'); return c.width >= c.clientWidth * devicePixelRatio - 1 && c.clientWidth > 300; }), 'the scrape canvas is sized for the screen and pixel ratio');
     const order = await p.locator('#model .ct-token').evaluateAll(b => b.map(x => x.dataset.token));
@@ -49,11 +52,13 @@ const AXE = process.env.AXE;
     const look = async (cell, stain) => { await p.locator('#ct-cell-pick button', { hasText: cell }).click(); await p.locator('#ct-stain-pick button', { hasText: stain }).click(); };
     for (const [cell, stain] of [['Pancreas cell', 'ER stain'], ['Muscle cell', 'Mitochondria stain'], ['Dividing skin cell', 'Microtubule stain'], ['Dividing skin cell', 'DNA stain']]) await look(cell, stain);
     T.ok(/spindle/.test(await p.locator('#ct-obs').textContent()) && /Rows of mitochondria/.test(await p.locator('#ct-obs').textContent()), 'observations fill in from what the student looked at');
-    T.ok(await p.locator('#ct-evidence fieldset[disabled]').count() === 3 && /1 of 3 so far/.test(await p.locator('#ct-evidence').textContent()),
+    T.ok(await p.locator('#ct-evidence fieldset[disabled]').count() === 3 && /with the ER stain \(2 of 3 so far\)/.test(await p.locator('#ct-evidence').textContent()) && /DNA stain and the Microtubule stain \(DNA: 1 of 3, Microtubule: 1 of 3\)/.test(await p.locator('#ct-evidence').textContent()),
       'evidence questions stay locked until the same stain has been seen on all three cells');
     await look('Pancreas cell', 'Microtubule stain');
     T.ok(!/spindle/.test(await p.locator('#ct-micro-text').textContent()), 'a non-dividing cell under the microtubule stain is not described as having a spindle');
-    for (const cell of ['Pancreas cell', 'Muscle cell', 'Dividing skin cell']) for (const stain of ['ER stain', 'Mitochondria stain', 'Microtubule stain']) await look(cell, stain);
+    T.ok(/Cells looked at with each stain: DNA 2 of 3 · ER 2 of 3 · Mitochondria 2 of 3 · Microtubule 2 of 3\./.test(await p.locator('#ct-seen-count').textContent()), 'the progress line counts cells per stain');
+    T.ok(await p.locator('#ct-claims fieldset[disabled]').count() === 3, 'the evidence-based claims stay locked until their evidence question is answered correctly');
+    for (const cell of ['Pancreas cell', 'Muscle cell', 'Dividing skin cell']) for (const stain of ['DNA stain', 'ER stain', 'Mitochondria stain', 'Microtubule stain']) await look(cell, stain);
     T.ok(await p.locator('#ct-evidence fieldset[disabled]').count() === 0, 'each question opens once its stain is compared on all three cells');
     await p.locator('#ct-e1-muscle').check();
     T.ok(/^✗/.test(await p.locator('#ct-evidence .ct-feedback').first().textContent()), 'a wrong evidence answer sends the student back to look');
@@ -80,6 +85,9 @@ const AXE = process.env.AXE;
     // 5. What if: the result is hidden until the run; then all four are tested.
     await p.locator('.ct-step-btn[data-step=whatif]').click();
     T.ok(/receptor stays off/.test(await p.locator('#ct-signal-text').textContent()), 'the growth-signal background starts with the signal off');
+    await p.locator('#ct-signal-toggle').click(); await p.reload(); await p.waitForTimeout(400);
+    T.ok((await p.locator('#ct-signal-toggle').getAttribute('aria-pressed')) === 'true', 'the growth-signal switch is remembered after a reload');
+    await p.locator('#ct-signal-toggle').click();
     await p.locator('#ct-signal-toggle').click();
     T.ok((await p.locator('#ct-signal-toggle').getAttribute('aria-pressed')) === 'true' && /sends a “divide” message/.test(await p.locator('#ct-signal-text').textContent()) && await p.locator('#ct-signal-svg path[stroke-dasharray]').count() === 1,
       'turning the growth signal on switches the receptor on and draws the message to the nucleus');
