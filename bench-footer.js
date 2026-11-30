@@ -9,7 +9,15 @@
   // The course bar shrinks a little once the page is scrolled (style.css uses html[data-scrolled]).
   function trackScroll() {
     var root = document.documentElement, ticking = false;
-    function update() { ticking = false; root.toggleAttribute('data-scrolled', window.scrollY > 40); }
+    // Shrink after 64 px, grow back below 16 px. The bar changes height by about 12 px, and the browser's scroll
+    // anchoring moves the page by that much, so a single threshold flipped back and forth every frame (visible
+    // jitter, and buttons that never stop moving). A 48 px dead zone is wider than the shift, so it settles.
+    function update() {
+      ticking = false;
+      var y = window.scrollY, on = root.hasAttribute('data-scrolled');
+      if (!on && y > 64) root.setAttribute('data-scrolled', '');
+      else if (on && y < 16) root.removeAttribute('data-scrolled');
+    }
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     update();
   }

@@ -29,7 +29,7 @@ function draw(page, initial, tracking=true) {
  const credit=create('p');credit.append(link);footer.append(credit);
  if(initial){const p=create('p');p.textContent=initial;footer.append(p);}
  body.append(skip,create('main'),footer);
- const documentElement={attrs:{},toggleAttribute(k,on){if(on)this.attrs[k]=''; else delete this.attrs[k];}};
+ const documentElement={attrs:{},hasAttribute(k){return k in this.attrs;},setAttribute(k,v){this.attrs[k]=String(v);},removeAttribute(k){delete this.attrs[k];},toggleAttribute(k,on){if(on)this.attrs[k]=''; else delete this.attrs[k];}};
  const document={
   readyState:'complete',currentScript:{src:'https://example.test/course/bench-footer.js'},
   documentElement,
