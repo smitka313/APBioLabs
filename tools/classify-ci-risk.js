@@ -74,6 +74,7 @@ if (!files.length) level = 'full';
 // job checks gameplay, persistence, resets, and exports. Shared toolkit or CI edits stay full.
 const opensciedFiles = new Set([
   'openscied-dashboard.html', 'openscied-dashboard.js',
+  'openscied-b3-cell-tour.html', 'openscied-b3-cell-tour.css', 'openscied-b3-cell-tour.js', 'openscied-b3-cell-tour-logic.js', 'openscied-b3-cell-tour-scenes.js', 'assets/openscied-activity-b3-cell-tour.webp',
   'openscied-b3-cell-cycle.html', 'openscied-b3-cell-cycle.css', 'openscied-b3-cell-cycle.js',
   'openscied-b3-dna-p53.html', 'openscied-b3-dna-p53.css', 'openscied-b3-dna-p53.js', 'openscied-b3-dna-p53-logic.js',
   'openscied-b3-inheritance-environment.html', 'openscied-b3-inheritance-environment.css', 'openscied-b3-inheritance-environment.js', 'openscied-b3-inheritance-logic.js',
@@ -86,7 +87,7 @@ const opensciedFiles = new Set([
   'growth-cell-types.js', 'growth-model-scene.js', 'growth-model-scene.css',
   'assets/openscied-banner.jpg', 'assets/openscied-phenomena-hero.svg',
   'tests/t76-cell-cycle-controls.js', 'tests/t77-openscied-dashboard.js', 'tests/t78-cell-cycle-audit.js',
-  'tests/openscied-dashboard.test.js', 'tests/cell-cycle-scene.test.js', 'tests/openscied-b3-dna-p53-logic.test.js', 'tests/openscied-b3-inheritance-logic.test.js', 'tests/pedigree-scenes.test.js', 'tests/openscied-b3-meiosis-skin-logic.test.js', 'tests/openscied-b3-planner-yeast.test.js', 'tests/openscied-b2-fires-logic.test.js', 'tests/openscied-b2-peat-bog-logic.test.js', 'tests/openscied-b2-burn-logic.test.js'
+  'tests/openscied-dashboard.test.js', 'tests/cell-cycle-scene.test.js', 'tests/openscied-b3-dna-p53-logic.test.js', 'tests/openscied-b3-inheritance-logic.test.js', 'tests/openscied-b3-cell-tour-logic.test.js', 'tests/pedigree-scenes.test.js', 'tests/openscied-b3-meiosis-skin-logic.test.js', 'tests/openscied-b3-planner-yeast.test.js', 'tests/openscied-b2-fires-logic.test.js', 'tests/openscied-b2-peat-bog-logic.test.js', 'tests/openscied-b2-burn-logic.test.js'
 ]);
 const documentation = p => /^(docs\/|.*\.(md|txt)$)/.test(p);
 // Any test file that opens only OpenSciEd pages (same rule as the "openscied" group in tests/run-all.js).

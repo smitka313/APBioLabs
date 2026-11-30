@@ -10,7 +10,7 @@ const MIGRATION_PREVIEW = 'assets/openscied-activity-b1-migration.webp';
 const CARRYING_PREVIEW = 'assets/openscied-activity-b1-carrying-capacity.webp';
 const SERENGETI_PREVIEW = 'assets/openscied-activity-b1-serengeti.webp';
 const UNIT2 = ['openscied-b2-burn-lab.html', 'openscied-b2-fires.html', 'openscied-b2-peat-bog-lab.html', 'openscied-b2-carbon-journey.html'];
-const UNIT3 = ['openscied-b3-cancer-rates.html', 'openscied-b3-screening.html', 'openscied-b3-cell-cycle.html', 'openscied-b3-dna-workshop.html', 'openscied-b3-dna-p53.html', 'openscied-b3-inheritance-environment.html'];
+const UNIT3 = ['openscied-b3-cell-tour.html', 'openscied-b3-cancer-rates.html', 'openscied-b3-screening.html', 'openscied-b3-cell-cycle.html', 'openscied-b3-dna-workshop.html', 'openscied-b3-dna-p53.html', 'openscied-b3-inheritance-environment.html'];
 const UNIT4 = ['openscied-b4-hawksbeard.html','openscied-b4-rat-generations.html','openscied-b4-junco.html','openscied-b4-wildlife-corridor.html'];
 const HAWKSBEARD_PREVIEW = 'assets/openscied-activity-b4-hawksbeard.webp';
 const CORRIDOR_PREVIEW='assets/openscied-activity-b4-wildlife-corridor.webp';
@@ -41,7 +41,7 @@ const previewFile = key => key === 'b1-field-notebook'
       T.ok(JSON.stringify(units) === JSON.stringify(['unit1','unit2','unit3','unit4','unit5']), width + ' px: all published units appear in curriculum order');
       T.ok(JSON.stringify(await hrefs('section[aria-labelledby="unit1"]')) === JSON.stringify(UNIT1), width + ' px: first unit opens with the Field Notebook, then links to Migration Explorer, Carrying Capacity Lab, Serengeti Board Game, and Ripple Effects');
       T.ok(JSON.stringify(await hrefs('section[aria-labelledby="unit2"]')) === JSON.stringify(UNIT2), width + ' px: Unit 2 cards are Burning Fuels, Fires, Peat Bog Carbon Lab, Carbon Atom Journey');
-      T.ok(JSON.stringify(await hrefs('section[aria-labelledby="unit3"]')) === JSON.stringify(UNIT3), width + ' px: Unit 3 starts with the data dive, and DNA Workshop immediately precedes DNA Copying and p53');
+      T.ok(JSON.stringify(await hrefs('section[aria-labelledby="unit3"]')) === JSON.stringify(UNIT3), width + ' px: Unit 3 starts with the Cell Tour warm-up, then the data dive, and DNA Workshop immediately precedes DNA Copying and p53');
       T.ok(JSON.stringify(await hrefs('section[aria-labelledby="unit4"]')) === JSON.stringify(UNIT4), width + ' px: Unit 4 links to Hawksbeard, Rat Generations, Junco, and Wildlife Corridor in lesson order');
       const fieldImage=p.locator('.dashboard-preview[href="'+UNIT1[0]+'"] img');
       await fieldImage.scrollIntoViewIfNeeded();
@@ -149,7 +149,7 @@ const previewFile = key => key === 'b1-field-notebook'
         workshop.img.alt==='' && workshop.label === 'Open activity: DNA Workshop: Build, Copy, Decode',
         width + ' px: DNA Workshop shows its revised illustration and a named primary link');
       T.ok(m.every(x => x.capBelow && x.capInside && x.kidsInside), width + ' px: every caption sits below the picture, inside the card column, without overlapping it');
-      T.ok(m.every(x => x.sim && /Simulated|Illustrative map|Model \+ field data|Real data/.test(x.capText) && x.capText.length > 14), width + ' px: caption text and the accurate source/illustration tag are HTML text');
+      T.ok(m.every(x => x.sim && /Simulated|Illustrative map|Illustrated model|Model \+ field data|Real data/.test(x.capText) && x.capText.length > 14), width + ' px: caption text and the accurate source/illustration tag are HTML text');
       T.ok(m.every(x => Math.abs(x.ratio - 1.6) < 0.02 && Math.abs(x.mediaW - x.w) < 3), width + ' px: preview keeps its 8:5 box and the art fills it');
       T.ok(m.every(x => x.capH < 60), width + ' px: caption never wraps past two lines');
       T.ok(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, width + ' px: no horizontal overflow');

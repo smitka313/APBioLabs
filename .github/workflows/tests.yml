@@ -47,7 +47,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - if: matrix.shard == 1
-        run: node --test tests/openscied-dashboard.test.js tests/cell-cycle-scene.test.js tests/openscied-b3-dna-p53-logic.test.js tests/openscied-b3-inheritance-logic.test.js tests/pedigree-scenes.test.js tests/openscied-b3-meiosis-skin-logic.test.js tests/openscied-b3-planner-yeast.test.js tests/openscied-b2-fires-logic.test.js tests/openscied-b2-peat-bog-logic.test.js tests/openscied-b2-burn-logic.test.js
+        run: node --test tests/openscied-dashboard.test.js tests/cell-cycle-scene.test.js tests/openscied-b3-dna-p53-logic.test.js tests/openscied-b3-inheritance-logic.test.js tests/openscied-b3-cell-tour-logic.test.js tests/pedigree-scenes.test.js tests/openscied-b3-meiosis-skin-logic.test.js tests/openscied-b3-planner-yeast.test.js tests/openscied-b2-fires-logic.test.js tests/openscied-b2-peat-bog-logic.test.js tests/openscied-b2-burn-logic.test.js
       - if: matrix.shard == 1
         run: node tests/t132-openscied-theme-navigation.js
       - run: node tests/run-all.js openscied --shard ${{ matrix.shard }}/2

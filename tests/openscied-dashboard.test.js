@@ -234,7 +234,7 @@ test('DNA Workshop comes before DNA Copying and saves a resumable local practice
   const p = fs.readFileSync(path.join(__dirname, '../openscied-dashboard.html'), 'utf8');
   const unit = p.split('aria-labelledby="unit3">')[1]?.split('</section>')[0] || '';
   assert.deepEqual([...unit.matchAll(/class="dashboard-preview" href="([^"]+)"/g)].map(m=>m[1]),[
-    'openscied-b3-cancer-rates.html','openscied-b3-screening.html','openscied-b3-cell-cycle.html','openscied-b3-dna-workshop.html','openscied-b3-dna-p53.html','openscied-b3-inheritance-environment.html'
+    'openscied-b3-cell-tour.html','openscied-b3-cancer-rates.html','openscied-b3-screening.html','openscied-b3-cell-cycle.html','openscied-b3-dna-workshop.html','openscied-b3-dna-p53.html','openscied-b3-inheritance-environment.html'
   ]);
   const key='aplab:openscied:b3-dna-workshop:v1';
   const raw=JSON.stringify({v:1,step:'copy',progress:{v:1,placed:{'pair-1':'A','pair-2':'C'}},answers:{build:'One new strand.'},lastVisitedAt:1800000000000});
@@ -924,7 +924,7 @@ test('student gets five direct unit jumps, one named card link, and no live-regi
   const units = html.match(/<nav class="dashboard-unit-jumps"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
   assert.deepEqual([...units.matchAll(/href="#(unit[1-5])"/g)].map(m => m[1]), ['unit1','unit2','unit3','unit4','unit5']);
   const cards = [...html.matchAll(/<article class="dashboard-activity">([\s\S]*?)<\/article>/g)].map(m=>m[1]);
-  assert.equal(cards.length, 24);
+  assert.equal(cards.length, 25);
   const names = cards.map(card => {
     const image = card.match(/<a class="dashboard-preview"[^>]*>/)?.[0];
     assert.match(image || '', /tabindex="-1"/);
@@ -1052,4 +1052,11 @@ test('Field Notebook counts meaningful work and backs up the exact written respo
   assert.deepEqual((typeof record==='string'?JSON.parse(record):record).pins,['people']);
   const before=setup(false,{[key]:'{"v":1,"fields":{},"step":"orient"}'});
   assert.equal(before.el('#field-notebook-progress').textContent,'Not started');
+});
+test('Cell Tour counts its seven steps and resumes at the saved step', () => {
+  const s = setup(false, { 'aplab:openscied:b3-cell-tour:v1': JSON.stringify({ v: 1, step: 'whatif', doneSteps: ['phenomenon', 'model', 'investigate', 'remember'], lastVisitedAt: 50 }) });
+  assert.match(s.el('#cell-tour-progress').textContent, /3 of 7 steps complete/);
+  assert.equal(s.el('#cell-tour-open').href, 'openscied-b3-cell-tour.html#whatif');
+  const t = setup(false, { 'aplab:openscied:b3-cell-tour:v1': JSON.stringify({ v: 1, step: 'phenomenon', notices: ['n1'], doneSteps: [] }) });
+  assert.match(t.el('#cell-tour-progress').textContent, /0 of 7 steps complete/, 'a noticed pattern counts as started');
 });

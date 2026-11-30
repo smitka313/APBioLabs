@@ -31,13 +31,13 @@ async function contract(root) {
   for (const id of helpAnchors) assert.ok(hasId(help,id), HELP+'#'+id);
   for (const f of [HELP,SAMPLE,MIGRATION,'lab01.html']) assert.match(hub,new RegExp('href="'+f.replace('.','\\.')+'(?:#[-\\w]+)?"'),f);
   const copyTargets = [...hub.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*\bdata-assignment\b[^>]*>/g)].map(m=>m[1]);
-  assert.equal(copyTargets.length, 37, '13 AP + 24 companion activities');
+  assert.equal(copyTargets.length, 38, '13 AP + 25 companion activities');
   assert.equal(new Set(copyTargets).size, copyTargets.length, 'no duplicated assignment routes');
   for (const f of copyTargets) assert.match(f,/^(?:lab\d\d|openscied-b[1-5]-[a-z\d-]+)\.html$/);
   assert.match(sample,/fictional/i);
   assert.doesNotMatch(sample,/sample-report-lab05|53V-BFN|sample-report:start/i);
   const cards = [...hub.matchAll(/<article class="assign-card">[\s\S]*?<\/article>/g)].map(m => m[0]);
-  assert.equal(cards.length, 37, 'all activities have an assignment');
+  assert.equal(cards.length, 38, 'all activities have an assignment');
   for (const name of ['assign-copy-title', 'assign-copy-url-label', 'assign-copy-text', 'assign-copy-text-label']) {
     assert.ok(hasId(hub, name), 'copy dialog includes ' + name);
   }
@@ -137,7 +137,7 @@ async function checkViews(browser,base,opt,routeLibs) {
     await go('index.html');await localLink(page,HUB).click();
     await page.locator('#ap').waitFor();
     assert.equal(await page.locator('#ap .assign-card').count(),13);
-    assert.equal(await page.locator('#openscied .assign-card').count(),24);
+    assert.equal(await page.locator('#openscied .assign-card').count(),25);
     await assertFits(page,HUB);
     const cardFor=dest=>page.locator('.assign-card').filter({has: page.locator('[data-assignment][href="'+dest+'"]')});
     const migrationCard=cardFor(MIGRATION), copy=migrationCard.locator('[data-copy]');

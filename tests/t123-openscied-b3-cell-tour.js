@@ -1,0 +1,169 @@
+/* Cell Tour (OpenSciEd B.3 warm-up): a student completes all seven steps (phenomenon and question board, initial
+   model, microscope investigation, explore and find, what-if, protein path, revised model). Work survives a reload,
+   drawings match the data, the model works by drag and by tap, axe is clean in light and dark, and nothing scrolls
+   sideways from 375 to 1920 px. Run: NODE_PATH=$(npm root -g) AXE=<path>/axe.min.js node tests/t123-openscied-b3-cell-tour.js */
+const T = require('./_h');
+const L = require('../openscied-b3-cell-tour-logic.js');
+const fs = require('fs');
+const PAGE = 'openscied-b3-cell-tour.html';
+const stub = pg => pg.route(/gc\.zgo\.at|fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '' }));
+const AXE = process.env.AXE;
+(async () => {
+  const browser = await T.launch(), server = await T.serve();
+  try {
+    const ctx = await T.ctxFor(browser, { width: 1366, height: 900, reduced: true }), p = await ctx.newPage();
+    const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await stub(p); await p.goto(server.url + PAGE); await p.waitForTimeout(500);
+
+    // 1. Phenomenon: every day; the drawing shows exactly the data's number of dividing cells.
+    const drawn = () => p.locator('#ct-scrape').getAttribute('data-dividing').then(Number);
+    const counts = [await drawn()];
+    for (let d = 1; d < L.SCRAPE_DAYS.length; d++) { await p.locator('#ct-day-next').click(); counts.push(await drawn()); }
+    T.ok(JSON.stringify(counts) === JSON.stringify(L.SCRAPE_DAYS.map(d => d.dividing)), 'each day draws exactly the data’s number of dividing cells (' + counts.join(',') + ')');
+    await p.locator('#ct-notices .ct-chip').nth(0).click(); await p.locator('#ct-notices .ct-chip').nth(1).click();
+    await p.locator('#ct-wonders .ct-chip').nth(0).click();
+    await p.fill('#ct-own', 'Why does a scab form first?');
+    T.ok(await p.locator('#ct-board .ct-note').count() === 2, 'the question board shows the chosen wonder and the student’s own question');
+    T.ok(await p.locator('.ct-step-btn[data-step=phenomenon].is-done').count() === 1, 'step 1 is done');
+
+    T.ok(await p.evaluate(() => { const c = document.getElementById('ct-scrape'); return c.width >= c.clientWidth * devicePixelRatio - 1 && c.clientWidth > 300; }), 'the scrape canvas is sized for the screen and pixel ratio');
+    const order = await p.locator('#model .ct-token').evaluateAll(b => b.map(x => x.dataset.token));
+    const plant = ['cell-wall', 'chloroplast', 'central-vacuole'], idx = plant.map(id => order.indexOf(id)).sort((a, b) => a - b);
+    T.ok(idx.every((v, i) => !i || v - idx[i - 1] >= 3) && JSON.stringify(order) !== JSON.stringify(L.TOKENS.map(t => t.id)), 'the parts tray is shuffled and the plant-only parts are not grouped (' + order.join(',') + ')');
+    // 2. Initial model: one part by dragging, the rest by tap-then-place; the nucleus goes in the wrong place.
+    await p.locator('.ct-step-btn[data-step=model]').click();
+    const zoneBox = async z => { const bx = await p.locator(`#model [data-zone=${z}] > :first-child`).boundingBox(); return z === 'edge' ? { x: bx.x + bx.width / 2, y: bx.y + 6 } : { x: bx.x + bx.width / 2, y: bx.y + bx.height * (z === 'cyto' ? .85 : .5) }; };
+    await p.locator('#model .ct-model-art').evaluate(e => e.scrollIntoView({ block: 'end' }));
+    const tb = await p.locator('#model .ct-token[data-token=chloroplast]').boundingBox(), target = await zoneBox('none');
+    await p.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2); await p.mouse.down();
+    await p.mouse.move(target.x, target.y, { steps: 8 }); await p.mouse.up();
+    T.ok(/Not in an animal cell: Chloroplast/.test(await p.locator('#model .ct-builder .ct-cell-desc').textContent()), 'dragging a part onto the drawing places it');
+    const plan = { ...Object.fromEntries(L.TOKENS.map(t => [t.id, t.accept[0]])), nucleus: 'cyto' }; delete plan.chloroplast;
+    for (const [id, z] of Object.entries(plan)) { await p.locator(`#model .ct-token[data-token="${id}"]`).click(); await p.locator(`#model [data-zone=${z}]`).focus(); await p.keyboard.press('Enter'); }
+    await p.locator('#ct-initial-save').click();
+    await p.locator('#ct-confidence [role=radio]', { hasText: 'A little' }).click();
+    T.ok(await p.locator('.ct-step-btn[data-step=model].is-done').count() === 1, 'step 2 is done after placing all 11 parts (keyboard and drag)');
+
+    // 3. Microscope: try the stains, then evidence and claims.
+    await p.locator('.ct-step-btn[data-step=investigate]').click();
+    const look = async (cell, stain) => { await p.locator('#ct-cell-pick button', { hasText: cell }).click(); await p.locator('#ct-stain-pick button', { hasText: stain }).click(); };
+    for (const [cell, stain] of [['Pancreas cell', 'ER stain'], ['Muscle cell', 'Mitochondria stain'], ['Dividing skin cell', 'Microtubule stain'], ['Dividing skin cell', 'DNA stain']]) await look(cell, stain);
+    T.ok(/spindle/.test(await p.locator('#ct-obs').textContent()) && /Rows of mitochondria/.test(await p.locator('#ct-obs').textContent()), 'observations fill in from what the student looked at');
+    T.ok(await p.locator('#ct-evidence fieldset[disabled]').count() === 3 && /1 of 3 so far/.test(await p.locator('#ct-evidence').textContent()),
+      'evidence questions stay locked until the same stain has been seen on all three cells');
+    await look('Pancreas cell', 'Microtubule stain');
+    T.ok(!/spindle/.test(await p.locator('#ct-micro-text').textContent()), 'a non-dividing cell under the microtubule stain is not described as having a spindle');
+    for (const cell of ['Pancreas cell', 'Muscle cell', 'Dividing skin cell']) for (const stain of ['ER stain', 'Mitochondria stain', 'Microtubule stain']) await look(cell, stain);
+    T.ok(await p.locator('#ct-evidence fieldset[disabled]').count() === 0, 'each question opens once its stain is compared on all three cells');
+    await p.locator('#ct-e1-muscle').check();
+    T.ok(/^✗/.test(await p.locator('#ct-evidence .ct-feedback').first().textContent()), 'a wrong evidence answer sends the student back to look');
+    for (const e of L.EVIDENCE) await p.locator(`#ct-${e.id}-${e.answer}`).check();
+    for (const c of L.CLAIMS) await p.locator(`#ct-${c.id}-${c.answer}`).check();
+    T.ok(await p.locator('.ct-step-btn[data-step=investigate].is-done').count() === 1, 'step 3 is done');
+
+    // 4. Explore and find.
+    await p.locator('.ct-step-btn[data-step=explore]').click();
+    for (const id of L.UNIT3) await p.locator(`#ct-part-list [data-id="${id}"]`).click();
+    T.ok(await p.locator('#ct-layer-label .ct-anchor').count() === 1, 'the selected part has a label with an anchor dot');
+    await p.locator('#ct-g-centrosome').focus(); await p.keyboard.press('Enter');
+    T.ok((await p.locator('#ct-info-name').textContent()) === L.byId.centrosome.name, 'Enter on a focused part of the drawing opens it');
+    await p.locator('#ct-part-list [data-id="cytoskeleton"]').click();
+    T.ok(await p.evaluate(() => { const [x, y, w, h] = document.getElementById('ct-zoom').getAttribute('viewBox').split(' ').map(Number); return x < 470 && 470 < x + w && y < 384 && 384 < y + h; }),
+      'the cytoskeleton close-up shows the fibers around the centrosome, not the cell edge');
+    await p.locator('#ct-explore-mode [data-sub=find]').click();
+    const tap = id => p.evaluate(id => document.getElementById('ct-g-' + id).dispatchEvent(new MouseEvent('click', { bubbles: true })), id);
+    await tap('golgi');
+    T.ok(/✗ That is the Golgi/.test(await p.locator('#ct-find-result').textContent()), 'a wrong tap names the part that was tapped');
+    for (let i = 0; i < L.FIND.length; i++) { await tap(L.FIND[i].answer); if (i < L.FIND.length - 1) await p.locator('#ct-find-next').click(); }
+    T.ok(await p.locator('.ct-step-btn[data-step=explore].is-done').count() === 1, 'step 4 is done after exploring and finding');
+
+    // 5. What if: the result is hidden until the run; then all four are tested.
+    await p.locator('.ct-step-btn[data-step=whatif]').click();
+    T.ok(/receptor stays off/.test(await p.locator('#ct-signal-text').textContent()), 'the growth-signal background starts with the signal off');
+    await p.locator('#ct-signal-toggle').click();
+    T.ok((await p.locator('#ct-signal-toggle').getAttribute('aria-pressed')) === 'true' && /sends a “divide” message/.test(await p.locator('#ct-signal-text').textContent()) && await p.locator('#ct-signal-svg path[stroke-dasharray]').count() === 1,
+      'turning the growth signal on switches the receptor on and draws the message to the nucleus');
+    T.ok(!/0%|Cells: /.test(await p.locator('#ct-sim-text').textContent()), 'before a run, the scene does not give away the result');
+    for (const w of L.WHATIF) {
+      await p.locator('#ct-whatif-pick button', { hasText: w.label }).click();
+      await p.locator(`#ct-wi-${w.id}-${w.answer}`).check(); await p.locator('#ct-whatif-run').click(); await p.waitForTimeout(100);
+    }
+    T.ok(/^✓ Your prediction matched/.test(await p.locator('#ct-whatif-result').textContent()), 'a matching prediction is confirmed with the result');
+    T.ok(/Cells: 8/.test(await p.locator('#ct-sim-text').textContent()), 'the stuck receptor ends with 8 cells');
+    T.ok(await p.locator('.ct-step-btn[data-step=whatif].is-done').count() === 1, 'step 5 is done');
+
+    // 6. Protein path.
+    await p.locator('.ct-step-btn[data-step=protein]').click();
+    T.ok(/1 of 4 · What is a protein/.test(await p.locator('#ct-make-count').textContent()) && await p.locator('#ct-make-prev').isDisabled(), 'the protein background starts at frame 1');
+    for (let i = 0; i < 3; i++) await p.locator('#ct-make-next').click();
+    T.ok(/4 of 4 · A ribosome builds the chain/.test(await p.locator('#ct-make-count').textContent()) && await p.locator('#ct-make-next').isDisabled(), 'the protein background steps through all four frames');
+    for (let i = 0; i < L.CORRECT_ORDER.length; i++) {
+      const text = L.PROTEIN_STEPS.find(s => s.id === L.CORRECT_ORDER[i]).text;
+      for (let guard = 0; guard < 6; guard++) {
+        const pos = await p.evaluate(t => [...document.querySelectorAll('#ct-order .ct-order-text')].findIndex(e => e.textContent === t), text);
+        if (pos <= i) break;
+        await p.getByRole('button', { name: 'Move up: ' + text }).click();
+      }
+    }
+    await p.locator('#ct-order-check').click();
+    T.ok(await p.locator('#ct-layer-route .ct-route-stop').count() === 6, 'the route is drawn with six numbered stops');
+
+    // 7. Revise: the first model is loaded; fix the nucleus, check, revisit questions, look ahead.
+    await p.locator('.ct-step-btn[data-step=revise]').click();
+    T.ok(/11 of 11 parts placed/.test(await p.locator('#revise .ct-builder .ct-cell-desc').textContent()), 'the revised model starts from the first model');
+    await p.locator('#revise .ct-token[data-token=nucleus]').click(); await p.locator('#revise [data-zone=center]').focus(); await p.keyboard.press('Enter');
+    await p.locator('#ct-revised-check').click();
+    T.ok(/First model: 10 of 11 · Revised model: 11 of 11/.test(await p.locator('#ct-compare').textContent()), 'the comparison shows the model improving (10 → 11)');
+    T.ok(await p.locator('#revise .ct-mark').count() === 11, 'each part shows ✓ or ✗ after checking');
+    const firstNow = p.locator('#ct-revisit .ct-note').first().locator('button', { hasText: 'I can start' });
+    await firstNow.click();
+    T.ok(await firstNow.evaluate(b => b === document.activeElement && b.getAttribute('aria-pressed') === 'true'), 'marking a question keeps focus on the same button');
+    for (const li of await p.locator('#ct-revisit .ct-note').all()) await li.locator('button', { hasText: 'I can start' }).click();
+    for (const r of L.READY) await p.locator(`#ct-${r.id}-${r.answer}`).check();
+    await p.fill('#ct-reflection', 'The nucleus, because mutations in DNA can make cells divide too much.');
+    T.ok(/All 7 steps are complete/.test(await p.locator('#ct-summary').textContent()), 'the summary says all seven steps are complete');
+
+    await p.reload(); await p.waitForTimeout(500);
+    T.ok(JSON.stringify(await p.locator('#model .ct-token').evaluateAll(b => b.map(x => x.dataset.token))) === JSON.stringify(order), 'the tray order is the same after a reload');
+    T.ok((await p.locator('#ct-progress').textContent()) === '7 of 7 steps complete', 'progress survives a reload');
+    T.ok((await p.locator('#bench-save-receipt').textContent()) === 'Saved to this browser', 'the header confirms the save');
+    await p.getByRole('button', { name: 'Preview report' }).click(); await p.waitForTimeout(300);
+    const rep = await p.locator('dialog[open]').textContent();
+    T.ok(/My order for the receptor protein/.test(rep) && /My observations/.test(rep) && /Rows of mitochondria packed between the fibers/.test(rep), 'the report includes the protein order and the microscope observations');
+    await p.keyboard.press('Escape');
+    const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('aplab:openscied:b3-cell-tour:v1')));
+    T.ok(saved.doneSteps?.length === 7, 'the save lists the seven done steps for the dashboard');
+    T.ok(errs.length === 0, 'no page errors (' + errs.join('; ') + ')');
+    await ctx.close();
+
+    // Layout and accessibility.
+    for (const [width, dark] of [[375, true], [768, false], [1366, false], [1920, true]]) {
+      const c = await T.ctxFor(browser, { width, height: 900, dark }), pg = await c.newPage();
+      await stub(pg); await pg.goto(server.url + PAGE); await pg.waitForTimeout(400);
+      let over = false, small = 0;
+      for (const step of L.STEPS) {
+        await pg.evaluate(s => { location.hash = s; }, step); await pg.waitForTimeout(250);
+        over = over || await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+        small += await pg.evaluate(() => [...document.querySelectorAll('#ct-main button, #ct-main select, #ct-main input')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 24 && e.type !== 'radio').length);
+      }
+      T.ok(!over, `no sideways scroll on any step at ${width} px ${dark ? 'dark' : 'light'}`);
+      if (width >= 1366) T.ok(await pg.evaluate(() => { const ol = document.querySelector('.ct-steps ol'); return ol.scrollWidth <= ol.clientWidth + 1; }), `all seven step buttons fit at ${width} px`);
+      if (width === 1366) {
+        await pg.evaluate(() => { location.hash = 'whatif'; }); await pg.waitForTimeout(200);
+        await pg.locator('#ct-wi-ribosome-0').check(); await pg.locator('#ct-whatif-run').click();
+        T.ok(/Changes tested: 1 of 4/.test(await pg.locator('#ct-whatif-count').textContent()), 'the changes-tested count updates as soon as a run starts');
+      }
+      T.ok(small === 0, `all controls are at least 24 px tall at ${width} px`);
+      if (AXE && (width === 375 || width === 1366)) {
+        await pg.addScriptTag({ content: fs.readFileSync(AXE, 'utf8') });
+        for (const step of ['phenomenon', 'model', 'investigate', 'explore', 'whatif', 'protein', 'revise']) {
+          await pg.evaluate(s => { location.hash = s; }, step); await pg.waitForTimeout(300);
+          const v = await pg.evaluate(async () => (await axe.run(document.querySelector('#ct-main'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map(x => x.id + ':' + x.nodes.length));
+          T.ok(v.length === 0, `axe clean on ${step} at ${width} px ${dark ? 'dark' : 'light'} (${v.join(', ') || 'none'})`);
+        }
+      }
+      await c.close();
+    }
+  } finally { await browser.close(); server.close(); }
+  T.done('t123-openscied-b3-cell-tour');
+})().catch(e => { console.error(e); process.exit(1); });
