@@ -97,6 +97,26 @@ const AXE = process.env.AXE;
     T.ok(/1 of 4 · What is a protein/.test(await p.locator('#ct-make-count').textContent()) && await p.locator('#ct-make-prev').isDisabled(), 'the protein background starts at frame 1');
     for (let i = 0; i < 3; i++) await p.locator('#ct-make-next').click();
     T.ok(/4 of 4 · A ribosome builds the chain/.test(await p.locator('#ct-make-count').textContent()) && await p.locator('#ct-make-next').isDisabled(), 'the protein background steps through all four frames');
+    const rowText = () => p.locator('#ct-order .ct-order-text').allTextContents();
+    const stepText = id => L.PROTEIN_STEPS.find(x => x.id === id).text;
+    await p.locator('#ct-order').evaluate(e => e.scrollIntoView({ block: 'center' }));
+    // Mouse: drag the "DNA" row (4th) to the top.
+    const from = await p.locator('#ct-order .ct-order-row').nth(3).boundingBox(), to = await p.locator('#ct-order .ct-order-row').nth(0).boundingBox();
+    await p.mouse.move(from.x + from.width / 2, from.y + from.height / 2); await p.mouse.down();
+    await p.mouse.move(from.x + from.width / 2, to.y + 4, { steps: 10 }); await p.mouse.up();
+    T.ok((await rowText())[0] === stepText('p1'), 'dragging a step with the mouse moves it to where it is dropped');
+    // Touch: a swipe on the row body scrolls (no move); a drag on the dotted handle moves the step.
+    const touchDrag = (sel, dy) => p.evaluate(([sel, dy]) => {
+      const t = document.querySelector(sel), r = t.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      const ev = (type, yy, el) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', isPrimary: true, clientX: x, clientY: yy, button: 0 }));
+      ev('pointerdown', y, t); for (let k = 1; k <= 8; k++) ev('pointermove', y + dy * k / 8, window); ev('pointerup', y + dy, window);
+    }, [sel, dy]);
+    const before = await rowText();
+    await touchDrag('#ct-order .ct-order-row:nth-child(2) .ct-order-text', 200);
+    T.ok(JSON.stringify(await rowText()) === JSON.stringify(before), 'on a touch screen, swiping a row body does not move it, so the page can scroll');
+    const h = (await p.locator('#ct-order .ct-order-row').nth(0).boundingBox()).height;
+    await touchDrag('#ct-order .ct-order-row:nth-child(2) .ct-grip', (h + 7) * 1.1);
+    T.ok((await rowText())[2] === before[1], 'on a touch screen, dragging the dotted handle moves the step');
     for (let i = 0; i < L.CORRECT_ORDER.length; i++) {
       const text = L.PROTEIN_STEPS.find(s => s.id === L.CORRECT_ORDER[i]).text;
       for (let guard = 0; guard < 6; guard++) {

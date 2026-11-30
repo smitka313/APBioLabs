@@ -597,8 +597,11 @@
   function renderOrder() {
     const host = $('order'); host.replaceChildren();
     s.order.forEach((sid, i) => {
-      const st = L.PROTEIN_STEPS.find(p => p.id === sid), li = el('li', { class: 'ct-order-row' });
-      li.append(el('span', { class: 'ct-order-n', 'aria-hidden': 'true' }, String(i + 1)), el('span', { class: 'ct-order-text' }, st.text));
+      const st = L.PROTEIN_STEPS.find(p => p.id === sid), li = el('li', { class: 'ct-order-row' + (s.orderChecked ? ' is-locked' : '') });
+      const grip = el('span', { class: 'ct-grip', 'aria-hidden': 'true', title: 'Drag to move' });
+      grip.innerHTML = '<svg viewBox="0 0 12 18" focusable="false"><g fill="currentColor"><circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="3" cy="9" r="1.7"/><circle cx="9" cy="9" r="1.7"/><circle cx="3" cy="15" r="1.7"/><circle cx="9" cy="15" r="1.7"/></g></svg>';
+      li.append(grip, el('span', { class: 'ct-order-n', 'aria-hidden': 'true' }, String(i + 1)), el('span', { class: 'ct-order-text' }, st.text));
+      li.addEventListener('pointerdown', e => startOrderDrag(e, li, i, st.text));
       if (s.orderChecked) li.append(el('span', { class: 'ct-chip-mark is-good', 'aria-label': 'in the right place' }, '✓'));
       const up = el('button', { type: 'button', class: 'btn btn--sm', 'aria-label': `Move up: ${st.text}` }, '↑');
       const down = el('button', { type: 'button', class: 'btn btn--sm', 'aria-label': `Move down: ${st.text}` }, '↓');
@@ -608,7 +611,40 @@
       li.append(up, down); host.append(li);
     });
     $('order-check').hidden = s.orderChecked;
+    host.classList.toggle('is-locked', s.orderChecked);
     if (s.orderChecked) { $('order-result').textContent = '✓ That is the path. The route is drawn on the cell below.'; $('order-result').className = 'ct-feedback is-good'; }
+  }
+  // Drag to reorder. Mouse or pen: drag anywhere on a row. Touch: drag by the grip, so the page still scrolls.
+  // The other rows slide to show where the step will land. The ↑ and ↓ buttons do the same from the keyboard.
+  function startOrderDrag(e, li, i, text) {
+    if (s.orderChecked || (e.button && e.button !== 0) || e.target.closest('button')) return;
+    if (e.pointerType === 'touch' && !e.target.closest('.ct-grip')) return;
+    const host = $('order'), rows = [...host.children], rects = rows.map(r => r.getBoundingClientRect());
+    const gap = rects.length > 1 ? rects[1].top - rects[0].bottom : 0, step = rects[i].height + gap; // rows can differ in height on phones
+    const startY = e.clientY; let target = i, moved = false;
+    const onMove = ev => {
+      const dy = ev.clientY - startY;
+      if (!moved && Math.abs(dy) < 6) return;
+      if (!moved) { moved = true; li.classList.add('is-dragging'); host.classList.add('is-sorting'); }
+      ev.preventDefault();
+      const lo = rects[0].top - rects[i].top, hi = rects[rects.length - 1].top - rects[i].top, y = Math.max(lo - 12, Math.min(hi + 12, dy));
+      li.style.transform = `translateY(${y}px)`;
+      const mid = rects[i].top + rects[i].height / 2 + y;
+      target = rects.filter((r, k) => k !== i && r.top + r.height / 2 < mid).length;
+      rows.forEach((r, k) => {
+        if (k === i) return;
+        const shift = i < target && k > i && k <= target ? -step : target < i && k >= target && k < i ? step : 0;
+        r.style.transform = shift ? `translateY(${shift}px)` : '';
+      });
+    };
+    const onUp = () => {
+      removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
+      rows.forEach(r => { r.style.transform = ''; }); host.classList.remove('is-sorting'); li.classList.remove('is-dragging');
+      if (!moved || target === i) return;
+      const o = s.order.slice(), [x] = o.splice(i, 1); o.splice(target, 0, x); s.order = o; save(); renderOrder();
+      $('order-result').textContent = ''; say(`Moved “${text}” to position ${target + 1}.`);
+    };
+    addEventListener('pointermove', onMove, { passive: false }); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
   }
   $('order-check').addEventListener('click', () => {
     const placed = L.orderPlaced(s.order);
