@@ -1,6 +1,8 @@
-/* Cell Tour: Inside an Animal Cell. One SVG cell, drawn from the geometry below, is shared by every step.
-   Labels, rings, markers, the zoom view and the protein route all read the same geometry, so they point at
-   what is actually drawn. All work saves in this browser (aplab:openscied:b3-cell-tour:v1). */
+/* Cell Tour: Inside an Animal Cell. Seven steps in an OpenSciEd-style arc: a phenomenon (a healing scrape) and a
+   question board, an initial model, a microscope investigation, explore and find, what-if changes, a protein path,
+   and a revised model. One SVG cell, drawn from the geometry below, is shared by Explore, Find and Follow a protein;
+   labels, rings, the zoom view and the route read the same geometry, so they point at what is drawn. Other scenes
+   live in openscied-b3-cell-tour-scenes.js. All work saves in this browser (aplab:openscied:b3-cell-tour:v1). */
 (() => {
   'use strict';
   const L = window.CellTourLogic, api = window.OpenSciEdSaveSession, KEY = 'aplab:openscied:b3-cell-tour:v1';
@@ -177,7 +179,7 @@
     if (!slot) { stage.hidden = true; return; }
     stage.hidden = false;
     if (stage.parentElement !== slot) slot.append(stage);
-    mode = slot.dataset.stageMode;
+    mode = step === 'explore' ? exploreSub : slot.dataset.stageMode;   // Explore holds both explore and find
     const interactive = mode === 'explore' || mode === 'find';
     // Interactive: the drawing is a group of buttons. Otherwise it is a single image with no controls inside.
     svg.setAttribute('role', interactive ? 'group' : 'img');
@@ -207,24 +209,11 @@
     const bg = sv('rect', { x: b.x - pad, y: b.y - pad / 2 - 1, width: b.width + pad * 2, height: b.height + pad + 2, rx: 7, class: 'ct-label-box' });
     g.insertBefore(bg, t);
   }
-  function markerFor(id, n) {
-    const a = SHAPE[id], dx = a.x - C.cx, dy = a.y - C.cy, len = Math.hypot(dx, dy) || 1;
-    const mx = Math.max(24, Math.min(776, a.x + dx / len * 58)), my = Math.max(22, Math.min(498, a.y + dy / len * 46));
-    const g = sv('g', { class: 'ct-marker' });
-    g.append(sv('line', { x1: a.x, y1: a.y, x2: mx, y2: my, class: 'ct-leader' }));
-    g.append(sv('circle', { cx: a.x, cy: a.y, r: 4.5, class: 'ct-anchor' }));
-    g.append(sv('circle', { cx: mx, cy: my, r: 20, class: 'ct-marker-dot' }));
-    const t = sv('text', { x: mx, y: my + 8, 'text-anchor': 'middle', class: 'ct-marker-text' }); t.textContent = String(n);
-    g.append(t); document.getElementById('ct-layer-markers').append(g);
-  }
   function drawOverlays() {
     ['ring', 'markers', 'label', 'route'].forEach(clear);
     partEls().forEach(g => g.classList.remove('is-selected', 'is-found'));
     let text = '';
-    if (mode === 'label-first' || mode === 'label-final') {
-      L.LABEL_MARKERS.forEach((id, i) => markerFor(id, i + 1));
-      text = 'Five numbered markers point to parts of the cell. Choose a name for each marker below the drawing.';
-    } else if (mode === 'explore') {
+    if (mode === 'explore') {
       if (selected) { document.getElementById('ct-layer-ring').append(ringFor(selected)); labelFor(selected, short(selected)); document.getElementById('ct-g-' + selected).classList.add('is-selected'); }
       text = (selected ? 'Selected: ' + name(selected) + '. ' : 'No part selected. ') + exploredText();
     } else if (mode === 'find') {
@@ -324,81 +313,250 @@
   svg.addEventListener('focusout', () => { if (mode === 'explore' || mode === 'find') drawOverlays(); });
   $('find-next').addEventListener('click', () => { findIndex = Math.min(findIndex + 1, L.FIND.length - 1); renderFind(); $('find-prompt').focus?.(); say('Prompt ' + (findIndex + 1) + ': ' + L.FIND[findIndex].prompt); });
 
-  /* ---------- remember ---------- */
-  function renderMemory() {
-    const host = $('memory'); host.replaceChildren();
-    L.MEMORY.forEach(m => {
-      const on = s.memory.includes(m.id);
-      const b = el('button', { type: 'button', class: 'ct-chip', 'aria-pressed': String(on) });
-      const mark = s.memoryChecked ? (m.animal ? '✓' : '✗') : '';
-      b.append(el('span', {}, m.label));
-      if (s.memoryChecked) b.append(el('span', { class: 'ct-chip-mark ' + (m.animal ? 'is-good' : 'is-bad'), 'aria-label': m.animal ? 'in animal cells' : 'not in animal cells' }, mark));
-      b.addEventListener('click', () => {
-        s.memory = on ? s.memory.filter(x => x !== m.id) : [...s.memory, m.id];
-        save(); renderMemory(); document.querySelectorAll('#ct-memory .ct-chip')[L.MEMORY.indexOf(m)]?.focus();
-      });
+
+  /* ---------- explore / find sub-modes (one step) ---------- */
+  let exploreSub = 'explore';
+  document.querySelectorAll('#ct-explore-mode [data-sub]').forEach(b => b.addEventListener('click', () => {
+    exploreSub = b.dataset.sub;
+    document.querySelectorAll('#ct-explore-mode [data-sub]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('find-box').hidden = exploreSub !== 'find';
+    placeStage('explore');
+    if (exploreSub === 'find') { const next = L.FIND.findIndex(f => !s.find[f.id]?.found); findIndex = next < 0 ? L.FIND.length - 1 : next; renderFind(); say('Location challenge. ' + L.FIND[findIndex].prompt); }
+    else say('Explore parts. Tap any part of the cell or pick it from the list.');
+  }));
+
+  /* ---------- 1. phenomenon ---------- */
+  const SC = window.CellTourScenes;
+  let playTimer = 0;
+  function renderScrape() {
+    const d = s.scrapeDay, day = L.SCRAPE_DAYS[d];
+    SC.scrape($('scrape'), d);
+    $('day').value = String(d); $('day-out').textContent = String(day.day);
+    $('scrape-text').textContent = day.note + ` ${day.dividing} cell${day.dividing === 1 ? ' is' : 's are'} dividing in view.`;
+    $('day-prev').disabled = d === 0; $('day-next').disabled = d === L.SCRAPE_DAYS.length - 1;
+    const seen = s.daysSeen.length, all = L.SCRAPE_DAYS.length;
+    $('days-seen').textContent = seen < all ? `Days viewed: ${seen} of ${all}. Look at every day.` : 'You have viewed every day.';
+  }
+  function setDay(d) {
+    d = Math.max(0, Math.min(L.SCRAPE_DAYS.length - 1, d));
+    s.scrapeDay = d; if (!s.daysSeen.includes(d)) s.daysSeen = [...s.daysSeen, d].sort((a, b) => a - b);
+    save(); renderScrape();
+  }
+  $('day').addEventListener('input', () => setDay(Number($('day').value)));
+  $('day-prev').addEventListener('click', () => { setDay(s.scrapeDay - 1); say($('scrape-text').textContent); });
+  $('day-next').addEventListener('click', () => { setDay(s.scrapeDay + 1); say($('scrape-text').textContent); });
+  $('day-play').addEventListener('click', () => {
+    clearInterval(playTimer);
+    if (reduced()) { for (let i = 0; i < L.SCRAPE_DAYS.length; i++) setDay(i); say('Showing day 4. Every day is now viewed; use the slider to look back.'); return; }
+    setDay(0);
+    playTimer = setInterval(() => { if (s.scrapeDay >= L.SCRAPE_DAYS.length - 1) { clearInterval(playTimer); say($('scrape-text').textContent); return; } setDay(s.scrapeDay + 1); }, 1100);
+  });
+  function chipGroup(hostId, list, key, after) {
+    const host = $(hostId); host.replaceChildren();
+    list.forEach((c, i) => {
+      const on = s[key].includes(c.id), b = el('button', { type: 'button', class: 'ct-chip', 'aria-pressed': String(on) }, c.text);
+      b.addEventListener('click', () => { s[key] = on ? s[key].filter(x => x !== c.id) : [...s[key], c.id]; save(); chipGroup(hostId, list, key, after); host.children[i].focus(); after?.(); });
       host.append(b);
     });
-    const notes = $('memory-notes');
-    if (s.memoryChecked) {
-      const score = L.memoryScore(s.memory);
-      $('memory-result').textContent = `You sorted ${score} of ${L.MEMORY.length} correctly. ✓ marks parts animal cells have; ✗ marks parts they do not.`;
-      notes.hidden = false; notes.replaceChildren(...L.MEMORY.filter(m => s.memory.includes(m.id) !== m.animal).map(m => el('li', {}, m.label + ': ' + m.note)));
-      if (!notes.children.length) notes.append(el('li', {}, 'You remembered every one. Nice.'));
-    } else { $('memory-result').textContent = ''; notes.hidden = true; }
   }
-  $('memory-check').addEventListener('click', () => { s.memoryChecked = true; save(); renderMemory(); say($('memory-result').textContent); });
+  function renderBoard() {
+    const host = $('board'); host.replaceChildren();
+    const qs = L.myQuestions(s);
+    if (!qs.length) host.append(el('li', { class: 'ct-note ct-note--empty' }, 'No questions yet. Tap a wonder card or write your own.'));
+    qs.forEach((q, i) => host.append(el('li', { class: 'ct-note', style: `--tilt:${(i % 3) - 1}deg` }, q.text)));
+  }
+  const own = $('own'); own.value = s.ownQuestion;
+  own.addEventListener('input', () => { s.ownQuestion = own.value.slice(0, 160); save(); renderBoard(); });
 
-  function renderLabels(hostId, key) {
-    const host = $(hostId); host.replaceChildren();
-    L.LABEL_MARKERS.forEach((m, i) => {
-      const id = `ct-${key}-${m}`, row = el('div', { class: 'ct-label-row' });
-      row.append(el('label', { for: id }, `Marker ${i + 1}`));
-      const sel = el('select', { id });
-      sel.append(el('option', { value: '' }, 'Choose…'));
-      L.LABEL_OPTIONS.forEach(o => { const op = el('option', { value: o }, L.optionName(o)); if (s[key][m] === o) op.selected = true; sel.append(op); });
-      sel.addEventListener('change', () => { if (sel.value) s[key][m] = sel.value; else delete s[key][m]; if (key === 'finalLabels') $('compare').hidden = true; save(); });
-      row.append(sel); host.append(row);
-    });
+  /* ---------- 2 and 7. model builder (drag, or tap a part then a place) ---------- */
+  const builders = {};
+  function mountBuilder(host) {
+    const key = host.dataset.model;
+    host.replaceChildren();
+    const tray = el('div', { class: 'ct-tray', role: 'group', 'aria-label': 'Cell parts to place' });
+    const art = el('div', { class: 'ct-model-art' });
+    const svgM = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svgM.setAttribute('viewBox', '0 0 640 400'); svgM.setAttribute('class', 'ct-model-svg'); svgM.setAttribute('role', 'group');
+    svgM.setAttribute('aria-label', 'Your cell model. Choose a part, then a place.');
+    art.append(svgM);
+    const desc = el('p', { class: 'ct-cell-desc', 'aria-live': 'off' });
+    host.append(tray, art, desc);
+    const b = builders[key] = { key, tray, svg: svgM, desc, selected: null, check: false };
+    svgM.addEventListener('click', e => { const z = e.target.closest?.('[data-zone]'); if (z) place(b, z.dataset.zone); });
+    svgM.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const z = e.target.closest?.('[data-zone]'); if (z) { e.preventDefault(); place(b, z.dataset.zone); } });
+    renderBuilder(b);
+    // Switch between the wide and phone layouts when the drawing's width crosses 560 px.
+    new ResizeObserver(() => { const c = art.clientWidth > 0 && art.clientWidth < 560; if (c !== b.compact) renderBuilder(b); }).observe(art);
   }
-  $('first-save').addEventListener('click', () => {
-    const n = L.LABEL_MARKERS.filter(m => s.firstLabels[m]).length;
-    if (n < L.LABEL_MARKERS.length) return say(`Choose a name for all five markers (${n} of 5 so far). A guess is fine.`);
-    s.firstLabelsDone = true; save(); say('First try saved. You will compare it at the end.');
+  function renderBuilder(b) {
+    const m = s[b.key];
+    b.compact = b.svg.parentElement.clientWidth > 0 && b.svg.parentElement.clientWidth < 560;
+    SC.model(b.svg, m, { check: b.check, target: b.selected ? 'any' : null, compact: b.compact });
+    b.svg.classList.toggle('has-pick', !!b.selected);
+    b.tray.replaceChildren();
+    L.TOKENS.forEach(t => {
+      const z = m[t.id], btn = el('button', { type: 'button', class: 'ct-token' + (z ? ' is-placed' : ''), 'aria-pressed': String(b.selected === t.id), 'data-token': t.id,
+        'aria-label': t.name + (z ? ', placed: ' + L.ZONES.find(x => x.id === z).name : ', not placed yet') });
+      btn.innerHTML = SC.iconSvg(t.id); btn.append(el('span', {}, t.name));
+      if (z) btn.append(el('span', { class: 'ct-token-where', 'aria-hidden': 'true' }, '✓ placed'));
+      btn.addEventListener('click', () => { b.selected = b.selected === t.id ? null : t.id; renderBuilder(b); b.tray.querySelector(`[data-token="${t.id}"]`)?.focus(); if (b.selected) say(t.name + ' chosen. Now tap a place in the cell, or the box for parts that are not in an animal cell.'); });
+      btn.addEventListener('pointerdown', e => startDrag(b, t.id, e));
+      b.tray.append(btn);
+    });
+    const n = L.modelPlaced(m);
+    b.desc.textContent = `${n} of ${L.TOKENS.length} parts placed. ` + L.ZONES.map(z => { const ids = L.TOKENS.filter(t => m[t.id] === z.id).map(t => t.name); return ids.length ? z.name + ': ' + ids.join(', ') + '.' : ''; }).filter(Boolean).join(' ');
+  }
+  function place(b, zone) {
+    if (!b.selected) { say('Choose a part first, then a place.'); return; }
+    const t = L.tokenById[b.selected];
+    s[b.key] = { ...s[b.key], [t.id]: zone };
+    if (b.key === 'initialModel') { s.initialDone = false; $('initial-result').textContent = ''; }
+    if (b.key === 'revisedModel') { s.revisedDone = false; b.check = false; $('compare').hidden = true; }
+    b.selected = null; save(); renderBuilder(b);
+    say(`${t.name} placed: ${L.ZONES.find(z => z.id === zone).name}. ${L.modelPlaced(s[b.key])} of ${L.TOKENS.length} placed.`);
+  }
+  // Pointer drag from the tray onto the drawing (touch and mouse). A short tap still selects.
+  function startDrag(b, id, e) {
+    if (e.button && e.button !== 0) return;
+    const start = { x: e.clientX, y: e.clientY }; let ghost = null;
+    const move = ev => {
+      if (!ghost && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 8) return;
+      if (!ghost) { ghost = el('div', { class: 'ct-ghost', 'aria-hidden': 'true' }); ghost.innerHTML = SC.iconSvg(id); document.body.append(ghost); b.selected = id; }
+      ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; ev.preventDefault();
+    };
+    const up = ev => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (!ghost) return;
+      ghost.remove();
+      const hit = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('[data-zone]');
+      if (hit && b.svg.contains(hit)) place(b, hit.dataset.zone); else { b.selected = null; renderBuilder(b); }
+    };
+    addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }
+  $('initial-save').addEventListener('click', () => {
+    const n = L.modelPlaced(s.initialModel);
+    if (n < L.TOKENS.length) return say(`Place all ${L.TOKENS.length} parts first (${n} so far). Your best guess is fine.`);
+    s.initialDone = true; save();
+    $('initial-result').textContent = '✓ First model saved. You will compare it with your revised model at the end.';
+    say($('initial-result').textContent);
   });
   function renderConfidence() {
     const host = $('confidence'); host.replaceChildren();
     ['Not sure', 'A little', 'Mostly', 'Very sure'].forEach((t, i) => {
       const v = i + 1, b = el('button', { type: 'button', role: 'radio', class: 'ct-conf', 'aria-checked': String(s.confidence === v), tabindex: s.confidence === v || (!s.confidence && v === 1) ? '0' : '-1' }, t);
       b.addEventListener('click', () => { s.confidence = v; save(); renderConfidence(); host.children[i].focus(); });
-      b.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!k) return; e.preventDefault(); const n = (i + k + 4) % 4; host.children[n].click(); });
+      b.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!k) return; e.preventDefault(); host.children[(i + k + 4) % 4].click(); });
       host.append(b);
     });
   }
 
-  /* ---------- match ---------- */
-  function renderMatch() {
-    const host = $('match'); host.replaceChildren();
-    L.MATCH.forEach(m => {
-      const li = el('li', { class: 'ct-match-row' }), id = 'ct-match-' + m.id;
-      li.append(el('label', { for: id, class: 'ct-match-job' }, m.job));
-      const sel = el('select', { id });
-      sel.append(el('option', { value: '' }, 'Choose a part…'));
-      L.ORGANELLES.forEach(o => { const op = el('option', { value: o.id }, short(o.id)); if (s.match[m.id] === o.id) op.selected = true; sel.append(op); });
-      const fb = el('p', { class: 'ct-feedback', id: id + '-fb' });
+  /* ---------- 3. microscope investigation ---------- */
+  let microCell = 'pancreas', microStain = 'bright';
+  function seg(hostId, list, current, onPick) {
+    const host = $(hostId); host.replaceChildren();
+    list.forEach(x => { const b = el('button', { type: 'button', class: 'btn btn--sm', 'aria-pressed': String(x.id === current) }, x.name); b.addEventListener('click', () => onPick(x.id)); host.append(b); });
+  }
+  function renderMicro() {
+    seg('cell-pick', L.CELLS, microCell, id => { microCell = id; renderMicro(); say(L.CELLS.find(c => c.id === id).name + ': ' + L.CELLS.find(c => c.id === id).role); });
+    seg('stain-pick', L.STAINS, microStain, id => { microStain = id; renderMicro(); say($('micro-text').textContent); });
+    SC.micro($('micro'), microCell, microStain);
+    const seen = s.seen[microCell] || [];
+    if (!seen.includes(microStain)) { s.seen = { ...s.seen, [microCell]: [...seen, microStain] }; save(); }
+    const cell = L.CELLS.find(c => c.id === microCell), stain = L.STAINS.find(x => x.id === microStain);
+    $('micro-text').textContent = `${cell.name}. ${cell.role} ${microStain === 'bright' ? stain.shows : stain.shows + ' ' + L.OBSERVE[microCell][microStain]}`;
+    renderObs();
+  }
+  function renderObs() {
+    const t = $('obs'); t.replaceChildren();
+    const head = el('tr'); head.append(el('th', { scope: 'col' }, 'Stain'));
+    L.CELLS.forEach(c => head.append(el('th', { scope: 'col' }, c.name)));
+    const thead = el('thead'); thead.append(head); t.append(thead);
+    const body = el('tbody');
+    L.STAINS.filter(x => x.id !== 'bright').forEach(x => {
+      const tr = el('tr'); tr.append(el('th', { scope: 'row' }, x.name));
+      L.CELLS.forEach(c => tr.append(el('td', {}, (s.seen[c.id] || []).includes(x.id) ? L.OBSERVE[c.id][x.id] : '—')));
+      body.append(tr);
+    });
+    t.append(body);
+    $('seen-count').textContent = `Cells looked at with a stain: ${L.cellsSeen(s.seen)} of ${L.CELLS.length}.`;
+  }
+  function renderEvidence() {
+    const host = $('evidence'); host.replaceChildren();
+    L.EVIDENCE.forEach(e => {
+      const fs = el('fieldset', { class: 'ct-q' }); fs.append(el('legend', {}, e.q));
+      const fb = el('p', { class: 'ct-feedback' });
+      L.CELLS.forEach(c => {
+        const id = `ct-${e.id}-${c.id}`, lab = el('label', { class: 'ct-q-opt', for: id }), inp = el('input', { type: 'radio', name: 'ct-' + e.id, id, value: c.id });
+        if (s.evidence[e.id] === c.id) inp.checked = true;
+        inp.addEventListener('change', () => { s.evidence[e.id] = c.id; save(); show(); say(fb.textContent); });
+        lab.append(inp, document.createTextNode(' ' + c.name)); fs.append(lab);
+      });
       const show = () => {
-        const a = s.match[m.id];
-        if (!a) { fb.textContent = ''; fb.className = 'ct-feedback'; return; }
-        const ok = a === m.answer;
-        fb.textContent = ok ? '✓ Correct. ' + L.byId[m.answer].analogy : '✗ Not this one. ' + short(a) + ': ' + L.byId[a].job;
+        const a = s.evidence[e.id]; if (!a) { fb.textContent = ''; return; }
+        const ok = a === e.answer, stain = L.STAINS.find(x => x.id === e.stain).name;
+        fb.textContent = ok ? '✓ Yes. ' + L.OBSERVE[e.answer][e.stain] : `✗ Look again with the ${stain} on each cell.`;
         fb.className = 'ct-feedback ' + (ok ? 'is-good' : 'is-bad');
       };
-      sel.setAttribute('aria-describedby', fb.id);
-      sel.addEventListener('change', () => { if (sel.value) s.match[m.id] = sel.value; else delete s.match[m.id]; save(); show(); say(fb.textContent + ' ' + L.matchScore(s.match) + ' of ' + L.MATCH.length + ' matched.'); });
-      show(); li.append(sel, fb); host.append(li);
+      show(); fs.append(fb); host.append(fs);
+    });
+  }
+  function renderClaims() {
+    const host = $('claims'); host.replaceChildren();
+    L.CLAIMS.forEach(c => {
+      const fs = el('fieldset', { class: 'ct-q' }); fs.append(el('legend', {}, c.q));
+      const fb = el('p', { class: 'ct-feedback' });
+      c.options.forEach((o, i) => {
+        const id = `ct-${c.id}-${i}`, lab = el('label', { class: 'ct-q-opt', for: id }), inp = el('input', { type: 'radio', name: 'ct-' + c.id, id, value: String(i) });
+        if (s.claims[c.id] === i) inp.checked = true;
+        inp.addEventListener('change', () => { s.claims[c.id] = i; save(); show(); say(fb.textContent); });
+        lab.append(inp, document.createTextNode(' ' + o)); fs.append(lab);
+      });
+      const show = () => { const a = s.claims[c.id]; if (a === undefined) { fb.textContent = ''; return; } const ok = a === c.answer; fb.textContent = ok ? '✓ That matches the evidence.' : '✗ Check that against what the stain showed.'; fb.className = 'ct-feedback ' + (ok ? 'is-good' : 'is-bad'); };
+      show(); fs.append(fb); host.append(fs);
     });
   }
 
+  /* ---------- 5. what if? ---------- */
+  let simPick = L.WHATIF[0].id, simFrame = 0;
+  function renderWhatIf() {
+    const host = $('whatif-pick'); host.replaceChildren();
+    L.WHATIF.forEach(w => {
+      const ran = s.whatif[w.id]?.ran, b = el('button', { type: 'button', class: 'btn btn--sm', 'aria-pressed': String(w.id === simPick) });
+      b.append(document.createTextNode(w.label)); if (ran) b.append(el('span', { class: 'ct-seen', 'aria-label': ' (run)' }, ' ✓'));
+      b.addEventListener('click', () => { simPick = w.id; cancelAnimationFrame(simFrame); renderWhatIf(); say(w.label + '. Make a prediction, then run it.'); });
+      host.append(b);
+    });
+    const w = L.WHATIF.find(x => x.id === simPick), rec = s.whatif[w.id];
+    const fs = $('whatif-q'); fs.replaceChildren(el('legend', {}, 'Predict: ' + w.label + '. What happens?'));
+    w.options.forEach((o, i) => {
+      const id = `ct-wi-${w.id}-${i}`, lab = el('label', { class: 'ct-q-opt', for: id }), inp = el('input', { type: 'radio', name: 'ct-wi-' + w.id, id, value: String(i) });
+      if (rec?.prediction === i) inp.checked = true;
+      if (rec?.ran) inp.disabled = true;
+      inp.addEventListener('change', () => { s.whatif = { ...s.whatif, [w.id]: { prediction: i, ran: false } }; save(); $('whatif-result').textContent = ''; });
+      lab.append(inp, document.createTextNode(' ' + o)); fs.append(lab);
+    });
+    $('whatif-run').textContent = rec?.ran ? 'Run it again' : 'Run it';
+    $('sim-text').textContent = SC.sim($('sim'), w.id, rec?.ran ? 1 : -1);
+    showWhatIfResult();
+    $('whatif-count').textContent = `Changes tested: ${L.whatifRan(s.whatif)} of ${L.WHATIF.length}.`;
+  }
+  function showWhatIfResult() {
+    const w = L.WHATIF.find(x => x.id === simPick), rec = s.whatif[w.id];
+    if (!rec?.ran) { $('whatif-result').textContent = ''; return; }
+    const ok = rec.prediction === w.answer;
+    $('whatif-result').textContent = (ok ? '✓ Your prediction matched. ' : '✗ Not what you predicted. ') + w.result;
+    $('whatif-result').className = 'ct-feedback ' + (ok ? 'is-good' : 'is-bad');
+  }
+  $('whatif-run').addEventListener('click', () => {
+    const w = L.WHATIF.find(x => x.id === simPick), rec = s.whatif[w.id];
+    if (!rec || rec.prediction === undefined) return say('Choose a prediction first.');
+    cancelAnimationFrame(simFrame);
+    const finish = () => { s.whatif = { ...s.whatif, [w.id]: { prediction: rec.prediction, ran: true } }; save(); renderWhatIf(); say($('whatif-result').textContent); };
+    if (reduced()) return finish();
+    const t0 = performance.now(), dur = 4200;
+    const tick = now => { const t = Math.min(1, (now - t0) / dur); $('sim-text').textContent = SC.sim($('sim'), w.id, t); if (t < 1) simFrame = requestAnimationFrame(tick); else finish(); };
+    simFrame = requestAnimationFrame(tick);
+  });
   /* ---------- protein ---------- */
   function renderOrder() {
     const host = $('order'); host.replaceChildren();
@@ -433,27 +591,45 @@
     if (!reduced()) { const len = path.getTotalLength(); path.style.strokeDasharray = len; path.style.strokeDashoffset = len; path.getBoundingClientRect(); path.style.transition = 'stroke-dashoffset 2.4s ease'; path.style.strokeDashoffset = '0'; }
   }
 
-  /* ---------- ready ---------- */
-  $('final-check').addEventListener('click', () => {
-    const n = L.LABEL_MARKERS.filter(m => s.finalLabels[m]).length;
-    if (n < L.LABEL_MARKERS.length) return say(`Choose a name for all five markers (${n} of 5 so far).`);
-    save(); renderCompare(); say($('compare').textContent);
+
+  /* ---------- 7. revise ---------- */
+  $('revised-check').addEventListener('click', () => {
+    const n = L.modelPlaced(s.revisedModel);
+    if (n < L.TOKENS.length) return say(`Place all ${L.TOKENS.length} parts first (${n} so far).`);
+    s.revisedDone = true; save();
+    const b = builders.revisedModel; b.check = true; renderBuilder(b); renderCompare(); say($('compare').querySelector('.ct-compare-score').textContent);
   });
   function renderCompare() {
     const box = $('compare');
-    if (!L.LABEL_MARKERS.every(m => s.finalLabels[m])) { box.hidden = true; return; }
-    const first = L.labelScore(s.firstLabels), now = L.labelScore(s.finalLabels);
+    if (!s.revisedDone) { box.hidden = true; return; }
+    const first = L.modelScore(s.initialModel), now = L.modelScore(s.revisedModel), zone = id => L.ZONES.find(z => z.id === id)?.name || '—';
     box.hidden = false; box.replaceChildren();
-    box.append(el('p', { class: 'ct-compare-score' }, `First try: ${first} of 5 · Now: ${now} of 5`));
+    box.append(el('p', { class: 'ct-compare-score' }, `First model: ${first} of ${L.TOKENS.length} · Revised model: ${now} of ${L.TOKENS.length}`));
     const t = el('table', { class: 'ct-compare-table' }), head = el('tr');
-    ['Marker', 'First try', 'Now', 'Answer'].forEach(h => head.append(el('th', { scope: 'col' }, h)));
-    t.append(el('thead')); t.firstChild.append(head); const body = el('tbody'); t.append(body);
-    L.LABEL_MARKERS.forEach((m, i) => {
-      const tr = el('tr'), mark = v => v ? (v === m ? '✓ ' : '✗ ') + L.optionName(v) : '—';
-      tr.append(el('th', { scope: 'row' }, String(i + 1)), el('td', {}, mark(s.firstLabels[m])), el('td', {}, mark(s.finalLabels[m])), el('td', {}, L.optionName(m)));
+    ['Part', 'First model', 'Revised model', 'Why'].forEach(h => head.append(el('th', { scope: 'col' }, h)));
+    const thead = el('thead'); thead.append(head); t.append(thead); const body = el('tbody'); t.append(body);
+    L.TOKENS.forEach(tok => {
+      const mark = z => z ? (L.tokenRight(tok.id, z) ? '✓ ' : '✗ ') + zone(z) : '—';
+      const tr = el('tr'); tr.append(el('th', { scope: 'row' }, tok.name), el('td', { 'data-label': 'First' }, mark(s.initialModel[tok.id])), el('td', { 'data-label': 'Revised' }, mark(s.revisedModel[tok.id])), el('td', { 'data-label': 'Why' }, tok.why));
       body.append(tr);
     });
     box.append(t);
+  }
+  function renderRevisit() {
+    const host = $('revisit'); host.replaceChildren();
+    const qs = L.myQuestions(s);
+    if (!qs.length) host.append(el('li', { class: 'ct-note ct-note--empty' }, 'Your board is empty. Go back to step 1 to add a question.'));
+    qs.forEach((q, i) => {
+      const li = el('li', { class: 'ct-note ct-note--revisit', style: `--tilt:${(i % 3) - 1}deg` });
+      li.append(el('p', {}, q.text));
+      const g = el('div', { class: 'ct-seg', role: 'group', 'aria-label': 'Answer status for: ' + q.text });
+      [['now', 'I can start to answer it'], ['still', 'Still wondering']].forEach(([v, label]) => {
+        const b = el('button', { type: 'button', class: 'btn btn--sm', 'aria-pressed': String(s.answered[q.id] === v) }, label);
+        b.addEventListener('click', () => { s.answered = { ...s.answered, [q.id]: v }; save(); renderRevisit(); renderSummary(); });
+        g.append(b);
+      });
+      li.append(g); host.append(li);
+    });
   }
   function renderReady() {
     const host = $('ready'); host.replaceChildren();
@@ -473,10 +649,9 @@
   const reflection = $('reflection');
   reflection.value = s.reflection;
   reflection.addEventListener('input', () => { s.reflection = reflection.value.slice(0, 600); save(); renderSummary(); });
-
   function renderSummary() {
     const p = L.progress(s), left = L.STEPS.filter(k => !p.done[k]).map(k => L.STEP_NAMES[k]);
-    $('summary').textContent = p.complete ? 'All six steps are complete. Download or preview your report to hand it in.' : `${p.count} of 6 steps complete. Still to do: ${left.join(', ')}.`;
+    $('summary').textContent = p.complete ? `All ${L.STEPS.length} steps are complete. Download or preview your report to hand it in.` : `${p.count} of ${L.STEPS.length} steps complete. Still to do: ${left.join(', ')}.`;
   }
 
   /* ---------- steps and pager ---------- */
@@ -490,15 +665,22 @@
       b.addEventListener('click', () => go(k, true));
       li.append(b); list.append(li);
     });
-    $('progress').textContent = `${p.count} of 6 steps complete`;
+    $('progress').textContent = `${p.count} of ${L.STEPS.length} steps complete`;
     renderSummary();
   }
   function go(step, focus) {
-    if (!L.STEPS.includes(step)) step = 'remember';
+    if (!L.STEPS.includes(step)) step = 'phenomenon';
+    clearInterval(playTimer); cancelAnimationFrame(simFrame);
+    if (s.step !== step) $('status').textContent = '';
     s.step = step;
     document.querySelectorAll('.ct-step').forEach(sec => { sec.hidden = sec.dataset.step !== step; });
     placeStage(step);
-    if (step === 'find') { const next = L.FIND.findIndex(f => !s.find[f.id]?.found); findIndex = next < 0 ? L.FIND.length - 1 : next; renderFind(); }
+    if (step === 'revise') {
+      if (!L.modelPlaced(s.revisedModel) && L.modelPlaced(s.initialModel)) s.revisedModel = { ...s.initialModel };
+      const b = builders.revisedModel; b.check = s.revisedDone; renderBuilder(b); renderCompare(); renderRevisit();
+    }
+    if (step === 'whatif') renderWhatIf();
+    if (step === 'investigate') renderMicro();
     const i = L.STEPS.indexOf(step);
     $('back').disabled = i === 0; $('next').hidden = i === L.STEPS.length - 1;
     save();
@@ -511,29 +693,32 @@
 
   /* ---------- report ---------- */
   function collectReport() {
-    const p = L.progress(s);
+    const p = L.progress(s), zone = id => L.ZONES.find(z => z.id === id)?.name || '—';
     const missing = L.STEPS.filter(k => !p.done[k]).map(k => 'Finish ' + L.STEP_NAMES[k] + '.');
     return {
       title: 'Cell Tour: Inside an Animal Cell', unit: 'OpenSciEd Biology B.3 · Before Lesson 1',
-      source: 'Original warm-up activity. Simplified cell drawing, not to scale. No simulated data.',
+      source: 'Original warm-up activity. Simplified illustrations, not microscope photos and not to scale. No measured data.',
       status: !savable() ? 'recovery' : p.complete ? 'final' : 'draft', student: student(), missing,
       keyResults: [
-        { label: 'Memory check', value: s.memoryChecked ? L.memoryScore(s.memory) + ' / 10' : 'Not checked' },
-        { label: 'Cell labels, first try → now', value: L.labelScore(s.firstLabels) + ' / 5 → ' + L.labelScore(s.finalLabels) + ' / 5' },
-        { label: 'Jobs matched', value: L.matchScore(s.match) + ' / 8' },
+        { label: 'Cell model, first → revised', value: L.modelScore(s.initialModel) + ' / 11 → ' + L.modelScore(s.revisedModel) + ' / 11' },
+        { label: 'Microscope evidence and claims', value: (L.evidenceScore(s.evidence) + L.claimScore(s.claims)) + ' / 6' },
         { label: 'Parts found in the cell', value: L.findDone(s.find) + ' / 6' },
+        { label: 'What-if predictions that matched', value: L.whatifRight(s.whatif) + ' of ' + L.whatifRan(s.whatif) + ' run' },
         { label: 'Protein path in order', value: s.orderChecked ? 'Yes' : 'Not yet' },
         { label: 'Looking-ahead questions', value: L.readyScore(s.ready) + ' / 4' }
       ],
       sections: [
-        { title: 'What I remembered', items: [{ type: 'table', title: 'Parts I chose for an animal cell', columns: ['Part', 'I chose it', 'In animal cells?'],
-          rows: L.MEMORY.map(m => [m.label, s.memory.includes(m.id) ? 'Yes' : 'No', m.animal ? 'Yes' : 'No']) },
-          { type: 'text', text: 'How sure I felt at the start: ' + (['Not answered', 'Not sure', 'A little', 'Mostly', 'Very sure'][s.confidence]) + '.' }] },
-        { title: 'Labeling the cell', items: [{ type: 'table', title: 'First try and final labels', columns: ['Marker', 'First try', 'Now', 'Answer'],
-          rows: L.LABEL_MARKERS.map((m, i) => [String(i + 1), L.optionName(s.firstLabels[m]) || '—', L.optionName(s.finalLabels[m]) || '—', L.optionName(m)]) }] },
-        { title: 'Jobs and locations', items: [{ type: 'table', title: 'Match the job', columns: ['Job', 'My answer', 'Result'],
-          rows: L.MATCH.map(m => [m.job, s.match[m.id] ? short(s.match[m.id]) : '—', !s.match[m.id] ? 'Not answered' : s.match[m.id] === m.answer ? 'Correct' : 'Needs review']) },
-          { type: 'table', title: 'Find it in the cell', columns: ['Prompt', 'Found', 'Tries'], rows: L.FIND.map(f => [f.prompt, s.find[f.id]?.found ? 'Yes' : 'No', String(s.find[f.id]?.tries || 0)]) }] },
+        { title: 'The healing scrape', items: [
+          { type: 'text', text: 'I noticed: ' + (L.NOTICES.filter(n => s.notices.includes(n.id)).map(n => n.text).join(' ') || 'Not answered.') },
+          { type: 'table', title: 'My question board', columns: ['Question', 'At the end'], rows: L.myQuestions(s).map(q => [q.text, { now: 'I can start to answer it', still: 'Still wondering' }[s.answered[q.id]] || 'Not marked']) }] },
+        { title: 'My cell model', items: [{ type: 'table', title: 'First and revised models', columns: ['Part', 'First model', 'Revised model', 'Right place'],
+          rows: L.TOKENS.map(t => [t.name, zone(s.initialModel[t.id]), zone(s.revisedModel[t.id]), t.accept.map(zone).join(' or ')]) },
+          { type: 'text', text: 'How sure I felt about my first model: ' + ['Not answered', 'Not sure', 'A little', 'Mostly', 'Very sure'][s.confidence] + '.' }] },
+        { title: 'Microscope evidence', items: [
+          { type: 'table', title: 'Which cell?', columns: ['Question', 'My answer', 'Result'], rows: L.EVIDENCE.map(e => [e.q, L.CELLS.find(c => c.id === s.evidence[e.id])?.name || '—', !s.evidence[e.id] ? 'Not answered' : s.evidence[e.id] === e.answer ? 'Correct' : 'Needs review']) },
+          { type: 'table', title: 'What the evidence shows', columns: ['Claim', 'My answer', 'Result'], rows: L.CLAIMS.map(c => [c.q, c.options[s.claims[c.id]] || '—', s.claims[c.id] === undefined ? 'Not answered' : s.claims[c.id] === c.answer ? 'Correct' : 'Needs review']) }] },
+        { title: 'What if one part stops working?', items: [{ type: 'table', title: 'Predictions and results', columns: ['Change', 'My prediction', 'What happened'],
+          rows: L.WHATIF.map(w => [w.label, w.options[s.whatif[w.id]?.prediction] || '—', s.whatif[w.id]?.ran ? w.result : 'Not run']) }] },
         { title: 'Ready for Unit 3', items: [{ type: 'table', title: 'Looking ahead', columns: ['Question', 'My answer', 'Result'],
           rows: L.READY.map(r => [r.q, s.ready[r.id] ? short(s.ready[r.id]) : '—', !s.ready[r.id] ? 'Not answered' : s.ready[r.id] === r.answer ? 'Correct' : 'Needs review']) },
           { type: 'text', text: 'Which part will matter most for cancer, and why: ' + (s.reflection.trim() || 'Not answered.') }] }
@@ -544,7 +729,9 @@
 
   /* ---------- start ---------- */
   drawCell();
-  renderMemory(); renderLabels('first-labels', 'firstLabels'); renderConfidence(); renderPartList(); renderMatch(); renderOrder(); renderLabels('final-labels', 'finalLabels'); renderCompare(); renderReady();
+  renderScrape(); chipGroup('notices', L.NOTICES, 'notices'); chipGroup('wonders', L.WONDERS, 'wonders', renderBoard); renderBoard();
+  document.querySelectorAll('.ct-builder').forEach(mountBuilder);
+  renderConfidence(); renderEvidence(); renderClaims(); renderPartList(); renderOrder(); renderReady();
   const requested = location.hash.slice(1);
   go(L.STEPS.includes(requested) ? requested : s.step, false);
   if (recovery) say('Saved work could not be opened in this tab. Use Preview report to keep a copy of new work.');

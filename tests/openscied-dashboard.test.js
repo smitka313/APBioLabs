@@ -1053,3 +1053,10 @@ test('Field Notebook counts meaningful work and backs up the exact written respo
   const before=setup(false,{[key]:'{"v":1,"fields":{},"step":"orient"}'});
   assert.equal(before.el('#field-notebook-progress').textContent,'Not started');
 });
+test('Cell Tour counts its seven steps and resumes at the saved step', () => {
+  const s = setup(false, { 'aplab:openscied:b3-cell-tour:v1': JSON.stringify({ v: 1, step: 'whatif', doneSteps: ['phenomenon', 'model', 'investigate', 'remember'], lastVisitedAt: 50 }) });
+  assert.match(s.el('#cell-tour-progress').textContent, /3 of 7 steps complete/);
+  assert.equal(s.el('#cell-tour-open').href, 'openscied-b3-cell-tour.html#whatif');
+  const t = setup(false, { 'aplab:openscied:b3-cell-tour:v1': JSON.stringify({ v: 1, step: 'phenomenon', notices: ['n1'], doneSteps: [] }) });
+  assert.match(t.el('#cell-tour-progress').textContent, /0 of 7 steps complete/, 'a noticed pattern counts as started');
+});

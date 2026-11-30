@@ -74,7 +74,7 @@ if (!files.length) level = 'full';
 // job checks gameplay, persistence, resets, and exports. Shared toolkit or CI edits stay full.
 const opensciedFiles = new Set([
   'openscied-dashboard.html', 'openscied-dashboard.js',
-  'openscied-b3-cell-tour.html', 'openscied-b3-cell-tour.css', 'openscied-b3-cell-tour.js', 'openscied-b3-cell-tour-logic.js', 'assets/openscied-activity-b3-cell-tour.webp',
+  'openscied-b3-cell-tour.html', 'openscied-b3-cell-tour.css', 'openscied-b3-cell-tour.js', 'openscied-b3-cell-tour-logic.js', 'openscied-b3-cell-tour-scenes.js', 'assets/openscied-activity-b3-cell-tour.webp',
   'openscied-b3-cell-cycle.html', 'openscied-b3-cell-cycle.css', 'openscied-b3-cell-cycle.js',
   'openscied-b3-dna-p53.html', 'openscied-b3-dna-p53.css', 'openscied-b3-dna-p53.js', 'openscied-b3-dna-p53-logic.js',
   'openscied-b3-inheritance-environment.html', 'openscied-b3-inheritance-environment.css', 'openscied-b3-inheritance-environment.js', 'openscied-b3-inheritance-logic.js',

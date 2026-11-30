@@ -1,13 +1,18 @@
 /* Cell Tour: Inside an Animal Cell — content and scoring (no DOM). Original warm-up for the start of OpenSciEd B.3.
    Model notes (also on the page under "What this activity models"):
-   - The drawing is a simplified, not-to-scale animal cell. Real cells have hundreds to thousands of mitochondria
-     and millions of ribosomes; the drawing shows a few of each so they can be tapped.
-   - Functions are written at the level students need for Unit 3 (cell division, DNA copying, gene expression, p53).
-   - Organelle sizes, shapes and positions vary between cell types; the "where" text gives the usual arrangement. */
+   - All drawings are simplified illustrations, not micrographs, and not to scale. Real cells have hundreds to
+     thousands of mitochondria and millions of ribosomes; the drawings show a few of each so they can be tapped.
+   - The scrape phenomenon is a simplified time-lapse: in a healing wound, skin cells near the edge divide and
+     move in to close the gap. Real healing also involves blood cells, clotting and inflammation, not drawn here.
+   - Stain colors follow common fluorescence conventions (DNA blue, ER green, mitochondria red, microtubules
+     yellow). Real stained cells look grainier and vary by cell type and stain.
+   - "What if" outcomes are simplified, one-change thought experiments. Real cells have backup systems, and a
+     single change rarely causes cancer on its own.
+   - Functions are written at the level students need for Unit 3 (cell division, DNA copying, gene expression, p53). */
 (function (root) {
   'use strict';
 
-  // The 13 parts students meet. unit3 = why it matters later in the unit (null when it is not a focus).
+  // The 13 parts in the reference library. unit3 = why it matters later in the unit (null when not a focus).
   const ORGANELLES = [
     { id: 'nucleus', name: 'Nucleus', job: 'Holds the cell’s DNA, organized into chromosomes. DNA carries the instructions for making proteins.',
       where: 'Near the middle of the cell, wrapped in a double membrane (the nuclear envelope) with small pores.',
@@ -60,39 +65,97 @@
   const byId = Object.fromEntries(ORGANELLES.map(o => [o.id, o]));
   const UNIT3 = ORGANELLES.filter(o => o.unit3).map(o => o.id);
 
-  // Step 1: what do you remember from middle school? true = found in animal cells.
-  const MEMORY = [
-    { id: 'nucleus', label: 'Nucleus', animal: true, note: 'Yes. Animal cells keep their DNA in a nucleus.' },
-    { id: 'membrane', label: 'Cell membrane', animal: true, note: 'Yes. It is the outer boundary of an animal cell.' },
-    { id: 'mitochondrion', label: 'Mitochondria', animal: true, note: 'Yes. Animal cells release energy in mitochondria.' },
-    { id: 'ribosome', label: 'Ribosomes', animal: true, note: 'Yes. Every cell has ribosomes to build proteins.' },
-    { id: 'golgi', label: 'Golgi apparatus', animal: true, note: 'Yes. It packages proteins in animal cells.' },
-    { id: 'er', label: 'Endoplasmic reticulum', animal: true, note: 'Yes. Animal cells have both rough and smooth ER.' },
-    { id: 'centrosome', label: 'Centrosome', animal: true, note: 'Yes. Animal cells use centrosomes with centrioles to divide.' },
-    { id: 'cell-wall', label: 'Cell wall', animal: false, note: 'No. Plants, fungi and bacteria have cell walls. Animal cells do not.' },
-    { id: 'chloroplast', label: 'Chloroplasts', animal: false, note: 'No. Chloroplasts are in plants and algae, for photosynthesis.' },
-    { id: 'central-vacuole', label: 'Large central vacuole', animal: false, note: 'No. Plant cells have one large central vacuole. Animal cells may have small vacuoles.' }
+  /* ---------- Step 1: phenomenon (a healing scrape) ---------- */
+  // Time-lapse days and what the drawing shows on each (gap width in px of a 600-px-wide field, dividing cells).
+  const SCRAPE_DAYS = [
+    { day: 0, gap: 220, dividing: 0, note: 'Day 0: a fresh scrape leaves a gap with no skin cells.' },
+    { day: 1, gap: 170, dividing: 4, note: 'Day 1: cells at the edges start to divide and move in.' },
+    { day: 2, gap: 110, dividing: 7, note: 'Day 2: more dividing cells near the edges; the gap narrows.' },
+    { day: 3, gap: 50, dividing: 6, note: 'Day 3: the edges are close together.' },
+    { day: 4, gap: 0, dividing: 1, note: 'Day 4: the gap is closed and dividing slows down.' }
+  ];
+  const NOTICES = [
+    { id: 'n1', text: 'The gap gets smaller each day.' },
+    { id: 'n2', text: 'Cells near the edge of the cut are dividing.' },
+    { id: 'n3', text: 'Cells far from the cut are not dividing much.' },
+    { id: 'n4', text: 'Dividing cells show dark, thread-like shapes inside.' },
+    { id: 'n5', text: 'Dividing slows down once the gap closes.' },
+    { id: 'n6', text: 'The new cells look like the old ones.' }
+  ];
+  // Wonder cards start a Driving Question Board. Students can also add one question of their own.
+  const WONDERS = [
+    { id: 'w1', text: 'How do cells know when to start dividing?' },
+    { id: 'w2', text: 'How do cells know when to stop dividing?' },
+    { id: 'w3', text: 'What are the thread-like shapes inside dividing cells?' },
+    { id: 'w4', text: 'Where do new cells get their instructions?' },
+    { id: 'w5', text: 'What happens if cells don’t stop dividing?' },
+    { id: 'w6', text: 'Which parts of a cell make division happen?' }
   ];
 
-  // Label the cell (first try in step 1, again in step 6). Each marker sits on one drawn organelle.
-  const LABEL_MARKERS = ['nucleus', 'mitochondrion', 'rough-er', 'golgi', 'membrane'];
-  const LABEL_OPTIONS = ['nucleus', 'mitochondrion', 'rough-er', 'golgi', 'membrane', 'chloroplast', 'cell-wall', 'lysosome'];
-  const OPTION_NAMES = { chloroplast: 'Chloroplast', 'cell-wall': 'Cell wall' };
-  const optionName = id => byId[id]?.name || OPTION_NAMES[id] || '';
+  /* ---------- Step 2 and 7: build a model (drag parts into zones) ---------- */
+  const ZONES = [
+    { id: 'center', name: 'Center of the cell' },
+    { id: 'near', name: 'Next to the nucleus' },
+    { id: 'cyto', name: 'Out in the cytoplasm' },
+    { id: 'edge', name: 'At the outer edge' },
+    { id: 'none', name: 'Not in an animal cell' }
+  ];
+  // accept: zones that count as right. Golgi and ribosomes also fit in the cytoplasm/next to the nucleus.
+  const TOKENS = [
+    { id: 'nucleus', name: 'Nucleus', accept: ['center'], why: 'The nucleus sits near the center and holds the DNA.' },
+    { id: 'rough-er', name: 'Rough ER', accept: ['near'], why: 'The rough ER wraps around the nucleus, joined to its envelope.' },
+    { id: 'golgi', name: 'Golgi apparatus', accept: ['near', 'cyto'], why: 'The Golgi sits near the nucleus and rough ER, out in the cytoplasm.' },
+    { id: 'centrosome', name: 'Centrosome', accept: ['near'], why: 'The centrosome sits right beside the nucleus.' },
+    { id: 'mitochondrion', name: 'Mitochondria', accept: ['cyto'], why: 'Mitochondria are scattered through the cytoplasm.' },
+    { id: 'ribosome', name: 'Ribosomes', accept: ['cyto', 'near'], why: 'Ribosomes float in the cytoplasm or stud the rough ER beside the nucleus.' },
+    { id: 'lysosome', name: 'Lysosomes', accept: ['cyto'], why: 'Lysosomes are small spheres in the cytoplasm.' },
+    { id: 'membrane', name: 'Cell membrane', accept: ['edge'], why: 'The membrane is the outer boundary of an animal cell.' },
+    { id: 'cell-wall', name: 'Cell wall', accept: ['none'], why: 'Plants, fungi and bacteria have cell walls; animal cells do not.' },
+    { id: 'chloroplast', name: 'Chloroplast', accept: ['none'], why: 'Chloroplasts are in plants and algae, not animal cells.' },
+    { id: 'central-vacuole', name: 'Large central vacuole', accept: ['none'], why: 'A large central vacuole is a plant-cell feature.' }
+  ];
+  const tokenById = Object.fromEntries(TOKENS.map(t => [t.id, t]));
+  const tokenRight = (id, zone) => !!tokenById[id] && tokenById[id].accept.includes(zone);
+  const modelScore = model => TOKENS.filter(t => tokenRight(t.id, model[t.id])).length;      // of 11
+  const modelPlaced = model => TOKENS.filter(t => ZONES.some(z => z.id === model[t.id])).length;
 
-  // Step 3: match each job with the part that does it.
-  const MATCH = [
-    { id: 'm1', job: 'Builds proteins from amino acids', answer: 'ribosome' },
-    { id: 'm2', job: 'Stores DNA in chromosomes', answer: 'nucleus' },
-    { id: 'm3', job: 'Releases usable energy (ATP) from food', answer: 'mitochondrion' },
-    { id: 'm4', job: 'Packages proteins and ships them in vesicles', answer: 'golgi' },
-    { id: 'm5', job: 'Controls what enters and leaves, and receives signals', answer: 'membrane' },
-    { id: 'm6', job: 'Builds the spindle that separates chromosomes', answer: 'centrosome' },
-    { id: 'm7', job: 'Breaks down worn-out parts and waste', answer: 'lysosome' },
-    { id: 'm8', job: 'Membrane network covered in ribosomes', answer: 'rough-er' }
+  /* ---------- Step 3: microscope investigation ---------- */
+  const CELLS = [
+    { id: 'pancreas', name: 'Pancreas cell', role: 'Makes digestive enzymes (proteins) and ships them out of the cell.' },
+    { id: 'muscle', name: 'Muscle cell', role: 'Contracts over and over to move the body.' },
+    { id: 'dividing', name: 'Dividing skin cell', role: 'A skin cell from the edge of the healing scrape, caught while dividing.' }
+  ];
+  const STAINS = [
+    { id: 'bright', name: 'No stain', color: null, shows: 'Outlines only. Most parts are hard to tell apart.' },
+    { id: 'dna', name: 'DNA stain', color: 'blue', shows: 'Glows where there is DNA.' },
+    { id: 'er', name: 'ER stain', color: 'green', shows: 'Glows on the endoplasmic reticulum.' },
+    { id: 'mito', name: 'Mitochondria stain', color: 'red', shows: 'Glows on mitochondria.' },
+    { id: 'tubule', name: 'Microtubule stain', color: 'yellow', shows: 'Glows on microtubules, including a division spindle.' }
+  ];
+  // How strongly each stain lights up in each cell (0-3), used for drawing and for the observation notes.
+  const SIGNAL = {
+    pancreas: { dna: 1, er: 3, mito: 1, tubule: 1 },
+    muscle: { dna: 1, er: 1, mito: 3, tubule: 1 },
+    dividing: { dna: 3, er: 1, mito: 1, tubule: 3 }
+  };
+  const OBSERVE = {
+    pancreas: { dna: 'One round nucleus near the base of the cell.', er: 'Dense, stacked ER fills most of the cell around the nucleus.', mito: 'A few mitochondria.', tubule: 'Ordinary scaffolding fibers.' },
+    muscle: { dna: 'Several flat nuclei along the edge of a long cell.', er: 'A thin network of ER.', mito: 'Rows of mitochondria packed between the fibers.', tubule: 'Ordinary scaffolding fibers.' },
+    dividing: { dna: 'No round nucleus: thread-like chromosomes are lined up across the middle.', er: 'A thin network of ER.', mito: 'A few mitochondria.', tubule: 'A spindle of fibers runs from two centrosomes to the chromosomes.' }
+  };
+  // Evidence questions (which cell?) and claims (what does the part do?).
+  const EVIDENCE = [
+    { id: 'e1', q: 'Which cell has the most ER?', stain: 'er', answer: 'pancreas' },
+    { id: 'e2', q: 'Which cell is packed with mitochondria?', stain: 'mito', answer: 'muscle' },
+    { id: 'e3', q: 'Which cell shows lined-up chromosomes and a spindle?', stain: 'tubule', answer: 'dividing' }
+  ];
+  const CLAIMS = [
+    { id: 'c1', q: 'Pancreas cells make and ship lots of protein, and they are full of rough ER. So the rough ER…', options: ['helps make and ship proteins', 'stores the cell’s DNA', 'releases usable energy'], answer: 0 },
+    { id: 'c2', q: 'Muscle cells use a lot of energy to contract, and they are packed with mitochondria. So mitochondria…', options: ['build the division spindle', 'release usable energy (ATP)', 'control what enters the cell'], answer: 1 },
+    { id: 'c3', q: 'Only the dividing cell has a spindle from two centrosomes. So centrosomes…', options: ['package proteins for export', 'break down old parts', 'help pull copied chromosomes apart'], answer: 2 }
   ];
 
-  // Step 4: find each part on the drawing.
+  /* ---------- Step 4: find each part on the drawing ---------- */
   const FIND = [
     { id: 'f1', prompt: 'Where is the cell’s DNA stored?', answer: 'nucleus' },
     { id: 'f2', prompt: 'Find the membrane network covered in ribosomes, right next to the nucleus.', answer: 'rough-er' },
@@ -102,7 +165,23 @@
     { id: 'f6', prompt: 'Find where signals from other cells are received.', answer: 'membrane' }
   ];
 
-  // Step 5: follow a receptor protein from DNA to the cell surface. CORRECT_ORDER is the true sequence.
+  /* ---------- Step 5: what if one part stops working? ---------- */
+  const WHATIF = [
+    { id: 'ribosome', label: 'Ribosomes stop working', part: 'ribosome',
+      options: ['No new proteins are made, including p53.', 'The cell makes extra energy.', 'The DNA disappears from the nucleus.'], answer: 0,
+      result: 'No new proteins are made. Without p53, the cell can’t pause to repair damaged DNA, so damage can be passed on when it divides.' },
+    { id: 'centrosome', label: 'A centrosome isn’t copied before division', part: 'centrosome',
+      options: ['Division is perfectly normal.', 'The chromosomes are split unevenly between the new cells.', 'The cell stops making ATP.'], answer: 1,
+      result: 'The spindle is lopsided, so the copied chromosomes are split unevenly. One new cell gets too many chromosomes and the other too few.' },
+    { id: 'mitochondrion', label: 'Mitochondria stop working', part: 'mitochondrion',
+      options: ['ATP runs low and the cell’s work slows down.', 'The cell divides faster.', 'Proteins are shipped faster.'], answer: 0,
+      result: 'ATP runs low, so transport and other work slow to a stop. A cell can’t keep this up for long.' },
+    { id: 'receptor', label: 'A growth-signal receptor is stuck “on”', part: 'membrane',
+      options: ['The cell never divides again.', 'The cell keeps dividing, even without a growth signal.', 'The cell membrane breaks open.'], answer: 1,
+      result: 'The receptor tells the cell “divide” all the time, so it keeps dividing with no growth signal. This is one of the steps that can lead to cancer.' }
+  ];
+
+  /* ---------- Step 6: follow a protein ---------- */
   const PROTEIN_STEPS = [
     { id: 'p1', text: 'DNA in the nucleus holds the instructions for the protein.', at: 'nucleus' },
     { id: 'p2', text: 'A copy of the instructions (mRNA) leaves the nucleus through a nuclear pore.', at: 'nucleus' },
@@ -112,10 +191,9 @@
     { id: 'p6', text: 'The vesicle joins the cell membrane and places the receptor protein on the surface.', at: 'membrane' }
   ];
   const CORRECT_ORDER = PROTEIN_STEPS.map(s => s.id);
-  // A fixed, scrambled start so every student sorts the same list (no answer is in its correct place).
-  const START_ORDER = ['p5', 'p3', 'p6', 'p1', 'p4', 'p2'];
+  const START_ORDER = ['p5', 'p3', 'p6', 'p1', 'p4', 'p2'];  // fixed scramble; no step starts in its correct place
 
-  // Step 6: ready for Unit 3.
+  /* ---------- Step 7: looking ahead ---------- */
   const READY = [
     { id: 'r1', q: 'Before a cell divides, which part’s contents must be copied completely?', options: ['nucleus', 'golgi', 'lysosome', 'membrane'], answer: 'nucleus',
       why: 'The DNA in the nucleus is copied so each new cell gets a full set of instructions.' },
@@ -127,64 +205,88 @@
       why: 'Receptor proteins in the cell membrane receive signals from outside the cell.' }
   ];
 
-  const STEPS = ['remember', 'explore', 'match', 'find', 'protein', 'ready'];
-  const STEP_NAMES = { remember: 'What do you remember?', explore: 'Explore the cell', match: 'Match the job', find: 'Find it in the cell', protein: 'Follow a protein', ready: 'Ready for Unit 3' };
+  const STEPS = ['phenomenon', 'model', 'investigate', 'explore', 'whatif', 'protein', 'revise'];
+  const STEP_NAMES = { phenomenon: 'A healing scrape', model: 'Your first model', investigate: 'Under the microscope', explore: 'Explore and find',
+    whatif: 'What if?', protein: 'Follow a protein', revise: 'Revise your model' };
+  const optionName = id => byId[id]?.name || tokenById[id]?.name || '';
 
-  const fresh = () => ({ v: 1, step: 'remember', memory: [], memoryChecked: false, firstLabels: {}, firstLabelsDone: false, confidence: 0,
-    explored: [], match: {}, find: {}, order: START_ORDER.slice(), orderChecked: false, finalLabels: {}, ready: {}, reflection: '', lastVisitedAt: 0 });
+  const fresh = () => ({ v: 1, step: 'phenomenon', scrapeDay: 0, daysSeen: [0], notices: [], wonders: [], ownQuestion: '',
+    initialModel: {}, initialDone: false, confidence: 0,
+    seen: {}, evidence: {}, claims: {},
+    explored: [], find: {},
+    whatif: {},
+    order: START_ORDER.slice(), orderChecked: false,
+    revisedModel: {}, revisedDone: false, answered: {}, ready: {}, reflection: '', lastVisitedAt: 0 });
 
   const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+  const pickList = (arr, allowed) => Array.isArray(arr) ? allowed.filter(id => arr.includes(id)) : [];
+  const cleanModel = m => { const out = {}; if (isObj(m)) for (const t of TOKENS) if (ZONES.some(z => z.id === m[t.id])) out[t.id] = m[t.id]; return out; };
   // Keep only well-formed saved values; anything unexpected is dropped, never trusted.
   function clean(x) {
     const s = fresh();
     if (!isObj(x) || x.v !== 1) return s;
     if (STEPS.includes(x.step)) s.step = x.step;
-    s.memory = Array.isArray(x.memory) ? MEMORY.map(m => m.id).filter(id => x.memory.includes(id)) : [];
-    s.memoryChecked = x.memoryChecked === true;
-    for (const k of ['firstLabels', 'finalLabels']) if (isObj(x[k])) for (const m of LABEL_MARKERS) if (LABEL_OPTIONS.includes(x[k][m])) s[k][m] = x[k][m];
-    s.firstLabelsDone = x.firstLabelsDone === true;
+    if (Number.isInteger(x.scrapeDay) && x.scrapeDay >= 0 && x.scrapeDay < SCRAPE_DAYS.length) s.scrapeDay = x.scrapeDay;
+    s.daysSeen = Array.isArray(x.daysSeen) ? SCRAPE_DAYS.map(d => d.day).filter(d => x.daysSeen.includes(d)) : [0];
+    if (!s.daysSeen.includes(0)) s.daysSeen.unshift(0);
+    s.notices = pickList(x.notices, NOTICES.map(n => n.id));
+    s.wonders = pickList(x.wonders, WONDERS.map(w => w.id));
+    s.ownQuestion = typeof x.ownQuestion === 'string' ? x.ownQuestion.slice(0, 160) : '';
+    s.initialModel = cleanModel(x.initialModel); s.initialDone = x.initialDone === true && modelPlaced(s.initialModel) === TOKENS.length;
     s.confidence = [1, 2, 3, 4].includes(x.confidence) ? x.confidence : 0;
-    s.explored = Array.isArray(x.explored) ? ORGANELLES.map(o => o.id).filter(id => x.explored.includes(id)) : [];
-    if (isObj(x.match)) for (const m of MATCH) if (byId[x.match[m.id]]) s.match[m.id] = x.match[m.id];
-    if (isObj(x.find)) for (const f of FIND) if (isObj(x.find[f.id])) {
-      const tries = Math.max(0, Math.min(99, Number(x.find[f.id].tries) | 0));
-      s.find[f.id] = { tries, found: x.find[f.id].found === true };
+    if (isObj(x.seen)) for (const c of CELLS) if (Array.isArray(x.seen[c.id])) s.seen[c.id] = pickList(x.seen[c.id], STAINS.map(t => t.id));
+    if (isObj(x.evidence)) for (const e of EVIDENCE) if (CELLS.some(c => c.id === x.evidence[e.id])) s.evidence[e.id] = x.evidence[e.id];
+    if (isObj(x.claims)) for (const c of CLAIMS) if (Number.isInteger(x.claims[c.id]) && x.claims[c.id] >= 0 && x.claims[c.id] < c.options.length) s.claims[c.id] = x.claims[c.id];
+    s.explored = pickList(x.explored, ORGANELLES.map(o => o.id));
+    if (isObj(x.find)) for (const f of FIND) if (isObj(x.find[f.id])) s.find[f.id] = { tries: Math.max(0, Math.min(99, Number(x.find[f.id].tries) | 0)), found: x.find[f.id].found === true };
+    if (isObj(x.whatif)) for (const w of WHATIF) if (isObj(x.whatif[w.id])) {
+      const p = x.whatif[w.id].prediction;
+      if (Number.isInteger(p) && p >= 0 && p < w.options.length) s.whatif[w.id] = { prediction: p, ran: x.whatif[w.id].ran === true };
     }
     if (Array.isArray(x.order) && x.order.length === CORRECT_ORDER.length && CORRECT_ORDER.every(id => x.order.includes(id))) s.order = x.order.slice();
     s.orderChecked = x.orderChecked === true && orderCorrect(s.order);
+    s.revisedModel = cleanModel(x.revisedModel); s.revisedDone = x.revisedDone === true && modelPlaced(s.revisedModel) === TOKENS.length;
+    if (isObj(x.answered)) for (const q of [...WONDERS.map(w => w.id), 'own']) if (['now', 'still'].includes(x.answered[q])) s.answered[q] = x.answered[q];
     if (isObj(x.ready)) for (const r of READY) if (r.options.includes(x.ready[r.id])) s.ready[r.id] = x.ready[r.id];
     s.reflection = typeof x.reflection === 'string' ? x.reflection.slice(0, 600) : '';
     s.lastVisitedAt = Number.isFinite(x.lastVisitedAt) ? x.lastVisitedAt : 0;
     return s;
   }
 
-  const memoryScore = sel => MEMORY.filter(m => m.animal === sel.includes(m.id)).length; // of 10
-  const labelScore = labels => LABEL_MARKERS.filter(m => labels[m] === m).length;       // of 5
-  const matchScore = ans => MATCH.filter(m => ans[m.id] === m.answer).length;            // of 8
-  const findDone = find => FIND.filter(f => find[f.id]?.found).length;                   // of 6
+  const findDone = find => FIND.filter(f => find[f.id]?.found).length;
   const orderCorrect = order => Array.isArray(order) && order.length === CORRECT_ORDER.length && order.every((id, i) => id === CORRECT_ORDER[i]);
-  const orderPlaced = order => order.filter((id, i) => id === CORRECT_ORDER[i]).length;   // of 6
-  const readyScore = ans => READY.filter(r => ans[r.id] === r.answer).length;            // of 4
+  const orderPlaced = order => order.filter((id, i) => id === CORRECT_ORDER[i]).length;
+  const readyScore = ans => READY.filter(r => ans[r.id] === r.answer).length;
+  const evidenceScore = ev => EVIDENCE.filter(e => ev[e.id] === e.answer).length;
+  const claimScore = cl => CLAIMS.filter(c => cl[c.id] === c.answer).length;
+  const whatifRan = w => WHATIF.filter(x => w[x.id]?.ran).length;
+  const whatifRight = w => WHATIF.filter(x => w[x.id]?.ran && w[x.id].prediction === x.answer).length;
+  const cellsSeen = seen => CELLS.filter(c => (seen[c.id] || []).some(t => t !== 'bright')).length;
+  const myQuestions = s => [...WONDERS.filter(w => s.wonders.includes(w.id)).map(w => ({ id: w.id, text: w.text })), ...(s.ownQuestion.trim() ? [{ id: 'own', text: s.ownQuestion.trim() }] : [])];
 
   // Which steps are complete (used by the page, the report and the dashboard).
   function stepsDone(s) {
+    const qs = myQuestions(s);
     return {
-      remember: s.memoryChecked && s.firstLabelsDone && s.confidence > 0,
-      explore: UNIT3.every(id => s.explored.includes(id)),
-      match: matchScore(s.match) === MATCH.length,
-      find: findDone(s.find) === FIND.length,
+      phenomenon: s.daysSeen.length === SCRAPE_DAYS.length && s.notices.length >= 2 && qs.length >= 1,
+      model: s.initialDone && s.confidence > 0,
+      investigate: cellsSeen(s.seen) === CELLS.length && evidenceScore(s.evidence) === EVIDENCE.length && claimScore(s.claims) === CLAIMS.length,
+      explore: UNIT3.every(id => s.explored.includes(id)) && findDone(s.find) === FIND.length,
+      whatif: whatifRan(s.whatif) === WHATIF.length,
       protein: s.orderChecked && orderCorrect(s.order),
-      ready: LABEL_MARKERS.every(m => s.finalLabels[m]) && READY.every(r => s.ready[r.id]) && s.reflection.trim().length >= 10
+      revise: s.revisedDone && qs.every(q => s.answered[q.id]) && READY.every(r => s.ready[r.id]) && s.reflection.trim().length >= 10
     };
   }
   function progress(s) {
     const done = stepsDone(s), n = STEPS.filter(k => done[k]).length;
-    const started = n > 0 || s.memory.length > 0 || s.explored.length > 0 || Object.keys(s.match).length > 0;
+    const started = n > 0 || s.notices.length > 0 || s.wonders.length > 0 || modelPlaced(s.initialModel) > 0 || s.daysSeen.length > 1;
     return { done, count: n, total: STEPS.length, started, complete: n === STEPS.length };
   }
 
-  const api = { ORGANELLES, byId, UNIT3, MEMORY, LABEL_MARKERS, LABEL_OPTIONS, optionName, MATCH, FIND, PROTEIN_STEPS, CORRECT_ORDER, START_ORDER,
-    READY, STEPS, STEP_NAMES, fresh, clean, memoryScore, labelScore, matchScore, findDone, orderCorrect, orderPlaced, readyScore, stepsDone, progress };
+  const api = { ORGANELLES, byId, UNIT3, SCRAPE_DAYS, NOTICES, WONDERS, ZONES, TOKENS, tokenById, tokenRight, modelScore, modelPlaced,
+    CELLS, STAINS, SIGNAL, OBSERVE, EVIDENCE, CLAIMS, FIND, WHATIF, PROTEIN_STEPS, CORRECT_ORDER, START_ORDER, READY, STEPS, STEP_NAMES,
+    optionName, fresh, clean, findDone, orderCorrect, orderPlaced, readyScore, evidenceScore, claimScore, whatifRan, whatifRight, cellsSeen,
+    myQuestions, stepsDone, progress };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.CellTourLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);

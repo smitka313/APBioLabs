@@ -134,3 +134,95 @@ html:has(> body > main .ct-steps){scroll-padding-top:calc(var(--bar-h,0px) + 6.5
 :focus-visible{outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.ct-route{transition:none !important}}
 @media print{.ct-steps,.ct-pager,.ct-top{display:none}}
+
+/* ---------- OpenSciEd-style steps ---------- */
+.ct-grid2{display:grid;gap:1rem}
+@media(min-width:860px){.ct-grid2{grid-template-columns:1fr 1fr}.ct-grid2 .ct-card{margin:0}}
+.ct-grid2{margin:0 0 1rem}
+.ct-scope-card svg{display:block;width:100%;height:auto;border-radius:12px}
+.ct-scrape{aspect-ratio:600/340}
+.ct-micro{aspect-ratio:600/400}
+.ct-sim{aspect-ratio:640/360}
+.ct-day-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .7rem;margin:.7rem 0 .2rem}
+.ct-day-row input[type=range]{flex:1 1 160px;min-height:44px;accent-color:var(--accent)}
+.ct-day-row .btn--sm{min-height:44px;min-width:44px}
+.ct-day-label{font-weight:800}
+.ct-scope-note{margin:.5rem 0 0}
+.ct-own-label{display:block;font-weight:700;margin:.6rem 0 .25rem}
+.ct-shell input[type=text]{width:100%;min-height:44px;padding:.4rem .6rem;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px}
+/* Question board: sticky notes */
+.ct-board{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.8rem}
+.ct-note{background:#fff3b0;color:#2b2a1d;border:1px solid #d8c86a;border-radius:4px;padding:.8rem .9rem;box-shadow:0 3px 8px rgb(0 0 0 / .18);transform:rotate(var(--tilt,0deg));font-weight:600;line-height:1.35}
+.ct-note--empty{background:var(--surface-2);color:var(--muted);border-style:dashed;box-shadow:none;transform:none;font-weight:500}
+.ct-note--revisit p{margin:0 0 .6rem}
+.ct-note .btn{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.ct-note{transform:none}}
+/* Model builder */
+.ct-tray{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 .8rem}
+.ct-token{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.25rem .7rem .25rem .35rem;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:600 .9rem/1.2 var(--f-body);cursor:grab;touch-action:none}
+.ct-token svg{width:40px;height:30px;background:#f6e2c6;border-radius:8px;flex:none}
+.ct-token[aria-pressed=true]{border:2px solid var(--accent);background:var(--accent-soft);font-weight:800}
+.ct-token.is-placed{opacity:.75}
+.ct-token-where{font-size:.78rem;color:var(--ok);font-weight:800}
+.ct-model-art{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r,14px);padding:clamp(4px,1.2vw,12px)}
+.ct-model-svg{display:block;width:100%;height:auto;aspect-ratio:640/400;font-family:var(--f-body)}
+.ct-model-svg.is-compact{aspect-ratio:480/550}
+.is-compact .ct-placed-label{font-size:16px;stroke-width:4px}
+.is-compact .ct-placed-label--bin{font-size:15px}
+.is-compact .ct-zone-label{font-size:18px}
+.is-compact .ct-mark{font-size:24px}
+.ct-zone{cursor:pointer}
+.ct-zone:focus{outline:none}
+.ct-zone:focus-visible > :first-child{stroke:var(--ink);stroke-width:4;stroke-dasharray:6 4}
+.ct-zone-cyto{fill:#f6e2c6;stroke:none}
+.ct-zone-edge{fill:none;stroke:#9a6235;stroke-width:22;stroke-opacity:.85}
+.ct-zone-near{fill:#ead9f4;stroke:#9b84c6;stroke-width:2;stroke-dasharray:6 5}
+.ct-zone-center{fill:#d9c9ef;stroke:#6d55a8;stroke-width:2.5;stroke-dasharray:6 5}
+.ct-zone-none{fill:var(--surface);stroke:var(--muted);stroke-width:2.5;stroke-dasharray:8 6}
+.has-pick .ct-zone-near,.has-pick .ct-zone-center,.has-pick .ct-zone-none{stroke:var(--accent);stroke-width:3.5}
+.has-pick .ct-zone-edge{stroke:var(--accent);stroke-opacity:1}
+.ct-zone-label{fill:#4b3b2c;font-size:15px;font-weight:700;pointer-events:none}
+.ct-zone-none + .ct-zone-label,.ct-zone[data-zone=none] .ct-zone-label{fill:var(--ink)}
+.ct-placed{pointer-events:none}
+.ct-placed-label{fill:#2b2118;font-size:12.5px;font-weight:700;paint-order:stroke;stroke:#fdf6ec;stroke-width:3.5px}
+.ct-placed-label--bin{fill:var(--ink);stroke:var(--surface);font-size:12px}
+.ct-mark{font-size:20px;font-weight:900;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.ct-mark.is-good{fill:#1f7a3d}
+.ct-mark.is-bad{fill:#b42318}
+.ct-ghost{position:fixed;z-index:100;width:60px;height:44px;margin:-22px 0 0 -30px;pointer-events:none;background:#f6e2c6;border:2px solid var(--accent);border-radius:10px;box-shadow:0 6px 16px rgb(0 0 0 / .3)}
+.ct-ghost svg{width:100%;height:100%}
+/* Segmented buttons */
+.ct-seg{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .7rem}
+.ct-seg .btn{min-height:44px}
+.ct-seg .btn[aria-pressed=true]{border:2px solid var(--accent);background:var(--accent-soft);font-weight:800}
+.ct-seg .btn[aria-pressed=true]::before{content:"● "}
+/* Microscope */
+.ct-scope{display:grid;gap:1rem;align-items:start;margin:0 0 1rem}
+@media(min-width:960px){.ct-scope{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.ct-scope .ct-card{margin:0}}
+.ct-obs{border-collapse:collapse;width:100%;font-size:.88rem}
+.ct-obs th,.ct-obs td{border:1px solid var(--line);padding:.35rem .45rem;text-align:left;vertical-align:top}
+.ct-obs thead th{background:var(--surface-2)}
+/* What if */
+.ct-whatif{display:grid;gap:1rem;align-items:start}
+@media(min-width:960px){.ct-whatif{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.ct-whatif .ct-card{margin:0}}
+.ct-sim-bg{fill:var(--surface-2)}
+.ct-sim-text{fill:var(--ink);font-size:16px}
+.ct-sim-label{fill:var(--ink);font-size:15px;font-weight:700}
+.ct-sim-big{fill:var(--ink);font-size:24px;font-weight:800}
+.ct-sim-small{fill:var(--ink);font-size:14px;font-weight:700;paint-order:stroke;stroke:var(--surface-2);stroke-width:3px}
+.ct-meter-bg{fill:var(--surface);stroke:var(--line)}
+.ct-meter{fill:var(--accent)}
+.ct-off-dot{fill:#b42318;stroke:#fff;stroke-width:2}
+.ct-off-x{fill:#fff;font-size:18px;font-weight:900}
+.ct-damage{fill:#ffcf33;stroke:#8a5a00;stroke-width:1.5}
+.ct-receptor-on{stroke:#e0b52f}
+.ct-model-notes{margin:0 0 1rem}
+.ct-model-notes summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+/* Phones: each part of the comparison becomes a small card instead of a four-column table. */
+@media (max-width:560px){
+  .ct-compare-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .ct-compare-table,.ct-compare-table tbody,.ct-compare-table tr,.ct-compare-table th,.ct-compare-table td{display:block;width:auto}
+  .ct-compare-table tr{border:1px solid var(--line);border-radius:10px;padding:.4rem .6rem;margin:0 0 .5rem}
+  .ct-compare-table th,.ct-compare-table td{border:0;padding:.1rem 0}
+  .ct-compare-table td::before{content:attr(data-label) ": ";font-weight:700;color:var(--muted)}
+}

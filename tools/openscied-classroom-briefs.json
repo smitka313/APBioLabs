@@ -139,15 +139,15 @@
     "title": "Cell Tour: Inside an Animal Cell",
     "unit": 3,
     "lesson": "Before Lesson 1 warm-up",
-    "time": "25–30 min",
+    "time": "40–50 min",
     "question": "What are the main parts of an animal cell, what does each do, and which will matter in this unit?",
     "plan": [
-      "Start with What do you remember: sort the parts, label the cell, and rate confidence. No grades.",
-      "Explore the drawing, then match each job and find each part. Open all eight parts marked Unit 3.",
-      "Order the protein path, relabel the cell, and answer the four looking-ahead questions."
+      "Watch the scrape heal, record what you notice, and add questions to the board. Build a first cell model. No grades.",
+      "Stain three cells under the microscope and use the evidence. Explore the eight Unit 3 parts and find each one.",
+      "Predict and run four what-if changes, order the protein path, then revise your model and revisit your questions."
     ],
-    "turnIn": "Submit the report with first and final labels, the protein path, and the reflection.",
-    "fallback": "Without a device, use a printed cell diagram. Students label it before and after a short review, then order the six protein-path steps on paper."
+    "turnIn": "Submit the report with first and revised models, microscope evidence, what-if results, and the reflection.",
+    "fallback": "Without a device, students draw a cell model before and after a short review with a printed cell diagram, then order the six protein-path steps on paper."
   },
   {
     "id": "openscied-b3-cancer-rates",

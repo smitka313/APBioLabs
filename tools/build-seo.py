@@ -95,7 +95,7 @@ def page_specs():
                                               'Explore real cancer data in a free OpenSciEd B.3 Lesson 1 companion. Sort and filter rates, compare populations, test predictions, and explain what the data can and cannot tell us.',
                                               'Cancer Rates Data Dive'),
         'openscied-b3-cell-tour.html': ('Animal Cell Organelles Warm-Up — OpenSciEd Biology B.3 | Lab Bench',
-                                           'Free interactive animal cell review for high school biology: recall organelles, explore what each does and where it is, then follow a protein from DNA to the cell surface.',
+                                           'Interactive animal cell warm-up for high school biology: watch a scrape heal, model a cell, stain cells under a microscope, test what-if changes, and revise.',
                                            'Cell Tour: Inside an Animal Cell'),
         'openscied-b3-screening.html': ('Cancer Screening Design Lab — OpenSciEd Biology B.3 | Lab Bench',
                                            'Place an ultrasound machine and trained staff, then compare patient journeys, clinic costs, and access in a fictional district.',

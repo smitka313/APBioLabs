@@ -1,80 +1,87 @@
-/* Cell Tour content and scoring: every answer exists, the content is accurate for an animal cell,
-   scoring is right, and saved data is cleaned rather than trusted. Run: node --test tests/openscied-b3-cell-tour-logic.test.js */
+/* Cell Tour content and scoring: answer keys point at real content, the science is right for an animal cell,
+   scoring and completion are right, and saved data is cleaned rather than trusted.
+   Run: node --test tests/openscied-b3-cell-tour-logic.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const L = require('../openscied-b3-cell-tour-logic.js');
 
-test('every answer key points at a real part, with no duplicate ids', () => {
-  const ids = L.ORGANELLES.map(o => o.id);
-  assert.equal(new Set(ids).size, ids.length);
-  for (const m of L.MATCH) assert.ok(L.byId[m.answer], m.id);
+test('every answer key points at real content, with no duplicate ids', () => {
+  for (const list of [L.ORGANELLES, L.TOKENS, L.NOTICES, L.WONDERS, L.CELLS, L.STAINS, L.EVIDENCE, L.CLAIMS, L.FIND, L.WHATIF, L.READY]) {
+    const ids = list.map(x => x.id); assert.equal(new Set(ids).size, ids.length);
+  }
   for (const f of L.FIND) assert.ok(L.byId[f.answer], f.id);
-  for (const r of L.READY) { assert.ok(r.options.includes(r.answer), r.id); for (const o of r.options) assert.ok(L.byId[o], o); }
-  for (const m of L.LABEL_MARKERS) assert.ok(L.LABEL_OPTIONS.includes(m), m);
-  for (const p of L.PROTEIN_STEPS) assert.ok(L.byId[p.at], p.id);
+  for (const e of L.EVIDENCE) { assert.ok(L.CELLS.some(c => c.id === e.answer)); assert.ok(L.STAINS.some(s => s.id === e.stain)); }
+  for (const c of L.CLAIMS) assert.ok(c.answer >= 0 && c.answer < c.options.length, c.id);
+  for (const w of L.WHATIF) assert.ok(w.answer >= 0 && w.answer < w.options.length && L.byId[w.part], w.id);
+  for (const r of L.READY) { assert.ok(r.options.includes(r.answer)); for (const o of r.options) assert.ok(L.byId[o], o); }
+  for (const t of L.TOKENS) for (const z of t.accept) assert.ok(L.ZONES.some(x => x.id === z), t.id);
 });
 
-test('animal-cell facts: no cell wall, chloroplast or large central vacuole; centrosomes and 8 Unit 3 parts', () => {
-  const memory = Object.fromEntries(L.MEMORY.map(m => [m.id, m.animal]));
-  assert.equal(memory['cell-wall'], false);
-  assert.equal(memory.chloroplast, false);
-  assert.equal(memory['central-vacuole'], false);
-  assert.equal(memory.centrosome, true);
-  assert.equal(L.ORGANELLES.some(o => /chloroplast|cell wall/i.test(o.name)), false, 'no plant-only parts are drawn');
+test('animal-cell model: plant-only parts belong outside, and each organelle has the right place', () => {
+  assert.deepEqual(L.TOKENS.filter(t => t.accept.includes('none')).map(t => t.id).sort(), ['cell-wall', 'central-vacuole', 'chloroplast']);
+  assert.deepEqual(L.tokenById.nucleus.accept, ['center']);
+  assert.deepEqual(L.tokenById.membrane.accept, ['edge']);
+  assert.ok(L.tokenById['rough-er'].accept.includes('near'));
+  assert.ok(L.tokenById.centrosome.accept.includes('near'));
+  assert.ok(L.tokenById.mitochondrion.accept.includes('cyto') && !L.tokenById.mitochondrion.accept.includes('center'));
   assert.deepEqual(L.UNIT3.slice().sort(), ['centrosome', 'cytoskeleton', 'golgi', 'membrane', 'mitochondrion', 'nucleus', 'ribosome', 'rough-er']);
-  assert.match(L.byId.membrane.where, /no cell wall/i);
 });
 
-test('the protein path runs nucleus → pore → rough ER → vesicle → Golgi → membrane, and the start order is fully scrambled', () => {
-  assert.deepEqual(L.PROTEIN_STEPS.map(p => p.at), ['nucleus', 'nucleus', 'rough-er', 'vesicle', 'golgi', 'membrane']);
-  assert.equal(L.orderPlaced(L.START_ORDER), 0, 'no step starts in its correct place');
-  assert.equal(L.orderCorrect(L.CORRECT_ORDER), true);
-  assert.equal(L.orderCorrect(L.START_ORDER), false);
+test('the scrape heals: the gap only shrinks and closes on the last day; dividing rises then falls', () => {
+  const d = L.SCRAPE_DAYS;
+  for (let i = 1; i < d.length; i++) assert.ok(d[i].gap < d[i - 1].gap, 'gap shrinks on day ' + i);
+  assert.equal(d.at(-1).gap, 0);
+  assert.equal(d[0].dividing, 0);
+  assert.ok(Math.max(...d.map(x => x.dividing)) > d.at(-1).dividing, 'division slows once the gap closes');
 });
 
-test('scores are counted against hand-checked answers', () => {
-  assert.equal(L.memoryScore(['nucleus', 'membrane', 'mitochondrion', 'ribosome', 'golgi', 'er', 'centrosome']), 10);
-  assert.equal(L.memoryScore([]), 3, 'leaving everything unchosen still gets the three plant-only parts right');
-  assert.equal(L.memoryScore(['cell-wall']), 2);
-  assert.equal(L.labelScore({ nucleus: 'nucleus', mitochondrion: 'golgi', 'rough-er': 'rough-er' }), 2);
-  assert.equal(L.matchScore(Object.fromEntries(L.MATCH.map(m => [m.id, m.answer]))), 8);
-  assert.equal(L.readyScore({ r1: 'nucleus', r2: 'ribosome' }), 1);
+test('microscope data match the claims: most ER in pancreas, most mitochondria in muscle, spindle only when dividing', () => {
+  const most = stain => Object.entries(L.SIGNAL).sort((a, b) => b[1][stain] - a[1][stain])[0][0];
+  assert.equal(most('er'), 'pancreas'); assert.equal(most('mito'), 'muscle'); assert.equal(most('tubule'), 'dividing');
+  for (const e of L.EVIDENCE) assert.equal(most(e.stain), e.answer, e.id + ' answer matches the stain signal');
+  assert.match(L.OBSERVE.dividing.tubule, /spindle/); assert.doesNotMatch(L.OBSERVE.muscle.tubule, /spindle/);
 });
 
-test('a finished save is complete; an empty save is not started', () => {
+test('what-if outcomes are the accurate ones', () => {
+  const ans = Object.fromEntries(L.WHATIF.map(w => [w.id, w.options[w.answer]]));
+  assert.match(ans.ribosome, /No new proteins/); assert.match(ans.centrosome, /unevenly/);
+  assert.match(ans.mitochondrion, /ATP/); assert.match(ans.receptor, /keeps dividing/);
+});
+
+test('scores and steps: a full save is complete; protein order starts fully scrambled', () => {
+  assert.equal(L.orderPlaced(L.START_ORDER), 0);
+  const right = Object.fromEntries(L.TOKENS.map(t => [t.id, t.accept[0]]));
+  assert.equal(L.modelScore(right), 11);
+  assert.equal(L.modelScore({ nucleus: 'cyto', chloroplast: 'cyto' }), 0);
   const s = L.fresh();
   assert.equal(L.progress(s).started, false);
-  Object.assign(s, { memory: ['nucleus'], memoryChecked: true, confidence: 3, firstLabelsDone: true, explored: L.UNIT3.slice(),
-    match: Object.fromEntries(L.MATCH.map(m => [m.id, m.answer])), find: Object.fromEntries(L.FIND.map(f => [f.id, { tries: 1, found: true }])),
-    order: L.CORRECT_ORDER.slice(), orderChecked: true, finalLabels: Object.fromEntries(L.LABEL_MARKERS.map(m => [m, m])),
-    ready: Object.fromEntries(L.READY.map(r => [r.id, r.answer])), reflection: 'The nucleus, because DNA mutations matter.' });
-  for (const m of L.LABEL_MARKERS) s.firstLabels[m] = m;
+  Object.assign(s, { daysSeen: [0, 1, 2, 3, 4], notices: ['n1', 'n2'], wonders: ['w1'], initialModel: { ...right, nucleus: 'cyto' }, initialDone: true, confidence: 2,
+    seen: { pancreas: ['er'], muscle: ['mito'], dividing: ['tubule'] }, evidence: Object.fromEntries(L.EVIDENCE.map(e => [e.id, e.answer])),
+    claims: Object.fromEntries(L.CLAIMS.map(c => [c.id, c.answer])), explored: L.UNIT3.slice(), find: Object.fromEntries(L.FIND.map(f => [f.id, { tries: 1, found: true }])),
+    whatif: Object.fromEntries(L.WHATIF.map(w => [w.id, { prediction: 0, ran: true }])), order: L.CORRECT_ORDER.slice(), orderChecked: true,
+    revisedModel: right, revisedDone: true, answered: { w1: 'now' }, ready: Object.fromEntries(L.READY.map(r => [r.id, r.answer])), reflection: 'The nucleus, because DNA mutations matter.' });
   const p = L.progress(s);
-  assert.equal(p.count, 6); assert.equal(p.complete, true);
-  s.reflection = 'short';
-  assert.equal(L.progress(s).done.ready, false, 'a one-word reflection does not finish the last step');
+  assert.equal(p.count, 7); assert.equal(p.complete, true);
+  assert.equal(L.modelScore(s.initialModel), 10);
+  assert.equal(L.whatifRight(s.whatif), 2, 'two of the four answers are option 0');
+  s.seen = { pancreas: ['bright'] };
+  assert.equal(L.stepsDone(s).investigate, false, 'looking without a stain does not count');
+  s.ownQuestion = 'Why do scabs itch?';
+  assert.equal(L.stepsDone(s).revise, false, 'a new own question must also be marked at the end');
 });
 
-test('saved data is cleaned: bad values are dropped and a checked order must really be correct', () => {
-  const dirty = { v: 1, step: 'nowhere', memory: ['nucleus', 'bogus'], memoryChecked: 'yes', confidence: 9, explored: ['golgi', 42],
-    match: { m1: 'ribosome', m2: 'not-a-part' }, find: { f1: { tries: 1e9, found: true }, f9: { found: true } },
-    order: ['p1', 'p1', 'p2', 'p3', 'p4', 'p5'], orderChecked: true, finalLabels: { nucleus: '<script>' }, ready: { r1: 'golgi', r2: 'xx' },
-    reflection: 'x'.repeat(900), lastVisitedAt: 'soon' };
-  const s = L.clean(dirty);
-  assert.equal(s.step, 'remember');
-  assert.deepEqual(s.memory, ['nucleus']);
-  assert.equal(s.memoryChecked, false);
-  assert.equal(s.confidence, 0);
-  assert.deepEqual(s.explored, ['golgi']);
-  assert.deepEqual(s.match, { m1: 'ribosome' });
-  assert.deepEqual(s.find, { f1: { tries: 99, found: true } });
-  assert.deepEqual(s.order, L.START_ORDER, 'an order with a duplicate step is rejected');
-  assert.equal(s.orderChecked, false);
-  assert.deepEqual(s.finalLabels, {});
-  assert.deepEqual(s.ready, { r1: 'golgi' });
-  assert.equal(s.reflection.length, 600);
-  assert.equal(s.lastVisitedAt, 0);
-  assert.deepEqual(L.clean(null), L.fresh());
-  assert.deepEqual(L.clean({ v: 2 }), L.fresh());
-  assert.equal(L.clean({ v: 1, order: L.START_ORDER, orderChecked: true }).orderChecked, false, 'checked is dropped when the order is wrong');
+test('saved data is cleaned: bad values are dropped and a model only counts as done when complete', () => {
+  const s = L.clean({ v: 1, step: 'nowhere', scrapeDay: 9, daysSeen: [3, 77], notices: ['n1', 'x'], wonders: 'w1', ownQuestion: 'q'.repeat(300),
+    initialModel: { nucleus: 'center', bogus: 'edge', golgi: 'moon' }, initialDone: true, confidence: 7,
+    seen: { pancreas: ['er', 'uv'], liver: ['dna'] }, evidence: { e1: 'liver', e2: 'muscle' }, claims: { c1: 5, c2: 1 },
+    whatif: { ribosome: { prediction: 9, ran: true }, receptor: { prediction: 1, ran: true } }, order: ['p1', 'p1', 'p2', 'p3', 'p4', 'p5'], orderChecked: true,
+    answered: { w1: 'now', w9: 'still', own: 'maybe' }, reflection: 7, lastVisitedAt: 'x' });
+  assert.equal(s.step, 'phenomenon'); assert.equal(s.scrapeDay, 0); assert.deepEqual(s.daysSeen, [0, 3]);
+  assert.deepEqual(s.notices, ['n1']); assert.deepEqual(s.wonders, []); assert.equal(s.ownQuestion.length, 160);
+  assert.deepEqual(s.initialModel, { nucleus: 'center' }); assert.equal(s.initialDone, false); assert.equal(s.confidence, 0);
+  assert.deepEqual(s.seen, { pancreas: ['er'] }); assert.deepEqual(s.evidence, { e2: 'muscle' }); assert.deepEqual(s.claims, { c2: 1 });
+  assert.deepEqual(s.whatif, { receptor: { prediction: 1, ran: true } });
+  assert.deepEqual(s.order, L.START_ORDER); assert.equal(s.orderChecked, false);
+  assert.deepEqual(s.answered, { w1: 'now' }); assert.equal(s.reflection, ''); assert.equal(s.lastVisitedAt, 0);
+  assert.deepEqual(L.clean(null), L.fresh()); assert.deepEqual(L.clean({ v: 2 }), L.fresh());
 });
