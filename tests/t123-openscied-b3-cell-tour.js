@@ -79,6 +79,10 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
     for (const c of L.CLAIMS) await p.locator(`#ct-${c.id}-${c.answer}`).check();
     T.ok(await p.locator('.ct-step-btn[data-step=investigate].is-done').count() === 1, 'step 3 is done');
 
+    const shownOrder = () => p.evaluate(() => ['e1', 'c1'].map(id => [...document.querySelectorAll(`input[name="ct-${id}"]`)].map(x => x.value)));
+    const seed = await p.evaluate(() => window.Lab?.identity?.seed?.seed ?? 0), order1 = await shownOrder();
+    T.ok(JSON.stringify(order1[0]) === JSON.stringify(L.choiceOrder(seed, 'e1', 3).map(i => L.CELLS[i].id)) && JSON.stringify(order1[1]) === JSON.stringify(L.choiceOrder(seed, 'c1', 3).map(String))
+      && JSON.stringify(order1[0]) !== JSON.stringify(L.CELLS.map(c => c.id)) && JSON.stringify(order1[1]) !== '["0","1","2"]', 'answer choices are shuffled for this student (' + order1.map(o => o.join(',')).join(' | ') + ')');
     // 4. Explore and find.
     await p.locator('.ct-step-btn[data-step=explore]').click();
     for (const id of L.UNIT3) await p.locator(`#ct-part-list [data-id="${id}"]`).click();
@@ -180,6 +184,9 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
     await p.reload(); await p.waitForTimeout(500);
     T.ok(JSON.stringify(await p.locator('#model .ct-token').evaluateAll(b => b.map(x => x.dataset.token))) === JSON.stringify(order), 'the tray order is the same after a reload');
     T.ok((await p.locator('#ct-progress').textContent()) === '7 of 7 steps complete', 'progress survives a reload');
+    await p.evaluate(() => { location.hash = 'investigate'; }); await p.waitForTimeout(200);
+    T.ok(JSON.stringify(await shownOrder()) === JSON.stringify(order1), 'the shuffled choice order is the same after a reload');
+    await p.evaluate(() => { location.hash = 'revise'; }); await p.waitForTimeout(200);
     T.ok((await p.locator('#bench-save-receipt').textContent()) === 'Saved to this browser', 'the header confirms the save');
     await p.getByRole('button', { name: 'Preview report' }).click(); await p.waitForTimeout(300);
     T.ok(await p.locator('#ct-revision-reason').inputValue() === 'I moved the nucleus after comparing the DNA stain and the model.', 'revision evidence survives reload');
@@ -213,11 +220,12 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
       await stub(pg); await pg.goto(server.url + 'nonexistent-seed.html'); await pg.addScriptTag({ url: server.url + 'openscied-save-session.js' });
       await pg.evaluate(v => { const K = 'aplab:openscied:b3-cell-tour:v1'; OpenSciEdSaveSession.open(localStorage, 'b3-cell-tour', [K]).write(K, v); }, JSON.stringify(COMPLETE));
       await pg.goto(server.url + PAGE); await pg.waitForTimeout(400);
-      let over = false, small = 0;
+      let over = false, small = 0, squeezed = 0;
       for (const step of L.STEPS) {
         await pg.evaluate(s => { location.hash = s; }, step); await pg.waitForTimeout(250);
         over = over || await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
         small += await pg.evaluate(() => [...document.querySelectorAll('#ct-main button, #ct-main select, #ct-main input')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 24 && e.type !== 'radio').length);
+        squeezed += await pg.evaluate(() => [...document.querySelectorAll('.ct-q-opt input')].filter(e => e.offsetParent && Math.round(e.getBoundingClientRect().width) !== 20).length);
       }
       T.ok(!over, `no sideways scroll on any step at ${width} px ${dark ? 'dark' : 'light'}`);
       if (width >= 1366) T.ok(await pg.evaluate(() => { const ol = document.querySelector('.ct-steps ol'); return ol.scrollWidth <= ol.clientWidth + 1; }), `all seven step buttons fit at ${width} px`);
@@ -228,6 +236,7 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
         T.ok(/Changes tested: 4 of 4/.test(await pg.locator('#ct-whatif-count').textContent()), 'the changes-tested count updates when the animated run finishes');
       }
       T.ok(small === 0, `all controls are at least 24 px tall at ${width} px`);
+      T.ok(squeezed === 0, `every answer radio is full size at ${width} px, even beside a long answer`);
       if (AXE && (width === 375 || width === 1366)) {
         await pg.addScriptTag({ content: fs.readFileSync(AXE, 'utf8') });
         for (const step of ['phenomenon', 'model', 'investigate', 'explore', 'whatif', 'protein', 'revise']) {

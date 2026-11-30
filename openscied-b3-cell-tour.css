@@ -124,7 +124,7 @@ html:has(> body > main .ct-steps){scroll-padding-top:calc(var(--bar-h,0px) + 6.5
 .ct-q{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;margin:0 0 .8rem}
 .ct-q legend{font-weight:800;padding:0 .3rem}
 .ct-q-opt{display:flex;align-items:center;gap:.5rem;min-height:44px;padding:0 .2rem}
-.ct-q-opt input{width:20px;height:20px}
+.ct-q-opt input{width:20px;height:20px;flex:none;margin:0} /* flex:none: a wrapped answer must not squeeze its radio */
 .ct-shell textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.6rem}
 .ct-compare{margin-top:1rem}
 .ct-compare-score{font-weight:800;margin:0 0 .5rem}
