@@ -15,8 +15,12 @@
   const name = id => L.optionName(id);
 
   /* ---------- saved work ---------- */
+  // Teacher preview (?preview=teacher, linked from the teacher guide): every step is open, nothing is read from or
+  // written to this browser's saved work, and the report is off, so a preview never mixes with a student's work.
+  const preview = new URLSearchParams(location.search).get('preview') === 'teacher';
+  const open = k => preview || L.stepUnlocked(s, k);
   let s = L.fresh(), session = null, recovery = false;
-  try {
+  if (!preview) try {
     session = api.open(localStorage, 'b3-cell-tour', [KEY], undefined, { routeMetadata: ['step', 'lastVisitedAt'] });
     const raw = session.read(KEY);
     if (raw !== null) s = L.clean(JSON.parse(raw));
@@ -28,8 +32,9 @@
     s.reached = L.reachedIndex(s); // remember the furthest step opened
     const p = L.progress(s);
     const out = { ...s, doneSteps: L.STEPS.filter(k => p.done[k]) }; // read by the dashboard
-    const r = !recovery && session?.write(KEY, JSON.stringify(out));
-    $('save').textContent = r?.ok ? 'Progress stays in this browser unless you choose to download a report.'
+    const r = !preview && !recovery && session?.write(KEY, JSON.stringify(out));
+    $('save').textContent = preview ? 'Teacher preview: nothing is saved, and reports are off.'
+      : r?.ok ? 'Progress stays in this browser unless you choose to download a report.'
       : 'This tab can’t save over work on this device. Use Preview report to keep a copy.';
     if (r?.ok) student();
     renderSteps();
@@ -749,19 +754,19 @@
       list.replaceChildren();
       L.STEPS.forEach(k => {
         const li = el('li'), b = el('button', { type: 'button', class: 'ct-step-btn', 'data-step': k });
-        b.addEventListener('click', () => { if (L.stepUnlocked(s, k)) go(k, true); else { say(lockText(k)); showNeeds(lockText(k)); } });
+        b.addEventListener('click', () => { if (open(k)) go(k, true); else { say(lockText(k)); showNeeds(lockText(k)); } });
         li.append(b); list.append(li);
       });
     }
     L.STEPS.forEach((k, i) => {
-      const b = list.children[i].firstChild, open = L.stepUnlocked(s, k);
-      b.className = 'ct-step-btn' + (p.done[k] ? ' is-done' : '') + (open ? '' : ' is-locked');
+      const b = list.children[i].firstChild, isOpen = open(k);
+      b.className = 'ct-step-btn' + (p.done[k] ? ' is-done' : '') + (isOpen ? '' : ' is-locked');
       if (s.step === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-      if (open) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
-      b.title = open ? '' : lockText(k);
-      b.replaceChildren(el('span', { class: 'ct-step-n', 'aria-hidden': 'true' }, p.done[k] ? '✓' : open ? String(i + 1) : '🔒'), el('span', {}, L.STEP_NAMES[k]));
+      if (isOpen) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
+      b.title = isOpen ? '' : lockText(k);
+      b.replaceChildren(el('span', { class: 'ct-step-n', 'aria-hidden': 'true' }, p.done[k] ? '✓' : isOpen ? String(i + 1) : '🔒'), el('span', {}, L.STEP_NAMES[k]));
       if (p.done[k]) b.append(el('span', { class: 'sr-only' }, ' (done)'));
-      else if (!open) b.append(el('span', { class: 'sr-only' }, ' (locked)'));
+      else if (!isOpen) b.append(el('span', { class: 'sr-only' }, ' (locked)'));
     });
     $('progress').textContent = `${p.count} of ${L.STEPS.length} steps complete`;
     renderNeeds();
@@ -770,14 +775,14 @@
   // Under the Next button: what is left before the next step opens.
   function renderNeeds() {
     const i = L.STEPS.indexOf(s.step), hint = $('pager-hint');
-    if (i === L.STEPS.length - 1 || L.stepsDone(s)[s.step]) { hint.hidden = true; hint.textContent = ''; return; }
+    if (preview || i === L.STEPS.length - 1 || L.stepsDone(s)[s.step]) { hint.hidden = true; hint.textContent = ''; return; }
     hint.hidden = false;
     hint.textContent = `To open Step ${i + 2}, finish this step. Still to do: ${L.stepNeeds(s, s.step).join('; ')}.`;
   }
   function showNeeds(text) { const hint = $('pager-hint'); hint.hidden = false; hint.textContent = text; }
   function go(step, focus) {
     if (!L.STEPS.includes(step)) step = 'phenomenon';
-    if (!L.stepUnlocked(s, step)) { const asked = step; step = L.STEPS[L.reachedIndex(s)]; if (focus) say(lockText(asked)); }
+    if (!open(step)) { const asked = step; step = L.STEPS[L.reachedIndex(s)]; if (focus) say(lockText(asked)); }
     clearInterval(playTimer); cancelAnimationFrame(simFrame);
     if (s.step !== step) $('status').textContent = '';
     s.step = step;
@@ -798,7 +803,7 @@
   $('back').addEventListener('click', () => go(L.STEPS[Math.max(0, L.STEPS.indexOf(s.step) - 1)], true));
   $('next').addEventListener('click', () => {
     const next = L.STEPS[Math.min(L.STEPS.length - 1, L.STEPS.indexOf(s.step) + 1)];
-    if (L.stepUnlocked(s, next)) go(next, true); else { say(lockText(next)); renderNeeds(); $('pager-hint').focus?.(); }
+    if (open(next)) go(next, true); else { say(lockText(next)); renderNeeds(); $('pager-hint').focus?.(); }
   });
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (L.STEPS.includes(h) && h !== s.step) go(h, true); });
 
@@ -840,7 +845,9 @@
       ]
     };
   }
-  window.OpenSciEdSubmission?.mount({ target: '#ct-report', filename: 'cell-tour', collect: collectReport });
+  if (preview) $('report')?.append(el('p', { class: 'ct-hint' }, 'Reports are off in teacher preview, so a preview cannot be handed in as student work.'));
+  else window.OpenSciEdSubmission?.mount({ target: '#ct-report', filename: 'cell-tour', collect: collectReport });
+  if (preview) { const note = el('p', { class: 'ct-preview-banner', role: 'note' }); note.append(el('strong', {}, 'Teacher preview: '), document.createTextNode('all steps open, nothing saved.')); document.querySelector('.ct-steps')?.append(note); document.documentElement.classList.add('ct-previewing'); }
 
   /* ---------- start ---------- */
   drawCell();

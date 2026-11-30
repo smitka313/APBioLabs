@@ -177,6 +177,21 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
     T.ok(errs.length === 0, 'no page errors (' + errs.join('; ') + ')');
     await ctx.close();
 
+    // Teacher preview: every step open, nothing saved, report off.
+    {
+      const tc = await T.ctxFor(browser, { width: 1366, height: 900, reduced: true }), tp = await tc.newPage();
+      await stub(tp); await tp.goto(server.url + PAGE + '?preview=teacher#whatif'); await tp.waitForTimeout(400);
+      T.ok(!(await tp.locator('#whatif').isHidden()) && /Teacher preview: all steps open, nothing saved/.test(await tp.locator('.ct-preview-banner').textContent()), 'teacher preview opens a later step directly and says it is a preview');
+      await tp.locator('.ct-step-btn[data-step=revise]').click(); await tp.locator('#ct-signal-toggle').count();
+      T.ok(!(await tp.locator('#revise').isHidden()) && await tp.locator('.ct-step-btn.is-locked').count() === 0, 'every step tab is open in teacher preview');
+      await tp.locator('.ct-step-btn[data-step=phenomenon]').click(); await tp.locator('#ct-notices .ct-chip').first().click();
+      T.ok(await tp.evaluate(() => Object.keys(localStorage).filter(k => k.includes('b3-cell-tour') && !k.startsWith('aplab:pref:')).length === 0), 'teacher preview saves nothing to this browser');
+      T.ok(/Reports are off in teacher preview/.test(await tp.locator('#ct-report').textContent()) && await tp.getByRole('button', { name: 'Preview report' }).count() === 0, 'the report is off in teacher preview');
+      const guide = fs.readFileSync(require('path').join(__dirname, '..', 'openscied-teacher-guide.html'), 'utf8');
+      T.ok(guide.includes('href="openscied-b3-cell-tour.html?preview=teacher"'), 'the teacher guide links to the teacher preview');
+      await tc.close();
+    }
+
     // Layout and accessibility.
     for (const [width, dark] of [[375, true], [768, false], [1366, false], [1920, true]]) {
       const c = await T.ctxFor(browser, { width, height: 900, dark }), pg = await c.newPage();

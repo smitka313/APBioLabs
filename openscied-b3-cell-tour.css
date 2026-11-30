@@ -286,3 +286,5 @@ html:has(> body > main .ct-steps){scroll-padding-top:calc(var(--bar-h,0px) + 6.5
 #ct-obs{width:100%;table-layout:fixed}
 #ct-obs th,#ct-obs td{overflow-wrap:anywhere;hyphens:auto}
 @media (max-width:480px){#ct-obs{font-size:.8rem}#ct-obs th,#ct-obs td{padding:.3rem .25rem}}
+.ct-preview-banner{margin:.4rem 0 0;padding:.3rem .7rem;border:2px solid var(--accent);border-radius:8px;background:var(--accent-soft);color:var(--ink);font-size:.88rem}
+html.ct-previewing:has(> body > main .ct-steps){scroll-padding-top:calc(var(--bar-h,0px) + 9rem)}
