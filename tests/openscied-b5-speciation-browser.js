@@ -46,7 +46,8 @@ const server=http.createServer((req,res)=>{
    await p.locator('#ice-video > summary').click();
    const place=p.locator('.ice-zone'),bear=i=>at('bear-tray').locator('button').nth(i);
    for(let i=0;i<3;i++){
-    if(width===1366&&i===0)await bear(i).dragTo(place.nth(i));
+    // Centre the drop zone first: next to the sticky course bar it sits in the browser's drag auto-scroll band, so the page would scroll away mid-drag.
+    if(width===1366&&i===0){await place.nth(i).evaluate(n=>n.scrollIntoView({block:'center'}));await bear(i).dragTo(place.nth(i));}
     else {await bear(i).focus();await bear(i).press('Space');await place.nth(i).focus();await place.nth(i).press('Enter');}
    }
    assert.match(await at('placement').innerText(),/Glacial: 3 of 3/);

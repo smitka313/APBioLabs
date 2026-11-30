@@ -56,6 +56,8 @@ async function run(){
    assert.match(await p.locator('output').first().innerText(),/89 mm.*Move left/);
    await cal.evaluate(n=>{n.value=51;n.dispatchEvent(new Event('input',{bubbles:true}));});
    assert.match(await p.locator('output').first().innerText(),/51 mm.*At the illustrated tip/);
+   // Centre the caliper: at the bottom edge it sits under the transient "Saved: signed in" toast from the name step.
+   await cal.evaluate(n=>n.scrollIntoView({block:'center'}));
    const cb=await cal.boundingBox();await cal.click({position:{x:8,y:cb.height/2}});
    assert.equal(await cal.inputValue(),'51');
    await p.mouse.move(cb.x+cb.width*.52,cb.y+cb.height/2);await p.mouse.down();await p.mouse.move(cb.x+cb.width*.75,cb.y+cb.height/2,{steps:5});await p.mouse.up();
