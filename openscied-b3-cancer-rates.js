@@ -258,7 +258,7 @@
     renderSelect($('measure'),allowed.map(k=>[k,labels[k]]),s.measure);
     const opts=L.sortRows(rows,'name','asc').map(r=>[r.id,r.name]);
     renderSelect($('compare-a'),opts,s.a);renderSelect($('compare-b'),opts,s.b);
-    $('verdict').hidden=!state.prediction.locked;if(state.prediction.locked)text('verdict',predictions[state.prediction.choice]+' '+firstResult());text('view-source',spec[v].caption+(isMI()?' '+D.michigan.period:''));
+    $('verdict').hidden=!state.prediction.locked;if(state.prediction.locked)text('verdict',predictions[state.prediction.choice]+' '+firstResult());text('view-source',spec[v].caption+(isMI()?' '+D.michigan.period:''));if(/age-adjusted/i.test(spec[v].caption))$('view-source').append(' ',termButton('age','What is age-adjusted?'));
     const n=qualifyingPins().length, reference=state.evidence.length-n;
     text('pin-count',n+' comparison'+(n===1?'':'s')+' pinned'+(reference?' · '+reference+' older reference '+(reference===1?'pin':'pins'):''));
     const suggested=suggestedDataset(state.casework.question);
@@ -550,6 +550,8 @@
       host.append(b);
     }
   })();
+  // Inline definitions where the words first appear in the exhibits.
+  for(const slot of all('[data-term-slot]'))slot.replaceWith(termButton(slot.dataset.termSlot,slot.textContent));
   // Describe the pattern in the visible points in plain words (Pearson r), so students can name a trend and its strength.
   const plain={poverty:'the poverty rate',income:'median household income',incidence:'the cancer diagnosis rate',screening:'mammogram use','late-rate':'the late-stage cancer rate','late-share':'the share of cancers found late'};
   function trendWords(points,xKey,yKey){
@@ -717,7 +719,9 @@
         for(const t of targets){t.classList.remove('is-spotlight');void t.offsetWidth;t.classList.add('is-spotlight');setTimeout(()=>t.classList.remove('is-spotlight'),3200);}
         announce('Step '+(i+1)+': '+st.t+' '+st.d);
       });
-      li.append(node('strong',st.t),document.createTextNode(' '+st.d+' '),b);ol.append(li);
+      li.append(node('strong',st.t),document.createTextNode(' '+st.d+' '),b);
+      if(i===0)li.append(' ',termButton('rate','What does “per 100,000” mean?'));
+      ol.append(li);
     });
   }
   // Sentence starters in Explain, filled from the student's first pinned comparison with two reported values.

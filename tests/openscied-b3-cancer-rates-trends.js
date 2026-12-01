@@ -221,6 +221,16 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       await p.locator('#cr-view').selectOption('poverty'); await p.waitForTimeout(150);
       await p.locator('#cr-trend-words .cr-term').click();
       T.ok(/r \(correlation\): A number from −1 to 1/.test(await p.locator('#cr-trend-words .cr-term-def').textContent()), `${width}: “What is r?” explains r beside the trend sentence`);
+      // Inline definitions where the words appear: worked example step 1 and the age-adjusted view description.
+      await p.locator('#cr-worked-steps li').first().locator('.cr-term').click();
+      T.ok(/Rate per 100,000: How many cases for every 100,000 people/.test(await p.locator('#cr-worked-steps li').first().locator('.cr-term-def').textContent()),
+        `${width}: the worked example defines “per 100,000” right in step 1`);
+      await p.locator('#cr-view').selectOption('states'); await p.waitForTimeout(100);
+      await p.locator('#cr-view-source .cr-term').click();
+      T.ok(/Age-adjusted: The rate is recalculated as if every place had the same mix of ages/.test(await p.locator('#cr-view-source .cr-term-def').textContent()),
+        `${width}: “What is age-adjusted?” appears under the state view description`);
+      T.ok(await p.locator('#cr-lesson1-diagnoses .cr-term').count() === 1 && await p.locator('#cr-lesson1-deaths .cr-term').count() === 1 && await p.locator('#cr-lesson1-map .cr-term').count() === 1,
+        `${width}: Exhibits A, B and C each have an inline definition button`);
       // Sentence starters in Explain use the student's pinned values.
       await p.locator('#cr-view').selectOption('types'); await p.waitForTimeout(100);
       await p.locator('#cr-compare-a').selectOption('breast'); await p.locator('#cr-compare-b').selectOption('lung'); await p.locator('#cr-measure').selectOption('incidence');
