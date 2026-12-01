@@ -37,7 +37,7 @@ const configuration = [
       displayIdentity:()=>({name:'Custom name',period:'2'}),predictions:{a:'Different'},
       lessonNotes:['diagnoses','deaths','map'],testCostRows:[{label:'First event',value:1}],$:element,
       designItems:{access:'Access evidence'},formatPair:(row,measure)=>Number.isFinite(row[measure])?row[measure]+' per 100,000':'Not reported',evidenceText:()=> 'Published result',
-      L,D,spec:{types:{title:'Ranking'}},labels:{incidence:'Diagnosis rate'},clues:[],solved:()=>false,trendClues:()=>[]
+      L,D,spec:{types:{title:'Ranking'}},labels:{incidence:'Diagnosis rate'},clues:[],solved:()=>false,trendClues:()=>[],hasBlank:t=>/_{3,}/.test(t||'')
     },finish(){
       Object.assign(state,{completed:true,claim:answer,limits:'Association is not causation.'});
       Object.assign(casework,{opened:true,question:answer,questionDraft:'Pending student question',access:'falling',diagnosis:'rising','test-cost':'longer'});

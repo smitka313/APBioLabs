@@ -186,7 +186,11 @@
   }
   function caseReady(record){return record.casework.opened&&caseMarks(record).every(Boolean);}
   function qualifyingPins(record=state){return record.evidence.filter(pin=>L.isNumericComparison(L.comparison(D,pin)));}
-  function hasFinalResponses(record){return qualifyingPins(record).length>0&&!!record.claim.trim()&&!!record.limits.trim();}
+  // A response counts only when it has text and no sentence-starter blank (___) is left in it.
+  // Declared as functions (hoisted): clean() calls hasFinalResponses while restoring saved work, before this line runs.
+  function hasBlank(t){return /_{3,}/.test(t||'');}
+  function written(t){return !!(t||'').trim()&&!hasBlank(t);}
+  function hasFinalResponses(record){return qualifyingPins(record).length>0&&written(record.claim)&&written(record.limits);}
   // Owner decision: no locked sections. Students can open any step, exhibit or question in any order.
   // Finishing still requires the full investigation (see canFinish), and the report lists anything missing.
   function available(step){return steps.includes(step);}
@@ -772,7 +776,14 @@
     renderCompletion();
   }
   function renderCompletion(){
-    const finished=isComplete(), claim=!!state.claim.trim(), limits=!!state.limits.trim();
+    const finished=isComplete(), claim=!!state.claim.trim(), limits=!!state.limits.trim(), claimBlank=hasBlank(state.claim), limitsBlank=hasBlank(state.limits);
+    // Say which response still has a starter blank, beside the box and in the Finish hint.
+    $('claim-blank').hidden=!claimBlank;$('limits-blank').hidden=!limitsBlank;
+    for(const [k,bad,base] of [['claim',claimBlank,''],['limits',limitsBlank,'cr-limits-help']]){
+      if(bad)$(k).setAttribute('aria-invalid','true');else $(k).removeAttribute('aria-invalid');
+      const ids=[base,bad?'cr-'+k+'-blank':''].filter(Boolean).join(' ');
+      if(ids)$(k).setAttribute('aria-describedby',ids);else $(k).removeAttribute('aria-describedby');
+    }
     $('finish').disabled=finished||!canFinish()||!reviewReady();
     $('evidence-confirm').disabled=finished;
     $('evidence-review').hidden=finished;
@@ -782,7 +793,9 @@
       caseMarks(state).some(m=>!m)?'To finish, complete the six exhibits in the Evidence Folder.':
       !state.casework.opened?'To finish, write and save a follow-up question in the Evidence Folder.':
       L.hasPendingQuestion(state.casework)?'Save your revised question or restore your saved question before finishing.':
-      !qualifyingPins().length?'Return to Explore and pin a comparison with two reported values.':!claim&&!limits?'Write both responses to finish.':!claim?'Add a claim to finish.':!limits?'Add a limit to finish.':!reviewReady()?'Check that your comparison answers your question and that you cited both values.':'Select Finish investigation to mark your work complete.');
+      !qualifyingPins().length?'Return to Explore and pin a comparison with two reported values.':!claim&&!limits?'Write both responses to finish.':!claim?'Add a claim to finish.':!limits?'Add a limit to finish.':
+      claimBlank&&limitsBlank?'Replace every ___ in your claim and your limit with your own words to finish.':
+      claimBlank?'Replace every ___ in your claim with your own words to finish.':limitsBlank?'Replace every ___ in your limit with your own words to finish.':!reviewReady()?'Check that your comparison answers your question and that you cited both values.':'Select Finish investigation to mark your work complete.');
     renderSteps();
   }
   function checkedCaseNotes(){
@@ -1098,7 +1111,9 @@
     if (!qualifyingPins().length) missing.push('Pin at least one comparison with two reported values.');
     if (L.hasPendingQuestion(state.casework) && state.casework.opened) missing.push('Save the revised question or restore the original.');
     if (!state.claim.trim()) missing.push('Write your claim.');
+    else if (hasBlank(state.claim)) missing.push('Fill in the blanks (___) in your claim.');
     if (!state.limits.trim()) missing.push('Write a limitation or suggest further evidence.');
+    else if (hasBlank(state.limits)) missing.push('Fill in the blanks (___) in your limit.');
     if (canFinish() && !isComplete()) missing.push('Check your pinned evidence and select Finish investigation.');
     const person = displayIdentity();
     const answer = (prompt, x) => ({type:'answer',prompt,value:x || ''});

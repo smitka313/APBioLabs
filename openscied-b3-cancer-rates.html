@@ -497,9 +497,11 @@
         <div class="cr-frames" id="cr-frames" aria-live="off"></div>
         <label for="cr-claim">Answer your question. Name both groups and give the value for each, with units.</label>
         <textarea id="cr-claim" rows="3" maxlength="1600" placeholder="In the… view, I noticed…"></textarea>
+        <p id="cr-claim-blank" class="cr-blank-note" hidden>Your claim still has a blank (___). Replace it with your own words.</p>
         <label for="cr-limits">What can’t the chart tell you? What other evidence would you want?</label>
         <p id="cr-limits-help" class="cr-muted">Correlation means two measures tend to vary together. It does not prove that one caused the other.</p>
         <textarea id="cr-limits" rows="3" maxlength="1600" placeholder="These group statistics don’t show…" aria-describedby="cr-limits-help"></textarea>
+        <p id="cr-limits-blank" class="cr-blank-note" hidden>Your limit still has a blank (___). Replace it with your own words.</p>
         <label class="cr-evidence-confirm" id="cr-evidence-review" for="cr-evidence-confirm"><input type="checkbox" id="cr-evidence-confirm"> I compared the two values I pinned and explained what they can and cannot tell me about my question.</label>
         <p id="cr-finish-hint" class="cr-muted">Write both responses to finish.</p>
         <button class="btn btn--primary" type="button" id="cr-finish" aria-describedby="cr-finish-hint" disabled>Finish investigation</button>

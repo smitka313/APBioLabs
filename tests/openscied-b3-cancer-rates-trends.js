@@ -239,6 +239,30 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
         `${width}: the claim starter fills in the pinned groups and values`);
       await p.locator('#cr-frames button', { hasText: 'Use this starter' }).first().click();
       T.ok(/^In the “Published U\.S\./.test(await p.locator('#cr-claim').inputValue()) && await p.evaluate(() => document.activeElement?.id === 'cr-claim'), `${width}: Use this starter puts the frame in the claim box`);
+      // Starter blanks are not answers: Finish stays off and names the response that still has a blank.
+      await p.locator('#cr-frames button', { hasText: 'Use this starter' }).nth(1).click();
+      await p.locator('#cr-evidence-confirm').check();
+      T.ok(await p.locator('#cr-finish').isDisabled() && /Replace every ___ in your claim and your limit/.test(await p.locator('#cr-finish-hint').textContent()) &&
+        await p.locator('#cr-claim-blank').isVisible() && await p.locator('#cr-limits-blank').isVisible() && (await p.locator('#cr-claim').getAttribute('aria-invalid')) === 'true' && (await p.locator('#cr-limits').getAttribute('aria-describedby')) === 'cr-limits-help cr-limits-blank',
+        `${width}: with both starters untouched, Finish stays off and both responses are flagged`);
+      await p.fill('#cr-claim', 'In the published rankings, Female Breast had 133.8 new cases per 100,000 women and Lung and Bronchus had 49.1 per 100,000 people. This suggests breast cancer is found more often, maybe because of screening.');
+      await p.locator('#cr-evidence-confirm').check();
+      T.ok(await p.locator('#cr-finish').isDisabled() && /Replace every ___ in your limit with your own words/.test(await p.locator('#cr-finish-hint').textContent()) &&
+        await p.locator('#cr-claim-blank').isHidden() && await p.locator('#cr-limits-blank').isVisible(), `${width}: with the claim filled in, the hint names only the limit`);
+      await p.fill('#cr-limits', 'This data can’t tell us why the rates differ because it shows whole groups, not individual people. I would want stage-at-diagnosis data.');
+      await p.locator('#cr-evidence-confirm').check();
+      T.ok(await p.locator('#cr-finish').isEnabled() && await p.locator('#cr-limits-blank').isHidden() && await p.locator('#cr-limits').getAttribute('aria-invalid') === null && (await p.locator('#cr-limits').getAttribute('aria-describedby')) === 'cr-limits-help',
+        `${width}: completing both responses unlocks Finish investigation`);
+      await p.locator('#cr-finish').click();
+      T.ok(await p.locator('#cr-done').isVisible() && await p.evaluate(() => JSON.parse(Object.entries(localStorage).find(([k]) => /cancer-rates/i.test(k))?.[1] || '{}').completed === true),
+        `${width}: Finish marks the investigation complete`);
+      await p.reload(); await p.waitForTimeout(500);
+      T.ok(await p.locator('#cr-done').isVisible() && /^In the published rankings/.test(await p.locator('#cr-claim').inputValue()), `${width}: the finished investigation and its claim survive a reload`);
+      // A saved record that says "completed" but still has a starter blank is restored as not complete.
+      await p.evaluate(() => { const [k, v] = Object.entries(localStorage).find(([key]) => /cancer-rates/i.test(key)); const r = JSON.parse(v); r.limits = 'This data can’t tell us ___ because ___.'; r.completed = true; localStorage.setItem(k, JSON.stringify(r)); });
+      await p.reload(); await p.waitForTimeout(500);
+      T.ok(await p.locator('#cr-done').isHidden() && await p.locator('#cr-finish').isDisabled() && await p.locator('#cr-limits-blank').isVisible() && /^In the published rankings/.test(await p.locator('#cr-claim').inputValue()),
+        `${width}: a saved “complete” record with a starter blank reloads as not complete, with the limit flagged`);
       T.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${width}: no sideways scroll`);
       T.ok(errs.length === 0, `${width}: no page errors (${errs.join('; ')})`);
       await c.close();
