@@ -433,11 +433,6 @@
         <p>Record what you find and what you still need to know. Distance, referral, appointment availability, cost, staff, equipment and supplies can all matter. <a href="https://www.cancer.gov/types/breast/screening">Breast ultrasound can be used for follow-up or as a supplement, not as a replacement for routine mammography.</a></p>
       </details>
     </div>
-    <section class="cr-detective" id="cr-detective" aria-labelledby="cr-detective-title">
-      <div class="cr-detective-head"><h3 id="cr-detective-title"><span aria-hidden="true">🔎</span> Trend detective</h3><p class="cr-detective-count" id="cr-detective-count"></p></div>
-      <p class="cr-detective-intro">There is a lot of data here. These questions point you to the main patterns. Use <strong>Show me where to look</strong> to set up the chart, read it, then choose an answer.</p>
-      <div id="cr-clue"></div>
-    </section>
     <div class="cr-explore-grid">
       <figure class="cr-figure" aria-labelledby="cr-chart-title">
         <div class="cr-heading"><div><p class="eyebrow">Interactive chart</p><h3 id="cr-chart-title">Explore the rates</h3></div><span class="cr-chip cr-chart-unit" id="cr-chart-unit"></span><button type="button" class="btn btn--sm" id="cr-enlarge" aria-haspopup="dialog">Enlarge chart</button></div>
@@ -454,6 +449,12 @@
         <div class="cr-plot-scroll" id="cr-plot-scroll" aria-label="Chart viewport"><div id="cr-chart"></div></div><p id="cr-trend-words" class="cr-trend-words" hidden></p><p id="cr-level-note" class="cr-level-note" hidden></p><p id="cr-inspect" class="cr-chart-hint"></p>
         <figcaption id="cr-chart-key"></figcaption>
       </figure>
+      <section class="cr-detective" id="cr-detective" aria-labelledby="cr-detective-title">
+        <div class="cr-detective-head"><h3 id="cr-detective-title"><span aria-hidden="true">🔎</span> Trend detective</h3><p class="cr-detective-count" id="cr-detective-count"></p></div>
+        <label class="cr-detective-view" for="cr-detective-view">Data view<select id="cr-detective-view"></select></label>
+        <p class="cr-detective-intro">These questions point you to the main patterns. <strong>Show me where to look</strong> sets up the chart; then choose an answer.</p>
+        <div id="cr-clue"></div>
+      </section>
       <aside class="cr-comparison" aria-labelledby="cr-pair-title">
         <h3 id="cr-pair-title">Compare A and B</h3>
         <p>Choose below, or select a bar, point, or table name for the active slot.</p>
