@@ -28,7 +28,7 @@
 <!-- seo:end -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{const t=localStorage.getItem('aplab:pref:theme'),r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme='dark'}catch(_){document.documentElement.dataset.theme='dark'}</script>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="openscied-b3-cell-tour.css"><link rel="stylesheet" href="openscied-submission-report.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="openscied-b3-cell-tour.css?v=required-parts-1"><link rel="stylesheet" href="openscied-submission-report.css">
 <script data-goatcounter="https://smitka313.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -151,9 +151,10 @@
 <section class="ct-step" id="explore" data-step="explore" aria-labelledby="explore-title" hidden>
   <h2 id="explore-title" tabindex="-1"><span class="ct-num">4</span> Explore and find</h2>
   <div class="ct-brief"><p class="ct-brief-why"><strong>Background:</strong> Now you will meet each part of an animal cell by name. Parts marked ★ Unit 3 are the ones you will use most when you study cell division, DNA, and cancer.</p><p class="ct-brief-label">What to do</p><ol class="ct-brief-do"><li><strong>Part 1: Explore the parts.</strong> Tap a part in the drawing or pick it from the list. Read what it does and where it is. Open all eight parts marked ★ Unit 3.</li><li><strong>Part 2: Find the parts.</strong> Read each question, then tap the part in the drawing that answers it. Answer all six questions to finish this step.</li></ol></div>
-  <div class="ct-parts-tabs" role="group" aria-label="Both parts are required" id="ct-explore-mode">
-    <button class="ct-part-tab" type="button" data-sub="explore" aria-pressed="true"><span class="ct-part-tab-k">Part 1</span><span class="ct-part-tab-t">Explore the parts</span><span class="ct-part-tab-p" id="ct-tab-explore-p"></span></button>
-    <button class="ct-part-tab" type="button" id="ct-find-tab" data-sub="find" aria-pressed="false"><span class="ct-part-tab-k">Part 2</span><span class="ct-part-tab-t">Find the parts</span><span class="ct-part-tab-p" id="ct-tab-find-p"></span></button>
+  <p class="ct-parts-lead" id="ct-parts-lead"><strong>This step has two required parts.</strong> Finish both to open Step 5. Tap a part below to switch.</p>
+  <div class="ct-parts-tabs" role="group" aria-labelledby="ct-parts-lead" id="ct-explore-mode">
+    <button class="ct-part-tab" type="button" data-sub="explore" aria-pressed="true"><span class="ct-part-tab-k">Part 1<span class="sr-only">:</span></span> <span class="ct-part-tab-t">Explore the parts</span><span class="ct-part-tab-p" id="ct-tab-explore-p"></span></button>
+    <button class="ct-part-tab" type="button" id="ct-find-tab" data-sub="find" aria-pressed="false"><span class="ct-part-tab-k">Part 2<span class="sr-only">:</span></span> <span class="ct-part-tab-t">Find the parts</span><span class="ct-part-tab-p" id="ct-tab-find-p"></span></button>
   </div>
   <div class="ct-card ct-go-find" id="ct-go-find" hidden>
     <p><strong>Part 1 done.</strong> Now answer the six questions in Part 2 to finish this step.</p>
@@ -285,6 +286,6 @@
 <div class="ct-pager-hint" id="ct-pager-hint" tabindex="-1" hidden></div>
 </main>
 <footer class="site-footer"><div class="wrap wrap--wide gutter"><p><strong>Created by Robert Smitka.</strong> This original activity is licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p><p>Independent warm-up for <a href="https://openscied.org/instructional-materials/b-3-inheritance-variation-of-traits/">OpenSciEd B.3</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>). It follows an OpenSciEd-style routine (phenomenon, question board, initial and revised models) with original prompts and illustrations; no OpenSciEd text or images are used. Not affiliated with or endorsed by OpenSciEd. See <a href="https://www.openscied.org/">openscied.org</a>.</p></div></footer>
-<script src="lab.js"></script><script src="openscied-save-session.js"></script><script src="openscied-submission-report.js"></script><script src="openscied-b3-cell-tour-logic.js"></script><script src="openscied-b3-cell-tour-scenes.js"></script><script src="openscied-b3-cell-tour.js"></script>
+<script src="lab.js"></script><script src="openscied-save-session.js"></script><script src="openscied-submission-report.js"></script><script src="openscied-b3-cell-tour-logic.js?v=required-parts-1"></script><script src="openscied-b3-cell-tour-scenes.js?v=required-parts-1"></script><script src="openscied-b3-cell-tour.js?v=required-parts-1"></script>
 </body></html>
 

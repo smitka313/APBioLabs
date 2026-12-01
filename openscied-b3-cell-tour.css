@@ -111,6 +111,7 @@ html:has(> body > main .ct-steps){scroll-padding-top:calc(var(--bar-h,0px) + 6.5
 .ct-find-card .ct-feedback{font-size:1.02rem}
 .ct-find-next{min-height:48px;padding-inline:1.4rem;font-size:1.05rem;margin-top:.3rem}
 /* Explore step: two required parts, each with visible progress */
+.ct-parts-lead{margin:.6rem 0 .35rem;font-size:1.02rem}
 .ct-parts-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.3rem 0 .8rem}
 .ct-part-tab{display:grid;gap:.1rem;text-align:left;min-height:72px;padding:.65rem .9rem;border:2px solid var(--line);border-radius:var(--r,14px);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
 .ct-part-tab:hover{border-color:var(--accent)}

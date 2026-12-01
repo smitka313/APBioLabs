@@ -104,6 +104,9 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
     T.ok(/required/.test(await p.locator('#ct-tab-find-p').textContent()) && /✓ 8 of 8/.test(await p.locator('#ct-tab-explore-p').textContent()),
       'both parts show progress, and Part 2 is marked required');
     T.ok(await p.locator('#ct-go-find').isVisible(), 'finishing Part 1 shows a large button to Part 2');
+    T.ok(/two required parts/.test(await p.locator('#ct-parts-lead').textContent()) &&
+      await p.evaluate(() => [...document.querySelectorAll('link[rel=stylesheet][href*="cell-tour"], script[src*="cell-tour"]')].every(e => /\?v=/.test(e.getAttribute('href') || e.getAttribute('src')))),
+      'the step says both parts are required, and the page’s own CSS and JS carry a version so browsers load the update');
     await p.locator('#ct-go-find-btn').click();
     T.ok(await p.locator('#ct-find-box').isVisible() && await p.locator('#ct-go-find').isHidden(), 'the Part 2 button opens the find questions');
     const tap = id => p.evaluate(id => document.getElementById('ct-g-' + id).dispatchEvent(new MouseEvent('click', { bubbles: true })), id);
