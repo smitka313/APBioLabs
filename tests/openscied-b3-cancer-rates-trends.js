@@ -15,7 +15,22 @@ function r(rows, x, y) { const p = rows.filter(q => f(q[x]) && f(q[y])), n = p.l
 const band = v => Math.abs(v) < 0.2 ? 'flat' : v > 0 ? 'up' : 'down';
 
 // ---- logic, against hand calculations ----
-T.ok(Object.keys(C).length === 16 && ['types', 'states', 'poverty', 'race', 'michigan', 'stage'].every(v => Object.values(C).some(c => c.view === v)), `16 questions cover all six views (${Object.keys(C).length})`);
+const trendsOnly = Object.values(C).filter(c => c.level === 'trend'), warms = Object.values(C).filter(c => c.level !== 'trend');
+T.ok(trendsOnly.length === 16 && warms.length === 12 && ['types', 'states', 'poverty', 'race', 'michigan', 'stage'].every(v => warms.filter(c => c.view === v).map(c => c.level).join() === 'read,compare'),
+  `16 trend questions, plus a read and a compare warm-up for each of the six views (${trendsOnly.length} + ${warms.length})`);
+T.ok(L.trendClues(D).every((c, i, a) => i === 0 || a[i - 1].view !== c.view || ['read', 'compare', 'trend'].indexOf(a[i - 1].level) <= ['read', 'compare', 'trend'].indexOf(c.level)),
+  'in each view the questions go read → compare → trend');
+{
+  const row = (v, id) => D[v].rows.find(q => q.id === id), lung = row('types', 'lung'), mich = row('states', 'MI'), hisp = row('race', 'hispanic');
+  const loRace = D.race.rows.reduce((a, q) => q.incidence < a.incidence ? q : a), pov = D.poverty.rows.reduce((a, q) => q.poverty > a.poverty ? q : a);
+  const wayne = row('michigan', '26163'), oak = row('michigan', '26125'), st = Object.fromEntries(D.stage.rows.map(q => [q.id, q['early-share']]));
+  T.ok(C['types-read'].answer === lung.mortality.toFixed(1) && C['types-read'].options.some(o => o.id === lung.incidence.toFixed(1)), 'types warm-up: lung death rate, with the diagnosis rate as the misread choice');
+  T.ok(C['states-read'].answer === mich.incidence.toFixed(1) && C['states-compare'].answer === (mich.incidence > D.states.national.incidence ? 'above' : 'below'), `states warm-ups: Michigan ${mich.incidence} vs U.S. ${D.states.national.incidence}`);
+  T.ok(C['race-read'].answer === hisp.mortality.toFixed(1) && C['race-compare'].answer === loRace.id, 'race warm-ups: Hispanic death rate and the lowest diagnosis rate');
+  T.ok(C['poverty-compare'].answer === pov.id && C['mi-compare'].answer === (oak.screening > wayne.screening ? oak.id : wayne.id) && C['mi-read'].answer === wayne.screening.toFixed(1), 'poverty and Michigan warm-ups match the data');
+  T.ok(C['stage-read'].answer === st.other.toFixed(1) && C['stage-compare'].answer === String(Math.round(Math.abs(st.other - st.persistent))), 'stage warm-ups match the data');
+  T.ok(warms.every(c => c.options.length >= 2 && new Set(c.options.map(o => o.id)).size === c.options.length), 'every warm-up has distinct choices');
+}
 T.ok(Object.values(C).every(c => c.options.some(o => o.id === c.answer) && new Set(c.options.map(o => o.id)).size === c.options.length && c.options.length >= 2),
   'every question has its answer among 2 or more distinct choices');
 T.ok(Object.values(C).every(c => !/NaN|undefined|Infinity|null/.test(c.q + c.found + c.hint)), 'no question, hint or finding contains NaN, undefined or null');
@@ -101,27 +116,43 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       await p.fill('#cr-income-question', 'Why is lung cancer the deadliest even though breast cancer is diagnosed more?'); await p.locator('#cr-income-explore').click(); await p.waitForTimeout(300);
 
       await p.locator('#cr-view').selectOption('types'); await p.waitForTimeout(150);
-      T.ok(await p.locator('#cr-detective').isVisible() && /Question 1 of 3: Which cancer has the highest diagnosis rate shown\?/.test(await p.locator('#cr-clue legend').textContent()) && /0 of 3 found in this view · 0 of 16 overall/.test(await p.locator('#cr-detective-count').textContent()),
-        `${width}: Trend detective shows the first question and progress`);
+      T.ok(await p.locator('#cr-detective').isVisible() && /Warm-up: read the chart Question 1 of 5: Find Lung and Bronchus/.test(await p.locator('#cr-clue legend').textContent()) &&
+        /0 of 5 answered in this view · 0 of 16 trends found overall/.test(await p.locator('#cr-detective-count').textContent()),
+        `${width}: Trend detective starts with a read-the-chart warm-up and shows progress`);
+      await p.locator('#cr-clue-types-read-49_1').check(); await p.waitForTimeout(100);
+      T.ok(/✗ Not quite\. Hint: Striped bars are deaths/.test(await p.locator('#cr-clue-feedback').textContent()), `${width}: picking the diagnosis rate instead of the death rate gets a hint about solid and striped bars`);
+      await p.locator('.cr-clue-show').click(); await p.waitForTimeout(150);
+      const togetherReadBox = await p.evaluate(() => {
+        const q = document.querySelector('#cr-clue legend').getBoundingClientRect(), c = document.getElementById('cr-plot-scroll').getBoundingClientRect();
+        return { ok: q.top >= 0 && q.bottom <= innerHeight && c.top >= 0 && c.top < innerHeight - 120, q: [Math.round(q.top), Math.round(q.bottom)], c: Math.round(c.top), h: innerHeight };
+      }), togetherRead = togetherReadBox.ok;
+      await p.locator('#cr-clue-types-read-29_9').check(); await p.waitForTimeout(100);
+      T.ok(/✓ You found it\. 29\.9 deaths per 100,000 people\. The solid bar, 49\.1, is the diagnosis rate/.test(await p.locator('#cr-clue-feedback').textContent()), `${width}: the right warm-up answer explains which bar is which`);
+      await p.locator('.cr-clue-nav button', { hasText: 'Next question' }).click();
+      T.ok(/Warm-up: compare/.test(await p.locator('#cr-clue legend').textContent()), `${width}: the second question is a compare warm-up`);
+      await p.locator('#cr-clue-types-compare-prostate').check();
+      await p.locator('.cr-clue-nav button', { hasText: 'Next question' }).click();
+      T.ok(/Find the trend Question 3 of 5: Which cancer has the highest diagnosis rate shown\?/.test(await p.locator('#cr-clue legend').textContent()), `${width}: then the trend questions begin`);
       await p.locator('#cr-clue-types-most-prostate').check(); await p.waitForTimeout(100);
       T.ok(/✗ Not quite\. Hint: Look at the solid bars/.test(await p.locator('#cr-clue-feedback').textContent()), `${width}: a wrong answer gives a hint, not the answer`);
       await p.locator('.cr-clue-show').click(); await p.waitForTimeout(150);
       const firstRow = await p.locator('#cr-chart [data-chart-row]').first().getAttribute('data-chart-row');
       T.ok(firstRow === 'breast' && (await p.locator('#cr-compare-a').inputValue()) === 'breast', `${width}: Show me sorts the chart and picks the rows to compare`);
-      await p.locator('#cr-clue-types-most-breast').check(); await p.waitForTimeout(100);
-      T.ok(/✓ You found it\. Female Breast: 133\.8 new diagnoses per 100,000 women, the highest diagnosis rate shown/.test(await p.locator('#cr-clue-feedback').textContent()) && /1 of 3 found/.test(await p.locator('#cr-detective-count').textContent()), `${width}: a right answer states the trend with the numbers`);
-      // Layout: after Show me, the question and the plot are on screen together (beside on wide screens, just below on phones).
-      const together = await p.evaluate(() => {
+      const togetherBox = await p.evaluate(() => {
         const q = document.querySelector('#cr-clue legend').getBoundingClientRect(), c = document.getElementById('cr-plot-scroll').getBoundingClientRect();
-        return q.top >= 0 && q.bottom <= innerHeight && c.top >= 0 && c.top < innerHeight - 120;
-      });
-      T.ok(together, `${width}: after Show me, the question and the chart are on screen together`);
+        return { ok: q.top >= 0 && q.bottom <= innerHeight && c.top >= 0 && c.top < innerHeight - 120, q: [Math.round(q.top), Math.round(q.bottom)], c: Math.round(c.top), h: innerHeight };
+      }), together = togetherBox.ok;
+      await p.locator('#cr-clue-types-most-breast').check(); await p.waitForTimeout(100);
+      T.ok(/✓ You found it\. Female Breast: 133\.8 new diagnoses per 100,000 women, the highest diagnosis rate shown/.test(await p.locator('#cr-clue-feedback').textContent()) && /3 of 5 answered/.test(await p.locator('#cr-detective-count').textContent()), `${width}: a right answer states the trend with the numbers`);
+      // Layout: after Show me, the question and the plot are on screen together (beside on wide screens, just below on phones).
+
+      T.ok(together && togetherRead, `${width}: after Show me, the question and the chart are on screen together (${JSON.stringify([togetherReadBox, togetherBox])})`);
       await p.locator('.cr-clue-nav button', { hasText: 'Next question' }).click();
       await p.locator('.cr-clue-show').click(); await p.waitForTimeout(150);
       T.ok((await p.locator('#cr-measure').inputValue()) === 'mortality' && (await p.locator('#cr-compare-b').inputValue()) === 'lung', `${width}: question 2 sets the chart to death rates and picks lung`);
       // The card's own Data view menu switches views without going back to the top.
       await p.locator('#cr-detective-view').selectOption('states'); await p.waitForTimeout(150);
-      T.ok((await p.locator('#cr-view').inputValue()) === 'states' && /Which state has the highest/.test(await p.locator('#cr-clue legend').textContent()),
+      T.ok((await p.locator('#cr-view').inputValue()) === 'states' && /Find Michigan/.test(await p.locator('#cr-clue legend').textContent()),
         `${width}: the Trend detective view menu switches the chart and the questions`);
       // Compare A and B: the controls say what they do, and a chart click on A moves the next click to B.
       await p.locator('#cr-view').selectOption('types'); await p.waitForTimeout(100);
@@ -135,6 +166,7 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       T.ok((await p.locator('#cr-compare-b').inputValue()) === 'leukemia' && (await p.locator('#cr-compare-a').inputValue()) === 'colorectal', `${width}: the second click fills B and keeps A`);
       // Poverty: Show me turns on the trend line.
       await p.locator('#cr-view').selectOption('poverty'); await p.waitForTimeout(150);
+      for (let k = 0; k < 2; k++) await p.locator('.cr-clue-nav button', { hasText: 'Next question' }).click();   // past the two warm-ups
       await p.locator('#cr-trend').uncheck(); await p.locator('.cr-clue-show').click(); await p.waitForTimeout(150);
       T.ok(await p.locator('#cr-trend').isChecked() && await p.locator('#cr-trend-words').isVisible(), `${width}: the poverty question turns on the trend line`);
       await p.locator('#cr-clue-poverty-trend-flat').check(); await p.waitForTimeout(100);
@@ -166,9 +198,37 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       T.ok(await p.locator('#cr-level-note').isHidden(), `${width}: the note is not shown on views that do not average places by income`);
       // Reload: answers persist and the report lists them.
       await p.reload(); await p.waitForTimeout(500);
-      T.ok(/2 of 16 overall/.test(await p.locator('#cr-detective-count').textContent()), `${width}: answers are saved after a reload`);
+      T.ok(/2 of 16 trends found overall/.test(await p.locator('#cr-detective-count').textContent()), `${width}: answers are saved after a reload (warm-ups are not counted as trends)`);
       T.ok(await p.evaluate(() => JSON.stringify(JSON.parse(Object.entries(localStorage).find(([k]) => /cancer-rates/i.test(k))?.[1] || '{}').casework?.mammogram)) === '"rising"',
         `${width}: the Exhibit G answer is saved`);
+      // Guided mode: three core views first; the others are Challenge views; rarely used switches are under More chart tools.
+      T.ok((await p.locator('#cr-view optgroup').evaluateAll(gs => gs.map(g => g.label + ':' + [...g.children].map(o => o.value).join(',')))).join('|') === 'Start here:types,states,race|Challenge views:poverty,michigan,stage' &&
+        await p.locator('#cr-detective-view optgroup').count() === 2 && !(await p.locator('#cr-more-tools').evaluate(d => d.open)) && await p.locator('#cr-pair-only').isHidden(),
+        `${width}: views are grouped into Start here and Challenge views, and extra switches are folded under More chart tools`);
+      // Worked example: four steps with numbers from the data; Show on chart highlights the rows a step talks about.
+      const steps = await p.locator('#cr-worked-steps li').allTextContents();
+      T.ok(steps.length === 4 && /Female Breast has the highest diagnosis rate shown \(133\.8 per 100,000 women\)\. Leukemias has the lowest \(13\.6\)/.test(steps[1]) && await p.locator('#cr-worked').evaluate(d => d.open),
+        `${width}: the worked example has four steps with the real values, open by default`);
+      await p.locator('#cr-worked-steps li').nth(1).locator('button').click(); await p.waitForTimeout(150);
+      T.ok((await p.locator('#cr-view').inputValue()) === 'types' && await p.locator('#cr-chart [data-chart-row="breast"].is-spotlight').count() === 1 && await p.locator('#cr-chart [data-chart-row="leukemia"].is-spotlight').count() === 1,
+        `${width}: Show on chart highlights the highest and lowest rows`);
+      // Key words: tap a word to see its definition; tap again to hide it.
+      await p.locator('#cr-keywords button[data-term="rate"]').click();
+      T.ok(await p.locator('#cr-keyword-def').isVisible() && /20 cases among 200,000 people is 10 per 100,000/.test(await p.locator('#cr-keyword-def').textContent()) &&
+        (await p.locator('#cr-keywords button[data-term="rate"]').getAttribute('aria-expanded')) === 'true', `${width}: a key word shows its definition`);
+      await p.locator('#cr-keywords button[data-term="rate"]').click();
+      T.ok(await p.locator('#cr-keyword-def').isHidden(), `${width}: tapping the key word again hides it`);
+      await p.locator('#cr-view').selectOption('poverty'); await p.waitForTimeout(150);
+      await p.locator('#cr-trend-words .cr-term').click();
+      T.ok(/r \(correlation\): A number from −1 to 1/.test(await p.locator('#cr-trend-words .cr-term-def').textContent()), `${width}: “What is r?” explains r beside the trend sentence`);
+      // Sentence starters in Explain use the student's pinned values.
+      await p.locator('#cr-view').selectOption('types'); await p.waitForTimeout(100);
+      await p.locator('#cr-compare-a').selectOption('breast'); await p.locator('#cr-compare-b').selectOption('lung'); await p.locator('#cr-measure').selectOption('incidence');
+      await p.locator('#cr-pin').click(); await p.locator('#cr-to-explain').click(); await p.waitForTimeout(200);
+      T.ok(/Claim: In the “Published U\.S\. cancer rankings” data, Female Breast had a diagnosis rate of 133\.8 per 100,000 women, and Lung and Bronchus had a diagnosis rate of 49\.1 per 100,000 people\./.test(await p.locator('#cr-frames').textContent()),
+        `${width}: the claim starter fills in the pinned groups and values`);
+      await p.locator('#cr-frames button', { hasText: 'Use this starter' }).first().click();
+      T.ok(/^In the “Published U\.S\./.test(await p.locator('#cr-claim').inputValue()) && await p.evaluate(() => document.activeElement?.id === 'cr-claim'), `${width}: Use this starter puts the frame in the claim box`);
       T.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${width}: no sideways scroll`);
       T.ok(errs.length === 0, `${width}: no page errors (${errs.join('; ')})`);
       await c.close();

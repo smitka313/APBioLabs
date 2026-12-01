@@ -365,3 +365,40 @@ body:has(.cr-case-modal[open]){overflow:hidden}
 .cr-legend-shape .cr-typical--legend{fill:var(--surface);stroke:var(--ink);stroke-width:3}
 .cr-typical-values{margin:.15rem 0 .2rem;font-size:.9rem;font-weight:600}
 .cr-slot-next{margin:.1rem 0 .2rem;font-size:.85rem;font-weight:700;color:var(--ink)}
+
+/* Guided mode: rarely needed chart switches fold away. */
+.cr-more-tools{margin:.25rem 0 .1rem}
+.cr-more-tools>summary{cursor:pointer;font-size:.85rem;font-weight:700;min-height:28px;display:list-item;padding-block:.2rem;color:var(--cr-a)}
+.cr-more-tools>.cr-layers{margin-top:.25rem}
+
+/* Trend detective level tags (text, not color alone) */
+.cr-clue-level{display:inline-block;margin:0 .35rem .2rem 0;padding:.05rem .45rem;border-radius:999px;font-size:.78rem;font-weight:800;letter-spacing:.01em;border:1px solid currentColor;vertical-align:.1em}
+.cr-clue-level--read,.cr-clue-level--compare{color:var(--cr-b)}
+.cr-clue-level--trend{color:var(--cr-a)}
+
+/* Worked example: four steps for reading any chart */
+.cr-worked{margin:.6rem 0 .8rem;padding:.7rem .9rem;border:2px solid var(--cr-b);border-radius:var(--r,14px);background:var(--surface)}
+.cr-worked>summary{cursor:pointer;font-weight:800;font-size:1.02rem;min-height:32px;display:list-item;padding-block:.2rem}
+.cr-worked p{margin:.4rem 0}
+.cr-worked-steps{margin:.3rem 0;padding-left:1.4rem;display:grid;gap:.45rem}
+.cr-worked-steps li{line-height:1.45}
+.cr-worked-steps .btn{margin-left:.3rem;min-height:32px;vertical-align:middle}
+.cr-worked-next{font-weight:700}
+.is-spotlight{outline:3px solid var(--cr-b);outline-offset:2px;animation:cr-spot 3s ease-out}
+@keyframes cr-spot{0%,70%{box-shadow:0 0 0 6px color-mix(in srgb,var(--cr-b) 35%,transparent)}100%{box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.is-spotlight{animation:none}}
+/* Sentence starters */
+.cr-frames{margin:.2rem 0 .6rem;padding:.6rem .75rem;border:1px dashed var(--line);border-radius:10px;background:var(--surface)}
+.cr-frames-title{margin:0 0 .3rem;font-weight:800}
+.cr-frame{display:grid;gap:.3rem;margin:.35rem 0}
+.cr-frame p{margin:0}
+.cr-frame .btn{justify-self:start;min-height:32px}
+
+/* Tap-to-define vocabulary */
+.cr-keywords{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .4rem;margin:.35rem 0 .2rem;font-size:.88rem;font-weight:700}
+.cr-term{min-height:28px;padding:.1rem .55rem;border:1px dashed var(--cr-b);border-radius:999px;background:var(--surface);color:var(--ink);font:700 .85rem/1.2 var(--f-body);cursor:pointer}
+.cr-term[aria-expanded="true"]{border-style:solid;background:var(--cr-b-bg)}
+.cr-term:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cr-keyword-def{margin:.2rem 0 .5rem;padding:.5rem .7rem;border-left:4px solid var(--cr-b);background:var(--cr-b-bg);color:var(--ink);font-size:.95rem}
+.cr-term-wrap{display:inline}
+.cr-term-def{display:block;margin:.3rem 0 0;padding:.4rem .6rem;border-left:4px solid var(--cr-b);background:var(--cr-b-bg);color:var(--ink);font-weight:500;font-size:.9rem}
