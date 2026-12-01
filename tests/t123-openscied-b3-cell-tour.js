@@ -24,9 +24,17 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
     // Steps are locked in order.
     T.ok(!(await p.locator('#phenomenon').isHidden()) && await p.locator('#whatif').isHidden(), 'a link to a locked step lands on the first unfinished step');
     await p.locator('#ct-next').click();
-    T.ok(await p.locator('#model').isHidden() && /To open Step 2, finish this step\. Still to do: view all 5 days \(1 of 5\)/.test(await p.locator('#ct-pager-hint').textContent()), 'Next does not open Step 2 until Step 1 is done, and says what is left');
+    const needs = await p.locator('#ct-pager-hint .ct-needs li').allTextContents();
+    T.ok(await p.locator('#model').isHidden() && /To open Step 2, finish these first:/.test(await p.locator('#ct-pager-hint').textContent()) && needs.length === 3 && /^View all 5 days \(1 of 5\)/.test(needs[0]),
+      `Next does not open Step 2 until Step 1 is done, and lists what is left (${needs.length} items)`);
+    T.ok(await p.locator('#ct-pager-hint').evaluate(h => h.classList.contains('is-alert') && h === document.activeElement && h.getBoundingClientRect().top >= 0 && h.getBoundingClientRect().bottom <= innerHeight),
+      'pressing Next early brings the highlighted checklist into view');
+    await p.locator('#ct-pager-hint .ct-needs-go').nth(1).click(); await p.waitForTimeout(150);
+    T.ok(await p.evaluate(() => { const t = document.getElementById('ct-notices'), r = t.getBoundingClientRect(); return t.contains(document.activeElement) && r.bottom > 0 && r.top < innerHeight && !!document.querySelector('.is-flash'); }),
+      '“Show me” jumps to the missing part (the notice cards) and highlights it');
     await p.locator('.ct-step-btn[data-step=revise]').click({ force: true }); await p.waitForTimeout(100); // aria-disabled: still clickable, so it can explain why it is locked
-    T.ok(await p.locator('#revise').isHidden() && (await p.locator('.ct-step-btn[data-step=revise]').getAttribute('aria-disabled')) === 'true' && /Step 7 opens after you finish Step 1/.test(await p.locator('#ct-status').textContent()), 'a locked step tab explains what to finish instead of opening');
+    T.ok(await p.locator('#revise').isHidden() && (await p.locator('.ct-step-btn[data-step=revise]').getAttribute('aria-disabled')) === 'true' && /Step 7 opens after you finish Step 1/.test(await p.locator('#ct-status').textContent()) &&
+      /Step 7 is locked\. First finish Step 1, A healing scrape/.test(await p.locator('#ct-pager-hint').textContent()), 'a locked step tab explains what to finish instead of opening');
 
     // 1. Phenomenon: every day; the drawing shows exactly the data's number of dividing cells.
     const drawn = () => p.locator('#ct-scrape').getAttribute('data-dividing').then(Number);
@@ -92,11 +100,22 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
     await p.locator('#ct-part-list [data-id="cytoskeleton"]').click();
     T.ok(await p.evaluate(() => { const [x, y, w, h] = document.getElementById('ct-zoom').getAttribute('viewBox').split(' ').map(Number); return x < 470 && 470 < x + w && y < 384 && 384 < y + h; }),
       'the cytoskeleton close-up shows the fibers around the centrosome, not the cell edge');
-    await p.locator('#ct-explore-mode [data-sub=find]').click();
+    for (const id of L.UNIT3) await p.locator(`#ct-part-list [data-id="${id}"]`).click();
+    T.ok(/required/.test(await p.locator('#ct-tab-find-p').textContent()) && /✓ 8 of 8/.test(await p.locator('#ct-tab-explore-p').textContent()),
+      'both parts show progress, and Part 2 is marked required');
+    T.ok(await p.locator('#ct-go-find').isVisible(), 'finishing Part 1 shows a large button to Part 2');
+    await p.locator('#ct-go-find-btn').click();
+    T.ok(await p.locator('#ct-find-box').isVisible() && await p.locator('#ct-go-find').isHidden(), 'the Part 2 button opens the find questions');
     const tap = id => p.evaluate(id => document.getElementById('ct-g-' + id).dispatchEvent(new MouseEvent('click', { bubbles: true })), id);
     await tap('golgi');
     T.ok(/✗ That is the Golgi/.test(await p.locator('#ct-find-result').textContent()), 'a wrong tap names the part that was tapped');
-    for (let i = 0; i < L.FIND.length; i++) { await tap(L.FIND[i].answer); if (i < L.FIND.length - 1) await p.locator('#ct-find-next').click(); }
+    await tap(L.FIND[0].answer);
+    const nb = await p.locator('#ct-find-next').boundingBox();
+    T.ok(nb && nb.height >= 44 && await p.locator('#ct-find-next').evaluate(b => b === document.activeElement && b.classList.contains('btn--primary')),
+      `after a correct answer, a full-size Next question button gets focus (${nb && Math.round(nb.height)} px tall)`);
+    await p.locator('#ct-find-next').click();
+    for (let i = 1; i < L.FIND.length; i++) { await tap(L.FIND[i].answer); if (i < L.FIND.length - 1) await p.locator('#ct-find-next').click(); }
+    T.ok(/✓ 6 of 6 answered/.test(await p.locator('#ct-tab-find-p').textContent()) && /All 6 questions answered/.test(await p.locator('#ct-find-count').textContent()), 'Part 2 shows it is done');
     T.ok(await p.locator('.ct-step-btn[data-step=explore].is-done').count() === 1, 'step 4 is done after exploring and finding');
 
     // 5. What if: the result is hidden until the run; then all four are tested.
@@ -173,10 +192,15 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
     T.ok(/First model: 10 of 11 · Revised model: 11 of 11/.test(await p.locator('#ct-compare').textContent()), 'the comparison shows the model improving (10 → 11)');
     await p.locator('#ct-revision-reason').fill('I moved the nucleus after comparing the DNA stain and the model.');
     T.ok(await p.locator('#revise .ct-mark').count() === 11, 'each part shows ✓ or ✗ after checking');
+    const nNotes = await p.locator('#ct-revisit .ct-note').count();
+    T.ok(new RegExp(`Required: tap one choice on each note \\(0 of ${nNotes} marked\\)`).test(await p.locator('#ct-revisit-need').textContent()) &&
+      await p.locator('#ct-revisit .ct-note-status', { hasText: 'Not marked yet' }).count() === nNotes, 'the question board says marking is required and which notes are not marked');
     const firstNow = p.locator('#ct-revisit .ct-note').first().locator('button', { hasText: 'I can start' });
     await firstNow.click();
+    T.ok(new RegExp(`\\(1 of ${nNotes} marked\\)`).test(await p.locator('#ct-revisit-need').textContent()) && /✓ Marked/.test(await p.locator('#ct-revisit .ct-note-status').first().textContent()), 'marking a note updates its status and the count');
     T.ok(await firstNow.evaluate(b => b === document.activeElement && b.getAttribute('aria-pressed') === 'true'), 'marking a question keeps focus on the same button');
     for (const li of await p.locator('#ct-revisit .ct-note').all()) await li.locator('button', { hasText: 'I can start' }).click();
+    T.ok(/✓ All \d+ questions marked/.test(await p.locator('#ct-revisit-need').textContent()), 'the board says when every question is marked');
     for (const r of L.READY) await p.locator(`#ct-${r.id}-${r.answer}`).check();
     await p.fill('#ct-reflection', 'The nucleus, because mutations in DNA can make cells divide too much.');
     T.ok(/All 7 steps are complete/.test(await p.locator('#ct-summary').textContent()), 'the summary says all seven steps are complete');
