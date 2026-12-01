@@ -187,24 +187,24 @@
   function caseReady(record){return record.casework.opened&&caseMarks(record).every(Boolean);}
   function qualifyingPins(record=state){return record.evidence.filter(pin=>L.isNumericComparison(L.comparison(D,pin)));}
   function hasFinalResponses(record){return qualifyingPins(record).length>0&&!!record.claim.trim()&&!!record.limits.trim();}
-  function available(step,record=state){
-    return step==='predict'||(record.prediction.locked&&caseReady(record)&&(step==='explore'||(step==='explain'&&record.evidence.length>0)));
-  }
-  function canFinish(){return available('explain')&&hasFinalResponses(state)&&!L.hasPendingQuestion(state.casework);}
+  // Owner decision: no locked sections. Students can open any step, exhibit or question in any order.
+  // Finishing still requires the full investigation (see canFinish), and the report lists anything missing.
+  function available(step){return steps.includes(step);}
+  function canFinish(){return state.prediction.locked&&caseReady(state)&&hasFinalResponses(state)&&!L.hasPendingQuestion(state.casework);}
   function isComplete(){return state.completed&&canFinish();}
   function reviewReady(){return $('evidence-confirm').checked;}
   function resetEvidenceReview(){$('evidence-confirm').checked=false;}
   function renderSteps(){
-    const locked=state.prediction.locked, ready=available('explore'), pinned=ready&&qualifyingPins().length>0, finished=isComplete();
+    const locked=state.prediction.locked, ready=caseReady(state), pinned=qualifyingPins().length>0, finished=isComplete();
     const complete={predict:locked,explore:pinned,explain:finished};
     const hint={
-      predict:locked?'Prediction saved.':'Choose and save a prediction before opening the Evidence Folder.',
-      explore:!locked?'Save your prediction first.':!ready?'Complete all six exhibits and save a follow-up question to unlock Explore More Data.':pinned?'Evidence pinned.':'Pin one comparison with two reported values to finish this step.',
-      explain:!pinned?'Pin at least one comparison in Explore More Data to unlock Explain.':finished?'Investigation complete.':'Write your claim and one limit, check your evidence, then select Finish investigation.'
+      predict:locked?'Prediction saved.':'Save a prediction before you look at the evidence. It is a fairer test of your idea.',
+      explore:pinned?'Evidence pinned.':'Pin one comparison with two reported values.',
+      explain:finished?'Investigation complete.':'Write your claim and one limit, check your evidence, then select Finish investigation.'
     };
     for(const step of steps){
       const b=document.querySelector('[data-step="'+step+'"]');
-      b.disabled=!available(step);
+      b.disabled=false;
       if(complete[step])b.dataset.oseComplete='true';else delete b.dataset.oseComplete;
       if(step===state.step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
       b.setAttribute('aria-description',hint[step]);
@@ -213,10 +213,9 @@
     const next=$('next-required'), target=nextRequiredTask();
     next.hidden=!target;
     if(target)next.textContent=target.label;
-    text('step-hint',!locked?hint.predict:!ready?
-      (!remaining?'Write and save a follow-up question to unlock Explore More Data.':
-        remaining===1?'Finish the last exhibit, then save a follow-up question to unlock Explore More Data.':hint.explore)
-      :!pinned?hint.explore:finished?hint.explain:state.step==='explain'?hint.explain:'Open Explain to use your pinned evidence.');
+    // Nothing is locked; the hint names the next thing still needed to finish.
+    text('step-hint',finished?hint.explain:!locked?hint.predict:remaining?'Still to finish: '+remaining+' of 6 exhibits in the Evidence Folder. You can work in any order.':
+      !state.casework.opened?'Still to finish: write and save a follow-up question in the Evidence Folder.':!pinned?'Still to finish: '+hint.explore:hint.explain);
   }
   function goto(step,focus=true){
     if(!steps.includes(step)||!available(step))return;
@@ -228,8 +227,7 @@
   function render(){
     for(const step of steps)document.getElementById(step).hidden=step!==state.step;
     renderSteps();
-    casefile.hidden=!state.prediction.locked;
-    if(casefile.hidden)casefile.open=false;
+    casefile.hidden=false;
     $('prediction').value=state.prediction.choice;$('reason').value=state.prediction.reason;
     $('prediction').disabled=state.prediction.locked;$('reason').readOnly=state.prediction.locked;
     renderPredictionUnlock();
@@ -279,9 +277,9 @@
     $('benchmark').parentElement.hidden=isMI()||v==='types'||v==='stage'||(v==='states'&&s.measure==='count');
     text('chart-key','● A and ◆ B are your picks. '+(v==='poverty'?'Use the table for exact values. A trend line summarizes the visible dots, not a cause.':'Bars start at zero. Your picks stay visible while you search.'+(D[v].rows.length>15&&!state.layer.all?' The chart shows the highest and lowest rows; use “All rows” or the table for the rest.':'')));
     renderChart();renderPair();renderTable();renderDetective();
-    $('to-explain').disabled=!state.evidence.length;
-    $('explain-unlock').hidden=!$('to-explain').disabled;
-    if($('to-explain').disabled)$('to-explain').setAttribute('aria-describedby','cr-explain-unlock');
+    $('to-explain').disabled=false;
+    $('explain-unlock').hidden=state.evidence.length>0;
+    if(!state.evidence.length)$('to-explain').setAttribute('aria-describedby','cr-explain-unlock');
     else $('to-explain').removeAttribute('aria-describedby');
   }
   // Trend detective: one clue at a time for the current view. Answers are checked against values computed from the
@@ -629,6 +627,8 @@
       });
       li.append(node('p',evidenceText(p)),b);return li;
     }));
+    // Explain is open before any pin (no locked sections), so say where evidence comes from.
+    if(!state.evidence.length)list.append(node('li','No comparisons pinned yet. In Explore More Data, choose A and B and select Pin this comparison to use it here.','cr-muted'));
     $('design-review').hidden=!state.evidence.some(p=>p.view==='michigan');
     for(const k of Object.keys(designItems))$('design-'+k).value=state.design[k];
     renderCompletion();
@@ -640,8 +640,11 @@
     $('evidence-review').hidden=finished;
     $('done').hidden=!finished;
     text('finish-hint',finished?'Finished. Preview your report before turning it in.':
+      !state.prediction.locked?'To finish, save your prediction on the first page.':
+      caseMarks(state).some(m=>!m)?'To finish, complete the six exhibits in the Evidence Folder.':
+      !state.casework.opened?'To finish, write and save a follow-up question in the Evidence Folder.':
       L.hasPendingQuestion(state.casework)?'Save your revised question or restore your saved question before finishing.':
-      !qualifyingPins().length?'Return to Explore and pin a comparison with two reported values.':!claim&&!limits?'Write both responses to unlock Finish investigation.':!claim?'Add a claim to unlock Finish investigation.':!limits?'Add a limit to unlock Finish investigation.':!reviewReady()?'Check that your comparison answers your question and that you cited both values.':'Select Finish investigation to mark your work complete.');
+      !qualifyingPins().length?'Return to Explore and pin a comparison with two reported values.':!claim&&!limits?'Write both responses to finish.':!claim?'Add a claim to finish.':!limits?'Add a limit to finish.':!reviewReady()?'Check that your comparison answers your question and that you cited both values.':'Select Finish investigation to mark your work complete.');
     renderSteps();
   }
   function checkedCaseNotes(){
@@ -763,11 +766,11 @@
   let caseOpener=null, focusQuestion=false;
   const caseTabs=['lesson1-diagnoses','lesson1-deaths','lesson1-map',...exhibits.map(k=>'income-'+k)];
   const allTabs=[...caseTabs,...optionalExhibits.map(k=>'income-'+k)];
-  const mayWriteQuestion=()=>state.prediction.locked&&caseMarks(state).every(Boolean);
+  const mayWriteQuestion=()=>true;   // open at any time (no locked sections)
   function nextRequiredTask(){
     if(!state.prediction.locked)return state.prediction.choice?
       {label:'Go to Save prediction',id:'lock'}:{label:'Go to My prediction',id:'prediction'};
-    if(!available('explore')){
+    if(!caseReady(state)){
       const i=caseMarks(state).indexOf(false);
       return i<0?{label:'Go to my follow-up question',id:'income-question',folder:true}:
         {label:'Go to Exhibit '+'ABCDEF'[i],id:caseTabs[i]+'-tab',folder:true};
@@ -793,12 +796,12 @@
     $('restore-question').hidden=!state.casework.opened||!L.hasPendingQuestion(state.casework);
     for(const next of all('[data-case-next]')){
       const i=caseTabs.indexOf(next.dataset.caseNext)-1;
-      next.disabled=!marks[i];
-      text('next-'+next.dataset.caseNext+'-hint',!next.disabled?'':i<lessonNotes.length?
-        'Save an observation to unlock Next.':'Check this exhibit and get it right to unlock Next.');
+      next.disabled=false;
+      text('next-'+next.dataset.caseNext+'-hint',marks[i]?'':i<lessonNotes.length?
+        'You can come back to save an observation here.':'You can come back to check this exhibit.');
     }
-    text('income-progress',count+' of 6 exhibits complete. '+(ready
-      ?'Write or revise your follow-up question to explore the data.':'Still needed: '+remaining.join(', ')+'.'));
+    text('income-progress',count+' of 6 exhibits complete. '+(remaining.length
+      ?'Still needed to finish: '+remaining.join(', ')+'. You can open them in any order.':'Write or revise your follow-up question to explore the data.'));
     caseTabs.forEach((id,i)=>{
       const cover=$(id+'-tab'),checked=marks[i];
       cover.dataset.checked=String(checked);
@@ -819,7 +822,7 @@
     else{mapWindow.removeAttribute('tabindex');mapWindow.scrollLeft=0;}
   }
   function showExhibit(k,opener){
-    if(!state.prediction.locked||!allTabs.includes(k))return;
+    if(!allTabs.includes(k))return;
     for(const id of allTabs)$(id).hidden=id!==k;
     const title=$(k+'-title');
     caseDialog.setAttribute('aria-labelledby',title.id);
@@ -896,8 +899,7 @@
   }
   for(const id of allTabs)$(id+'-tab').addEventListener('click',event=>showExhibit(id,event.currentTarget));
   for(const b of all('[data-case-next]'))b.addEventListener('click',()=>{
-    const i=caseTabs.indexOf(b.dataset.caseNext)-1;
-    if(caseMarks(state)[i])showExhibit(b.dataset.caseNext);
+    showExhibit(b.dataset.caseNext);
   });
   $('revise-question').addEventListener('click',()=>{casefile.open=true;updateFollowup();question.focus();});
   question.addEventListener('input',()=>{
@@ -942,9 +944,9 @@
   }
   syncCasefile();
   const hash=location.hash.slice(1);
-  if(state.prediction.locked&&(hash==='cr-income-cards'||!caseReady(state)))casefile.open=true;
+  if(hash==='cr-income-cards'||(state.prediction.locked&&!caseReady(state)))casefile.open=true;
   const exhibitHash=hash==='cr-income-screening'?'income-diagnosis':['cr-income-race-stage','cr-income-rural-stage'].includes(hash)?'income-test-cost':hash.startsWith('cr-')?hash.slice(3):'';
-  if(state.prediction.locked&&allTabs.includes(exhibitHash)){casefile.open=true;showExhibit(exhibitHash);}
+  if(allTabs.includes(exhibitHash)){casefile.open=true;showExhibit(exhibitHash);}
   if(steps.includes(hash)&&available(hash))state.step=hash;
   if(blocked)text('save','Browser storage is unavailable. Download your work before leaving.');
   if(invalid)text('save','A previous record was preserved. Download this investigation before leaving.');

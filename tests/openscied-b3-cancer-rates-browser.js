@@ -257,10 +257,10 @@ async function inspectIncomeCards(page,size,label) {
   for (const [index,id] of lesson.entries()) {
     if(index) {
       const prior=dialog.locator('#'+lesson[index-1]), next=prior.locator('[data-case-next]').first();
-      check(await next.isDisabled(),label+' Next waits for an observation on exhibit '+index);
+      check(!await next.isDisabled() && /come back/.test(await prior.locator('.cr-next-hint').textContent()),label+' Next is open before an observation on exhibit '+index+' and says the student can come back');
       await prior.locator('textarea').fill('This exhibit compares published data.');
       await invoke(prior.locator('button[id$="-save"]'),size);
-      check(!await next.isDisabled(),label+' a saved observation unlocks Next');
+      check(!await next.isDisabled() && !(await prior.locator('.cr-next-hint').textContent()).trim(),label+' a saved observation clears the come-back note');
       await invoke(next,size);
     }
     const graph=dialog.locator('#'+id).locator('.cr-lesson-graph').first();
@@ -320,7 +320,7 @@ async function inspectIncomeCards(page,size,label) {
       await answer.selectOption(wrong);
       await invoke(checkButton,size);
       check(/not quite/i.test(await feedback.textContent()),label+' '+id+' practice gives specific feedback after checking a wrong choice');
-      if(id!=='test-cost')check(await panel.locator('[data-case-next]').isDisabled(),label+' a wrong answer cannot unlock Next');
+      if(id!=='test-cost')check(!await panel.locator('[data-case-next]').isDisabled() && !await view(page,'cr-income-'+id+'-answer').isDisabled(),label+' a wrong answer can be retried, and Next stays open');
       if(id==='test-cost')check(/not which test was more accurate/i.test(await feedback.textContent()),
         label+' Exhibit F distinguishes access from diagnostic accuracy');
       await answer.selectOption(correct);
@@ -388,25 +388,25 @@ async function followupPath(page,size) {
     await invoke(resume,size);
     await page.waitForURL(url=>url.pathname.endsWith('/'+FILE)&&url.hash===hash);
   }
-  check(await details.isHidden(),'a reset investigation hides the Evidence Folder until Predict is saved again');
+  check(await details.isVisible() && /^0 of 6 exhibits complete/.test(await view(page,'cr-income-progress').textContent()),'a reset investigation starts over with the Evidence Folder available and nothing complete');
   await view(page,'cr-prediction').selectOption('unsure');
   const draftResume=await dashboardResume('#predict');
   check(/Prediction draft/i.test(await view(page,'cancer-rates-progress').textContent()),
     'the dashboard reports a chosen but unlocked prediction as a draft');
   await followResume(draftResume,'#predict');
-  check(await details.isHidden() && await view(page,'cr-prediction').inputValue()==='unsure',
-    'the dashboard restores the prediction draft without revealing the exhibits');
+  check(await view(page,'cr-prediction').inputValue()==='unsure' && await view(page,'cr-verdict').isHidden(),
+    'the dashboard restores the prediction draft without showing a verdict');
   await invoke(view(page,'cr-lock'),size);
   check(await details.evaluate(element=>element.open),'saving the resumed prediction reveals the Evidence Folder');
   const first=await openCaseExhibit(page,size,'cr-lesson1-deaths');
-  check(await view(page,'cr-lesson1-deaths').locator('[data-case-next]').first().isDisabled(),'Next cannot skip the required deaths observation');
+  check(!await view(page,'cr-lesson1-deaths').locator('[data-case-next]').first().isDisabled(),'Next is open even before the deaths observation is saved');
   await closeCaseExhibit(page,size,first);
-  check(await form.isHidden(),'follow-up is not asked for opening exhibits without completing them');
+  check(await form.isVisible() && /Still needed to finish: A, B, C, D, E, F/.test(await view(page,'cr-income-progress').textContent()),'the follow-up question is available, and the folder lists what is still needed to finish');
   const access=await openCaseExhibit(page,size,'cr-income-access');
   await view(page,'cr-income-access-answer').selectOption('falling');
   await invoke(view(page,'cr-income-access-check'),size);
   await closeCaseExhibit(page,size,access);
-  check(await form.isHidden(),'one correct exhibit does not unlock the follow-up');
+  check(/^1 of 6 exhibits complete/.test(await view(page,'cr-income-progress').textContent()),'one correct exhibit counts as 1 of 6');
   await page.evaluate(key=>{
     const saved=JSON.parse(localStorage.getItem(key));
     // The previous screening exhibit was a different graph, not a check on diagnoses.
@@ -419,21 +419,20 @@ async function followupPath(page,size) {
     'dashboard recognizes one verified case-file trend without crediting the replaced screening exhibit');
   await followResume(resume,'#cr-income-cards');
   await view(page,'cr-income-tabs').waitFor({state:'visible'});
-  check(await details.evaluate(element=>element.open) && await view(page,'cr-case-dialog').isHidden() && await form.isHidden() &&
+  check(await details.evaluate(element=>element.open) && await view(page,'cr-case-dialog').isHidden() &&
     await view(page,'cr-income-access-answer').inputValue()==='falling' && await view(page,'cr-income-diagnosis-answer').inputValue()==='',
-    'dashboard Resume opens the case file with the first check restored and the question still locked');
+    'dashboard Resume opens the case file with the first check restored');
   await openCaseExhibit(page,size,'cr-income-diagnosis');
   await view(page,'cr-income-diagnosis-answer').selectOption(CASE_E_TREND);
   await invoke(view(page,'cr-income-diagnosis-check'),size);
   await invoke(view(page,'cr-income-diagnosis').locator('[data-case-next]'),size);
   await visible(page,'cr-income-test-cost');
   const jump=view(page,'cr-case-question-jump');
-  check(await jump.isDisabled()&&await form.isHidden(),'two checks do not unlock the question on a new run');
+  check(/^2 of 6 exhibits complete/.test(await view(page,'cr-income-progress').textContent()),'two checks count as 2 of 6 on a new run');
   await view(page,'cr-income-test-cost-answer').selectOption(CASE_F_CLAIM);
   await invoke(view(page,'cr-income-test-cost-check'),size);
-  check(await jump.isDisabled()&&await form.isHidden()&&
-    (await view(page,'cr-income-progress').textContent()).includes('Still needed: A, B, C'),
-    'even three successful D–F checks cannot bypass the A–C observations');
+  check((await view(page,'cr-income-progress').textContent()).includes('Still needed to finish: A, B, C'),
+    'after three D–F checks, the folder still lists the A–C observations as needed to finish');
   await closeCaseExhibit(page,size,view(page,'cr-income-diagnosis-tab'));
   await saveLessonObservations(page,size);
   await openCaseExhibit(page,size,'cr-income-test-cost');
@@ -444,7 +443,7 @@ async function followupPath(page,size) {
   check(await view(page,'cr-income-question').evaluate(element=>document.activeElement===element),
     'the modal’s Write my question action closes it and puts focus in the inline question');
   const next=view(page,'cr-income-explore');
-  check(await next.isDisabled(),'six complete exhibits unlock a question rather than jump straight to data');
+  check(await next.isDisabled(),'the follow-up question needs text before it can be saved');
   const investigation='Do Michigan counties with different household incomes report different rates of late-stage breast cancer?';
   const question=view(page,'cr-income-question');
   await question.fill(investigation);
@@ -718,27 +717,29 @@ async function exercise(browser, base, size) {
   try {
     await page.goto(new URL(FILE, base).href);
     await visible(page,'predict');
+    // No locked sections: the Evidence Folder is available from the start, but the prediction verdict waits for a saved prediction.
     check(await view(page,'explore').isHidden() && await view(page,'cr-verdict').isHidden() &&
-      await view(page,'cr-income-cards').isHidden() && await view(page,'cr-case-dialog').isHidden(),
-      label+' neither ranking verdict nor exhibit is spoiled before the student locks Predict');
+      await view(page,'cr-income-cards').isVisible() && await view(page,'cr-case-dialog').isHidden(),
+      label+' starts on Predict with the Evidence Folder available and no prediction verdict shown');
     await fits(page,'main, #predict, #cr-prediction, #cr-reason, #cr-lock',label+' Predict');
     await capture(page,label+'-predict','#cr-prediction');
     if (size.deep) await a11y(page,'#predict',label+' Predict');
     await view(page,'cr-prediction').selectOption(size.touch ? 'same' : 'different');
     await view(page,'cr-reason').fill(REASON);
-    check(await view(page,'cr-income-cards').isHidden(),label+' typing a prediction draft does not reveal the Evidence Folder');
+    check(await view(page,'cr-income-cards').isVisible() && await view(page,'cr-verdict').isHidden(),label+' the Evidence Folder is available while a prediction is drafted, with no verdict yet');
     await invoke(view(page,'cr-lock'),size);
     check(await view(page,'explore').isHidden()&&await view(page,'cr-verdict').isHidden()&&
-      await page.locator('[data-step="explore"]').isDisabled(),
-      label+' saving a prediction opens the required exhibits without bypassing them');
+      await page.locator('[data-step="explore"]').isEnabled()&&await view(page,'cr-income-cards').evaluate(element=>element.open),
+      label+' saving a prediction opens the Evidence Folder, and Explore stays open');
     await inspectIncomeCards(page,size,label);
     await page.goto(new URL(FILE+'#explore',base).href);
     await page.reload();
-    check(await view(page,'explore').isHidden(),label+' a direct Explore link cannot bypass incomplete exhibits');
+    check(await view(page,'explore').isVisible() && /6 exhibits/.test(await view(page,'cr-step-hint').textContent()),label+' a direct Explore link opens Explore and names the exhibits still needed to finish');
     await saveLessonObservations(page,size);
     await finishCaseChecks(page,size);
-    check(await page.locator('[data-step="explore"]').isDisabled()&&await view(page,'cr-income-explore').isDisabled(),
-      label+' six complete exhibits still require a follow-up question');
+    await page.locator('[data-step="predict"]').click();
+    check(await page.locator('[data-step="explore"]').isEnabled()&&await view(page,'cr-income-explore').isDisabled()&&/follow-up question/.test(await view(page,'cr-step-hint').textContent()),
+      label+' after six exhibits, the follow-up question is still needed to finish, and Explore stays open');
     await view(page,'cr-income-question').fill('How can access to care help explain the observed differences?');
     await invoke(view(page,'cr-income-explore'),size);
     await visible(page,'explore');
