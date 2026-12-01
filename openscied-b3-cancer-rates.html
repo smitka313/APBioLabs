@@ -445,6 +445,7 @@
           <label><input id="cr-benchmark" type="checkbox" checked> U.S. reference</label>
           <label><input id="cr-pair-only" type="checkbox"> Only A &amp; B</label>
           <label><input id="cr-trend" type="checkbox"> Trend line</label>
+          <label><input id="cr-typical" type="checkbox" checked> Typical county</label>
         </div>
         <div class="cr-plot-scroll" id="cr-plot-scroll" aria-label="Chart viewport"><div id="cr-chart"></div></div><p id="cr-trend-words" class="cr-trend-words" hidden></p><p id="cr-level-note" class="cr-level-note" hidden></p><p id="cr-inspect" class="cr-chart-hint"></p>
         <figcaption id="cr-chart-key"></figcaption>
@@ -457,8 +458,9 @@
       </section>
       <aside class="cr-comparison" aria-labelledby="cr-pair-title">
         <h3 id="cr-pair-title">Compare A and B</h3>
-        <p>Choose below, or select a bar, point, or table name for the active slot.</p>
-        <fieldset class="cr-slots"><legend>Picking for</legend><label><input name="cr-slot" type="radio" value="a" checked> <span class="cr-dot-a" aria-hidden="true">●</span> A</label><label><input name="cr-slot" type="radio" value="b"> <span class="cr-dot-b" aria-hidden="true">◆</span> B</label></fieldset>
+        <p>Pick two places or groups to compare. Click a bar, a dot or a name in the table, or use the menus below.</p>
+        <fieldset class="cr-slots" aria-describedby="cr-slot-next"><legend>Clicking the chart fills:</legend><label><input name="cr-slot" type="radio" value="a" checked> <span class="cr-dot-a" aria-hidden="true">●</span> A (first pick)</label><label><input name="cr-slot" type="radio" value="b"> <span class="cr-dot-b" aria-hidden="true">◆</span> B (second pick)</label></fieldset>
+        <p id="cr-slot-next" class="cr-slot-next"></p>
         <label for="cr-compare-a">A<select id="cr-compare-a"></select></label>
         <label for="cr-compare-b">B<select id="cr-compare-b"></select></label>
         <div id="cr-pair-values"></div>

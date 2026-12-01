@@ -53,7 +53,7 @@
   const full=(v,key)=>!finite(v)?value(v,key):value(v,key)+' '+unit[key];
   const rowBatch=()=>window.matchMedia('(max-width: 600px)').matches?6:12;
   const newSetting=view=>({measure:view==='stage'?'early-share':view==='michigan'?'late-rate':'incidence',a:spec[view].pair[0],b:spec[view].pair[1],sort:view==='stage'?'early-share':view==='michigan'?'late-rate':'incidence',dir:'desc',query:'',rows:rowBatch(),region:'all',x:'screening'});
-  const defaults={both:true,all:false,labels:true,marks:true,benchmark:true,'pair-only':false,trend:false};
+  const defaults={both:true,all:false,labels:true,marks:true,benchmark:true,'pair-only':false,trend:false,typical:true};
   // One plain sentence per view: what pattern to look for in the chart.
   const lookFor={
     types:'Look for: cancers with a long diagnosis bar (solid) but a short death bar (striped), and cancers where the two bars are closer in length.',
@@ -254,6 +254,7 @@
     $('mi-x-label').hidden=!isMI()||!miMeasures().includes('income');$('mi-x').value=s.x;
     text('measure-label',v==='poverty'?'Rank and pin by':'Graph and rank by');
     for(const el of all('input[name="cr-slot"]'))el.checked=el.value===state.slot;
+    text('slot-next','Next click on the chart or table fills '+(state.slot==='a'?'● A':'◆ B')+'.');
     renderSelect($('measure'),allowed.map(k=>[k,labels[k]]),s.measure);
     const opts=L.sortRows(rows,'name','asc').map(r=>[r.id,r.name]);
     renderSelect($('compare-a'),opts,s.a);renderSelect($('compare-b'),opts,s.b);
@@ -273,6 +274,7 @@
     $('level-note').hidden=!levelNote;text('level-note',levelNote||'');
     text('look',v==='states'&&s.measure==='count'?'Look for: big states have more cases mostly because they have more people. Switch to “Diagnosis rate” to compare states fairly.':lookFor[v]);
     $('both').parentElement.hidden=!['types','race'].includes(v);
+    $('typical').parentElement.hidden=!isMI()||s.measure===(miMeasures().includes('income')?s.x:'screening');
     $('all').parentElement.hidden=scatterView()||D[v].rows.length<=15;
     $('benchmark').parentElement.hidden=isMI()||v==='types'||v==='stage'||(v==='states'&&s.measure==='count');
     text('chart-key','● A and ◆ B are your picks. '+(v==='poverty'?'Use the table for exact values. A trend line summarizes the visible dots, not a cause.':'Bars start at zero. Your picks stay visible while you search.'+(D[v].rows.length>15&&!state.layer.all?' The chart shows the highest and lowest rows; use “All rows” or the table for the rest.':'')));
@@ -344,8 +346,11 @@
   function pick(id,ref=null){
     const s=current(),r=D[state.view].rows.find(x=>x.id===id);
     if(!r)return;
-    s[state.slot]=id;
-    save();renderExplore();announce('Picked '+r.name+' for '+state.slot.toUpperCase()+'.');
+    const filled=state.slot;
+    s[filled]=id;
+    // After a click on the chart or table fills A, switch to B so the next click fills B. The menus do not switch.
+    if(ref&&ref!=='menu'&&filled==='a')state.slot='b';
+    save();renderExplore();announce('Picked '+r.name+' for '+filled.toUpperCase()+'.'+(state.slot!==filled?' Next click fills B.':''));
     if(scatterView()){
       const summary=isMI()?[...new Set([s.x,s.measure])].map(k=>labels[k]+': '+full(r[k],k)).join('; '):labels[state.socio]+': '+full(r[state.socio],state.socio)+'; diagnosis rate: '+full(r.incidence,'incidence');
       text('inspect',r.name+' · '+summary);
@@ -455,6 +460,13 @@
       const trend=line(x(fit.min),y(fit.intercept+fit.slope*fit.min),x(fit.max),y(fit.intercept+fit.slope*fit.max),'cr-fit');
       trend.setAttribute('clip-path','url(#cr-scatter-plot)');chart.append(trend);
     }
+    // Michigan: 83 overlapping counties are hard to read. Draw each county lightly, and (Typical county layer) one large
+    // marker per county type at the median x and median y of the counties shown, so students can compare three marks first.
+    const types=mi?[['Urban','circle'],['Suburban','triangle'],['Rural','square']]:[];
+    const median=v=>{v=v.slice().sort((p,q)=>p-q);return v.length?(v[(v.length-1)>>1]+v[v.length>>1])/2:null;};
+    const typical=mi&&state.layer.typical?types.map(([g,sh])=>{const gr=matched.filter(r=>r.region===g);return gr.length?{g,sh,n:gr.length,mx:median(gr.map(r=>r[key])),my:median(gr.map(r=>r[yKey]))}:null;}).filter(Boolean):[];
+    const mark=(sh,px,py,size,cls)=>{const k=size/5.8,el=sh==='square'?svg('rect',{x:px-5.5*k,y:py-5.5*k,width:11*k,height:11*k}):
+      sh==='triangle'?svg('polygon',{points:[[px,py-7.5*k],[px+7*k,py+5.5*k],[px-7*k,py+5.5*k]].map(pair=>pair.join(',')).join(' ')}):svg('circle',{cx:px,cy:py,r:size});el.setAttribute('class',cls);return el;};
     for(const r of [...matched].sort((a,b)=>Number([s.a,s.b].includes(a.id))-Number([s.a,s.b].includes(b.id)))){
       if(!state.layer.marks)continue;
       const px=x(r[key]),py=y(r[yKey]),isA=r.id===s.a,isB=r.id===s.b;
@@ -462,17 +474,42 @@
       const kind=mi?r.region?.toLowerCase():'', rural=kind==='rural', suburban=kind==='suburban';
       const shape=isB?svg('polygon',{points:[[px,py-8],[px+8,py],[px,py+8],[px-8,py]].map(pair=>pair.join(',')).join(' ')}):rural&&!isA?svg('rect',{x:px-5.5,y:py-5.5,width:11,height:11}):
         suburban&&!isA?svg('polygon',{points:[[px,py-7.5],[px+7,py+5.5],[px-7,py+5.5]].map(pair=>pair.join(',')).join(' ')}):svg('circle',{cx:px,cy:py,r:isA?7:5.8});
-      shape.setAttribute('class','cr-point'+(isA?' is-a':'')+(isB?' is-b':'')+(rural?' cr-rural':'')+(suburban?' cr-suburban':''));shape.dataset.point=r.id;
+      shape.setAttribute('class','cr-point'+(isA?' is-a':'')+(isB?' is-b':'')+(rural?' cr-rural':'')+(suburban?' cr-suburban':'')+(mi&&!rural&&!suburban?' cr-urban':'')+(typical.length?' is-faded':''));shape.dataset.point=r.id;
       const hint=r.name+': '+full(r[key],key)+'; '+full(r[yKey],yKey)+(mi?' · '+r.region:'')+'.';
-      shape.append(svg('title',{},hint));shape.addEventListener('pointerenter',()=>text('inspect',hint));shape.addEventListener('click',()=>pick(r.id));
+      shape.append(svg('title',{},hint));shape.addEventListener('pointerenter',()=>text('inspect',hint));shape.addEventListener('click',()=>pick(r.id,'point'));
       chart.append(shape);
       if(state.layer.labels&&(isA||isB))chart.append(svg('text',{x:px+(px>right-40?-8:9),y:py-9,'text-anchor':px>right-40?'end':'start',class:'cr-selected-label'},mi?r.name.replace(/ County$/,''):r.id));
     }
-    box.replaceChildren(chart);
+    // Typical-county markers. The medians often sit close together, so each marker carries a letter (U, S, R)
+    // instead of a text label that could overlap; the legend explains the letters.
+    for(const t of typical){
+      const px=x(t.mx),py=y(t.my),m=mark(t.sh,px,py,11,'cr-typical cr-typical--'+t.g.toLowerCase());
+      m.dataset.typical=t.g.toLowerCase();m.dataset.x=String(t.mx);m.dataset.y=String(t.my);
+      m.append(svg('title',{},'Typical '+t.g.toLowerCase()+' county (median of '+t.n+'): '+full(t.mx,key)+'; '+full(t.my,yKey)+'.'));
+      chart.append(m,svg('text',{x:px,y:py+(t.sh==='triangle'?6:5),'text-anchor':'middle',class:'cr-typical-letter','aria-hidden':'true'},t.g[0]));
+    }
+    // The typical counties can sit almost on top of each other (that closeness is the finding), so list their values too.
+    const unitWord={screening:' mammograms',income:' income','late-rate':' late-stage per 100,000','late-share':' found late',incidence:' diagnoses per 100,000'};
+    const short=(v,k)=>value(v,k)+(unitWord[k]||'');
+    const overlap=typical.some((t,i)=>typical.some((u,j)=>j>i&&Math.hypot(x(t.mx)-x(u.mx),y(t.my)-y(u.my))<18));
+    const typicalLine=typical.length?node('p','Typical county (middle county of each type shown): '+typical.map(t=>t.g+' ('+t.g[0]+') '+short(t.mx,key)+', '+short(t.my,yKey)).join(' · ')+'.'+(overlap?' Some large marks overlap because these typical counties are almost the same.':''),'cr-typical-values'):null;
+    if(typical.length)chart.querySelector('desc').textContent+=' Typical counties (medians): '+typical.map(t=>t.g.toLowerCase()+' '+full(t.mx,key)+' and '+full(t.my,yKey)).join('; ')+'.';
+    // Legend and a one-line guide to reading the axes, above the plot.
+    const parts=[];
+    if(mi){
+      const legend=node('ul',undefined,'cr-legend cr-scatter-legend');legend.setAttribute('aria-label','Chart legend');
+      for(const [g,sh] of types){const li=node('li'),icon=svg('svg',{viewBox:'-9 -9 18 18','aria-hidden':'true',class:'cr-legend-shape'});icon.append(mark(sh,0,0,5.8,'cr-point cr-'+g.toLowerCase()+' is-legend'));li.append(icon,document.createTextNode(' '+g));legend.append(li);}
+      if(typical.length){const li=node('li'),icon=svg('svg',{viewBox:'-12 -12 24 24','aria-hidden':'true',class:'cr-legend-shape'});icon.append(mark('circle',0,0,9,'cr-typical cr-typical--legend'));li.append(icon,document.createTextNode(' Large marks: typical (median) urban (U), suburban (S) and rural (R) county'));legend.append(li);}
+      const Y=yKey==='income'?'higher income':yKey==='late-rate'?'more late-stage cancers per 100,000':yKey==='late-share'?'a larger share found late':yKey==='screening'?'more mammograms':'more diagnoses per 100,000';
+      const X=key==='income'?'higher income':'more women had a mammogram';
+      parts.push(node('p','How to read: each small mark is one county. Farther right means '+X+'. Higher up means '+Y+'.'+(typical.length?' Compare the three large marks first.':''),'cr-how cr-scatter-how'),legend);
+      if(typicalLine)parts.push(typicalLine);
+    }
+    box.replaceChildren(...parts,chart);
     trendWords(matched,key,yKey);
     const baseText=finite(base)?'Dashed amber: U.S. diagnosis-rate reference ('+value(base,'incidence')+'). ':'';
     const fitText=fit?'Dashed purple: straight-line fit for '+fit.n+(mi?' visible counties (':' visible states or D.C. (')+(Math.abs(fit.slope)<1e-12?'flat':fit.slope>0?'slopes up':'slopes down')+').':(showFit?'Trend line needs at least three visible locations with different x values.':'');
-    text('chart-key','● A and ◆ B are your picks. '+baseText+fitText+(mi?' Circles are urban, triangles are suburban and squares are rural (except the A and B markers).':'')+' A fitted line summarizes the points; it does not prove a cause.');
+    text('chart-key','● A and ◆ B are your picks. '+baseText+fitText+(mi?' Circles are urban, triangles are suburban and squares are rural (except the A and B markers).'+(state.layer.typical?' Large outlined marks show the typical (median) county of each type.':''):'')+' A fitted line summarizes the points; it does not prove a cause.');
   }
   // Describe the pattern in the visible points in plain words (Pearson r), so students can name a trend and its strength.
   const plain={poverty:'the poverty rate',income:'median household income',incidence:'the cancer diagnosis rate',screening:'mammogram use','late-rate':'the late-stage cancer rate','late-share':'the share of cancers found late'};
@@ -709,8 +746,8 @@
   $('measure').addEventListener('change',()=>{const s=current();s.measure=$('measure').value;s.sort=s.measure;s.dir='desc';save();renderExplore();announce('Ranking by '+labels[s.measure].toLowerCase()+'.');});
   $('search').addEventListener('input',()=>{current().query=$('search').value;current().rows=rowBatch();save();renderChart();renderTable();});
   for(const k of Object.keys(defaults))$(k).addEventListener('change',()=>{state.layer[k]=$(k).checked;save();renderChart();if(k==='trend')announce(state.layer.trend?'Trend line requested. Read the chart caption for its fit.':'Trend line hidden.');});
-  for(const el of all('input[name="cr-slot"]'))el.addEventListener('change',()=>{state.slot=el.value;save();renderChart();});
-  for(const k of ['a','b'])$('compare-'+k).addEventListener('change',()=>{state.slot=k;pick($('compare-'+k).value);});
+  for(const el of all('input[name="cr-slot"]'))el.addEventListener('change',()=>{state.slot=el.value;save();renderChart();text('slot-next','Next click on the chart or table fills '+(state.slot==='a'?'● A':'◆ B')+'.');});
+  for(const k of ['a','b'])$('compare-'+k).addEventListener('change',()=>{state.slot=k;pick($('compare-'+k).value,'menu');});
   for(const b of all('#cr-table [data-sort]'))b.addEventListener('click',()=>{
     const s=current(),k=b.dataset.sort;
     s.dir=s.sort===k?(s.dir==='asc'?'desc':'asc'):(k==='name'?'asc':'desc');s.sort=k;save();renderTable();announce('Table sorted '+(s.dir==='asc'?'ascending':'descending')+' by '+(labels[k]||'name')+'.');
