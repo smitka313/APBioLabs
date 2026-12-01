@@ -62,11 +62,20 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
     await p.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2); await p.mouse.down();
     await p.mouse.move(target.x, target.y, { steps: 8 }); await p.mouse.up();
     T.ok(/Not in an animal cell: Chloroplast/.test(await p.locator('#model .ct-builder .ct-cell-desc').textContent()), 'dragging a part onto the drawing places it');
+    await p.locator('#ct-initial-save').click();
+    T.ok(/✗ Place all 11 parts first \(1 so far\)/.test(await p.locator('#ct-initial-result').textContent()), 'saving an unfinished model says why on the page, not only to screen readers');
+    await p.locator('#model [data-zone=center]').focus(); await p.keyboard.press('Enter');
+    T.ok(/Choose a part from the row above first/.test(await p.locator('#model .ct-builder-msg').textContent()), 'tapping the cell with no part chosen explains what to do');
+    T.ok(/Required: pick one/.test(await p.locator('#ct-confidence-need').textContent()), 'the confidence question says it is required');
     const plan = { ...Object.fromEntries(L.TOKENS.map(t => [t.id, t.accept[0]])), nucleus: 'cyto' }; delete plan.chloroplast;
     for (const [id, z] of Object.entries(plan)) { await p.locator(`#model .ct-token[data-token="${id}"]`).click(); await p.locator(`#model [data-zone=${z}]`).focus(); await p.keyboard.press('Enter'); }
     await p.locator('#ct-initial-save').click();
     await p.locator('#ct-confidence [role=radio]', { hasText: 'A little' }).click();
-    T.ok(await p.locator('.ct-step-btn[data-step=model].is-done').count() === 1, 'step 2 is done after placing all 11 parts (keyboard and drag)');
+    await p.locator('#model .ct-token[data-token="ribosome"]').click(); await p.locator(`#model [data-zone=${plan.ribosome}]`).focus(); await p.keyboard.press('Enter');
+    T.ok(/You changed your model\. Select Save my first model again/.test(await p.locator('#ct-initial-result').textContent()) && await p.locator('.ct-step-btn[data-step=model].is-done').count() === 0,
+      'changing a saved model says it must be saved again');
+    await p.locator('#ct-initial-save').click();
+    T.ok(/✓ Saved/.test(await p.locator('#ct-confidence-need').textContent()) && await p.locator('.ct-step-btn[data-step=model].is-done').count() === 1, 'step 2 is done after placing all 11 parts (keyboard and drag)');
 
     // 3. Microscope: try the stains, then evidence and claims.
     await p.locator('.ct-step-btn[data-step=investigate]').click();
@@ -132,6 +141,8 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
       'turning the growth signal on switches the receptor on and draws the message to the nucleus');
     T.ok(!/0%|Cells: /.test(await p.locator('#ct-sim-text').textContent()), 'before a run, the scene does not give away the result');
     await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await p.locator('#ct-whatif-run').click();
+    T.ok(/✗ Choose a prediction above first/.test(await p.locator('#ct-whatif-result').textContent()), 'Run it without a prediction says why on the page');
     await p.locator('#ct-wi-ribosome-0').check();
     await p.locator('#ct-whatif-run').click();
     T.ok(/Running/.test(await p.locator('#ct-whatif-result').textContent()) && /0 of 4/.test(await p.locator('#ct-whatif-count').textContent()), 'a running result is not counted early');
@@ -192,6 +203,10 @@ const COMPLETE = Object.assign(L.fresh(), { daysSeen: [0, 1, 2, 3, 4], notices: 
     T.ok(/11 of 11 parts placed/.test(await p.locator('#revise .ct-builder .ct-cell-desc').textContent()), 'the revised model starts from the first model');
     await p.locator('#revise .ct-token[data-token=nucleus]').click(); await p.locator('#revise [data-zone=center]').focus(); await p.keyboard.press('Enter');
     await p.locator('#ct-revised-check').click();
+    await p.locator('#revise .ct-token[data-token=nucleus]').click(); await p.locator('#revise [data-zone=center]').focus(); await p.keyboard.press('Enter');
+    T.ok(/You moved a part\. Select Check my revised model again/.test(await p.locator('#revise .ct-builder-msg').textContent()) && await p.locator('#ct-compare').isHidden(), 'moving a part after checking says to check again');
+    await p.locator('#ct-revised-check').click();
+    T.ok(await p.locator('#revise .ct-builder-msg').textContent() === '' && await p.locator('[id="ct-tray"]').count() === 1, 'checking again clears the message, and the two trays have different ids');
     T.ok(/First model: 10 of 11 · Revised model: 11 of 11/.test(await p.locator('#ct-compare').textContent()), 'the comparison shows the model improving (10 → 11)');
     await p.locator('#ct-revision-reason').fill('I moved the nucleus after comparing the DNA stain and the model.');
     T.ok(await p.locator('#revise .ct-mark').count() === 11, 'each part shows ✓ or ✗ after checking');

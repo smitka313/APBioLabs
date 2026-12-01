@@ -409,15 +409,16 @@
   function mountBuilder(host) {
     const key = host.dataset.model;
     host.replaceChildren();
-    const tray = el('div', { class: 'ct-tray', id: 'ct-tray', role: 'group', 'aria-label': 'Cell parts to place' });
+    const tray = el('div', { class: 'ct-tray', id: key === 'initialModel' ? 'ct-tray' : 'ct-tray-revised', role: 'group', 'aria-label': 'Cell parts to place' });
     const art = el('div', { class: 'ct-model-art' });
     const svgM = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svgM.setAttribute('viewBox', '0 0 640 400'); svgM.setAttribute('class', 'ct-model-svg'); svgM.setAttribute('role', 'group');
     svgM.setAttribute('aria-label', 'Your cell model. Choose a part, then a place.');
     art.append(svgM);
     const desc = el('p', { class: 'ct-cell-desc', 'aria-live': 'off' });
-    host.append(tray, art, desc);
-    const b = builders[key] = { key, tray, svg: svgM, desc, selected: null, check: false };
+    const msg = el('p', { class: 'ct-feedback ct-builder-msg' });   // visible feedback for taps that cannot act yet
+    host.append(tray, art, desc, msg);
+    const b = builders[key] = { key, tray, svg: svgM, desc, msg, selected: null, check: false };
     svgM.addEventListener('click', e => { const z = e.target.closest?.('[data-zone]'); if (z) place(b, z.dataset.zone); });
     svgM.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const z = e.target.closest?.('[data-zone]'); if (z) { e.preventDefault(); place(b, z.dataset.zone); } });
     renderBuilder(b);
@@ -448,11 +449,13 @@
     b.desc.textContent = `${n} of ${L.TOKENS.length} parts placed. ` + L.ZONES.map(z => { const ids = L.TOKENS.filter(t => m[t.id] === z.id).map(t => t.name); return ids.length ? z.name + ': ' + ids.join(', ') + '.' : ''; }).filter(Boolean).join(' ');
   }
   function place(b, zone) {
-    if (!b.selected) { say('Choose a part first, then a place.'); return; }
+    if (!b.selected) return warn(b.msg, 'Choose a part from the row above first, then tap a place.');
     const t = L.tokenById[b.selected];
     s[b.key] = { ...s[b.key], [t.id]: zone };
-    if (b.key === 'initialModel') { s.initialDone = false; $('initial-result').textContent = ''; }
-    if (b.key === 'revisedModel') { s.revisedDone = false; b.check = false; $('compare').hidden = true; $('revision-note').hidden = true; }
+    // Changing a saved or checked model undoes the save/check, so say so where the student is looking.
+    b.msg.textContent = ''; b.msg.className = 'ct-feedback ct-builder-msg';
+    if (b.key === 'initialModel') { if (s.initialDone) { $('initial-result').textContent = 'You changed your model. Select Save my first model again.'; $('initial-result').className = 'ct-feedback is-bad'; } s.initialDone = false; }
+    if (b.key === 'revisedModel') { if (s.revisedDone) { b.msg.textContent = 'You moved a part. Select Check my revised model again.'; b.msg.className = 'ct-feedback ct-builder-msg is-bad'; } s.revisedDone = false; b.check = false; $('compare').hidden = true; $('revision-note').hidden = true; }
     b.selected = null; save(); renderBuilder(b);
     say(`${t.name} placed: ${L.ZONES.find(z => z.id === zone).name}. ${L.modelPlaced(s[b.key])} of ${L.TOKENS.length} placed.`);
   }
@@ -476,13 +479,16 @@
   }
   $('initial-save').addEventListener('click', () => {
     const n = L.modelPlaced(s.initialModel);
-    if (n < L.TOKENS.length) return say(`Place all ${L.TOKENS.length} parts first (${n} so far). Your best guess is fine.`);
+    if (n < L.TOKENS.length) return warn($('initial-result'), `Place all ${L.TOKENS.length} parts first (${n} so far). Your best guess is fine.`);
     s.initialDone = true; save();
-    $('initial-result').textContent = '✓ First model saved. You will compare it with your revised model at the end.';
+    $('initial-result').textContent = '✓ First model saved. You will compare it with your revised model at the end.'; $('initial-result').className = 'ct-feedback is-good';
     say($('initial-result').textContent);
   });
+  // Visible feedback (not only a screen-reader announcement) when a button cannot act yet.
+  function warn(node, text) { node.textContent = '✗ ' + text; node.className = node.className.replace(/\s*is-(good|bad)/g, '') + ' is-bad'; say(text); }
   function renderConfidence() {
     const host = $('confidence'); host.replaceChildren();
+    const st = $('confidence-need'); st.textContent = s.confidence ? '✓ Saved.' : 'Required: pick one.'; st.className = 'ct-required' + (s.confidence ? ' is-done' : '');
     ['Not sure', 'A little', 'Mostly', 'Very sure'].forEach((t, i) => {
       const v = i + 1, b = el('button', { type: 'button', role: 'radio', class: 'ct-conf', 'aria-checked': String(s.confidence === v), tabindex: s.confidence === v || (!s.confidence && v === 1) ? '0' : '-1' }, t);
       b.addEventListener('click', () => { s.confidence = v; save(); renderConfidence(); host.children[i].focus(); });
@@ -638,7 +644,7 @@
   $('whatif-run').addEventListener('click', () => {
     if (simRun) return;
     const w = L.WHATIF.find(x => x.id === simPick), rec = s.whatif[w.id];
-    if (!rec || rec.prediction === undefined) return say('Choose a prediction first.');
+    if (!rec || rec.prediction === undefined) return warn($('whatif-result'), 'Choose a prediction above first, then select Run it.');
     simRun = { w, prediction: rec.prediction };
     if (reduced()) return finishWhatIf();
     const run = $('whatif-run');
@@ -725,8 +731,8 @@
   /* ---------- 7. revise ---------- */
   $('revised-check').addEventListener('click', () => {
     const n = L.modelPlaced(s.revisedModel);
-    if (n < L.TOKENS.length) return say(`Place all ${L.TOKENS.length} parts first (${n} so far).`);
-    s.revisedDone = true; save();
+    if (n < L.TOKENS.length) return warn(builders.revisedModel.msg, `Place all ${L.TOKENS.length} parts first (${n} so far).`);
+    s.revisedDone = true; save(); builders.revisedModel.msg.textContent = '';
     const b = builders.revisedModel; b.check = true; renderBuilder(b); renderCompare(); say($('compare').querySelector('.ct-compare-score').textContent);
   });
   function renderCompare() {

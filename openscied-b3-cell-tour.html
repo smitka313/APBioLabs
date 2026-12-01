@@ -28,7 +28,7 @@
 <!-- seo:end -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{const t=localStorage.getItem('aplab:pref:theme'),r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme='dark'}catch(_){document.documentElement.dataset.theme='dark'}</script>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="openscied-b3-cell-tour.css?v=required-parts-1"><link rel="stylesheet" href="openscied-submission-report.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="openscied-b3-cell-tour.css?v=required-parts-2"><link rel="stylesheet" href="openscied-submission-report.css">
 <script data-goatcounter="https://smitka313.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -116,6 +116,7 @@
   </div>
   <div class="ct-card">
     <h3>How sure do you feel about your model?</h3>
+    <p class="ct-required" id="ct-confidence-need"></p>
     <div class="ct-confidence" id="ct-confidence" role="radiogroup" aria-label="How sure you feel"></div>
   </div>
 </section>
@@ -245,7 +246,7 @@
   <h2 id="revise-title" tabindex="-1"><span class="ct-num">7</span> Revise your model</h2>
   <div class="ct-card">
     <h3>Improve your model</h3>
-    <div class="ct-brief"><p class="ct-brief-why"><strong>Background:</strong> Scientists change their models when they find new evidence. You now know much more about cells than when you built your first model.</p><p class="ct-brief-label">What to do</p><ol class="ct-brief-do"><li>Your first model is loaded below. Move any part that your evidence says belongs somewhere else.</li><li>Select <strong>Check my revised model</strong> to see ✓ or ✗ on each part. Use the comparison to explain one placement you moved or kept.</li><li>In <strong>Back to my question board</strong>, mark each question.</li><li>Answer the four <strong>Looking ahead</strong> questions and write one or two sentences at the end.</li><li>Select <strong>Preview report</strong>, check your name and class period, then download or print it to hand in.</li></ol></div>
+    <div class="ct-brief"><p class="ct-brief-why"><strong>Background:</strong> Scientists change their models when they find new evidence. You now know much more about cells than when you built your first model.</p><p class="ct-brief-label">What to do</p><ol class="ct-brief-do"><li>Your first model is loaded below. Move any part that your evidence says belongs somewhere else.</li><li>Select <strong>Check my revised model</strong> to see ✓ or ✗ on each part. If you move a part after checking, check again. (Optional: explain one placement you moved or kept.)</li><li>In <strong>Back to my question board</strong>, mark every question.</li><li>Answer the four <strong>Looking ahead</strong> questions and write one or two sentences for the last question.</li><li>Select <strong>Preview report</strong>, check your name and class period, then download or print it to hand in.</li></ol></div>
     <div class="ct-builder" data-model="revisedModel"></div>
     <button class="btn btn--primary" type="button" id="ct-revised-check">Check my revised model</button>
     <div class="ct-compare" id="ct-compare" hidden></div>
@@ -263,12 +264,13 @@
   </div>
   <div class="ct-card">
     <h3>Looking ahead</h3>
+    <p class="ct-hint">Required: answer all four. You can change an answer after you see the feedback.</p>
     <div id="ct-ready"></div>
   </div>
   <div class="ct-card">
     <h3><label for="ct-reflection">Which cell part do you think will matter most as we study cancer? Why?</label></h3>
-    <p class="ct-hint">One or two sentences.</p>
-    <textarea id="ct-reflection" rows="3" maxlength="600"></textarea>
+    <p class="ct-hint" id="ct-reflection-hint">Required: one or two sentences.</p>
+    <textarea id="ct-reflection" aria-describedby="ct-reflection-hint" rows="3" maxlength="600"></textarea>
   </div>
   <div class="ct-card ct-wrap">
     <h3>Save and hand in</h3>
@@ -286,6 +288,6 @@
 <div class="ct-pager-hint" id="ct-pager-hint" tabindex="-1" hidden></div>
 </main>
 <footer class="site-footer"><div class="wrap wrap--wide gutter"><p><strong>Created by Robert Smitka.</strong> This original activity is licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p><p>Independent warm-up for <a href="https://openscied.org/instructional-materials/b-3-inheritance-variation-of-traits/">OpenSciEd B.3</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>). It follows an OpenSciEd-style routine (phenomenon, question board, initial and revised models) with original prompts and illustrations; no OpenSciEd text or images are used. Not affiliated with or endorsed by OpenSciEd. See <a href="https://www.openscied.org/">openscied.org</a>.</p></div></footer>
-<script src="lab.js"></script><script src="openscied-save-session.js"></script><script src="openscied-submission-report.js"></script><script src="openscied-b3-cell-tour-logic.js?v=required-parts-1"></script><script src="openscied-b3-cell-tour-scenes.js?v=required-parts-1"></script><script src="openscied-b3-cell-tour.js?v=required-parts-1"></script>
+<script src="lab.js"></script><script src="openscied-save-session.js"></script><script src="openscied-submission-report.js"></script><script src="openscied-b3-cell-tour-logic.js?v=required-parts-2"></script><script src="openscied-b3-cell-tour-scenes.js?v=required-parts-2"></script><script src="openscied-b3-cell-tour.js?v=required-parts-2"></script>
 </body></html>
 
