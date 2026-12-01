@@ -19,10 +19,14 @@ T.ok(Object.keys(C).length === 15 && ['types', 'states', 'poverty', 'race', 'mic
 T.ok(Object.values(C).every(c => c.options.some(o => o.id === c.answer) && new Set(c.options.map(o => o.id)).size === c.options.length && c.options.length >= 2),
   'every question has its answer among 2 or more distinct choices');
 T.ok(Object.values(C).every(c => !/NaN|undefined|Infinity|null/.test(c.q + c.found + c.hint)), 'no question, hint or finding contains NaN, undefined or null');
-T.ok(C['types-most'].answer === max(D.types.rows, 'incidence').id && C['types-most'].answer === 'breast', 'most new cases: female breast (133.8)');
-T.ok(max(D.types.rows, 'mortality').id === 'lung' && C['types-deadliest'].answer === 'different' && /Lung and Bronchus causes the most deaths \(29\.9/.test(C['types-deadliest'].found), 'deadliest is lung, not breast');
+T.ok(C['types-most'].answer === max(D.types.rows, 'incidence').id && C['types-most'].answer === 'breast', 'highest diagnosis rate shown: female breast (133.8 per 100,000 women)');
+T.ok(max(D.types.rows, 'mortality').id === 'lung' && C['types-deadliest'].answer === 'different' && /Lung and Bronchus has the highest death rate shown: 29\.9 deaths per 100,000 people\. Female Breast has the highest diagnosis rate \(133\.8 per 100,000 women; Lung and Bronchus: 49\.1 per 100,000 people\)/.test(C['types-deadliest'].found),
+  'highest death rate is lung, not breast, with each rate’s denominator named');
 const ratio = D.types.rows.filter(q => f(q.incidence) && f(q.mortality)).reduce((a, q) => q.mortality / q.incidence > a.mortality / a.incidence ? q : a);
-T.ok(C['types-gap'].answer === ratio.id && /about 6 deaths for every 10/.test(C['types-gap'].found), `closest death-to-case bars: ${ratio.id} (${(ratio.mortality / ratio.incidence).toFixed(2)})`);
+T.ok(C['types-gap'].answer === ratio.id && C['types-gap'].found.includes('The chart shows 49.1 new lung cancer diagnoses and 29.9 lung cancer deaths per 100,000 people. Those are separate population rates. To find out how long people lived after diagnosis, we’d need follow-up data.'),
+  `closest death and diagnosis bars: ${ratio.id}; the finding reports two separate rates, not a share of patients`);
+// No finding may describe deaths as a share of the people diagnosed (the rates do not follow the same patients).
+T.ok(Object.values(C).every(c => !/deaths? for every|of (those|the people) diagnosed|out of every \d+ (new cases|diagnosed)/i.test(c.found)), 'no finding treats a death rate as a share of diagnosed patients');
 const hi = max(D.states.rows, 'incidence'), lo = min(D.states.rows, 'incidence'), big = max(D.states.rows, 'count');
 T.ok(C['states-highest'].answer === hi.id && new RegExp(`about ${Math.round((hi.incidence / D.states.national.incidence - 1) * 100)}% above`).test(C['states-highest'].found), `highest state rate: ${hi.name}`);
 T.ok(C['states-spread'].answer === (Math.round(hi.incidence / lo.incidence * 10) / 10).toFixed(1), `highest ÷ lowest ≈ ${(hi.incidence / lo.incidence).toFixed(2)}`);
@@ -85,7 +89,7 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       await p.fill('#cr-income-question', 'Why is lung cancer the deadliest even though breast cancer is diagnosed more?'); await p.locator('#cr-income-explore').click(); await p.waitForTimeout(300);
 
       await p.locator('#cr-view').selectOption('types'); await p.waitForTimeout(150);
-      T.ok(await p.locator('#cr-detective').isVisible() && /Question 1 of 3: Which cancer has the most new cases/.test(await p.locator('#cr-clue legend').textContent()) && /0 of 3 found in this view · 0 of 15 overall/.test(await p.locator('#cr-detective-count').textContent()),
+      T.ok(await p.locator('#cr-detective').isVisible() && /Question 1 of 3: Which cancer has the highest diagnosis rate shown\?/.test(await p.locator('#cr-clue legend').textContent()) && /0 of 3 found in this view · 0 of 15 overall/.test(await p.locator('#cr-detective-count').textContent()),
         `${width}: Trend detective shows the first question and progress`);
       await p.locator('#cr-clue-types-most-prostate').check(); await p.waitForTimeout(100);
       T.ok(/✗ Not quite\. Hint: Look at the solid bars/.test(await p.locator('#cr-clue-feedback').textContent()), `${width}: a wrong answer gives a hint, not the answer`);
@@ -93,7 +97,7 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       const firstRow = await p.locator('#cr-chart [data-chart-row]').first().getAttribute('data-chart-row');
       T.ok(firstRow === 'breast' && (await p.locator('#cr-compare-a').inputValue()) === 'breast', `${width}: Show me sorts the chart and picks the rows to compare`);
       await p.locator('#cr-clue-types-most-breast').check(); await p.waitForTimeout(100);
-      T.ok(/✓ You found it\. Female Breast: 133\.8 new cases per 100,000 women/.test(await p.locator('#cr-clue-feedback').textContent()) && /1 of 3 found/.test(await p.locator('#cr-detective-count').textContent()), `${width}: a right answer states the trend with the numbers`);
+      T.ok(/✓ You found it\. Female Breast: 133\.8 new diagnoses per 100,000 women, the highest diagnosis rate shown/.test(await p.locator('#cr-clue-feedback').textContent()) && /1 of 3 found/.test(await p.locator('#cr-detective-count').textContent()), `${width}: a right answer states the trend with the numbers`);
       await p.locator('.cr-clue-nav button', { hasText: 'Next question' }).click();
       await p.locator('.cr-clue-show').click(); await p.waitForTimeout(150);
       T.ok((await p.locator('#cr-measure').inputValue()) === 'mortality' && (await p.locator('#cr-compare-b').inputValue()) === 'lung', `${width}: question 2 sets the chart to death rates and picks lung`);

@@ -82,29 +82,34 @@
     const trendSay=(r,x,y,where)=>Math.abs(r)<0.2?`Little or no pattern (r = ${signed(r)}). As ${x} goes up, the ${y} does not clearly rise or fall. High and low ${y}s appear all across the chart.`:
       `${Math.abs(r)<0.4?'A weak':Math.abs(r)<0.7?'A moderate':'A strong'} pattern (r = ${signed(r)}): ${where} with higher ${x} tend to have ${r>0?'higher':'lower'} ${y}s.${Math.abs(r)<0.7?` Many ${where} do not follow it.`:''} A pattern does not show a cause.`;
     const out=[];
-    // Cancer types: most diagnosed is not the deadliest.
+    // Cancer types: the highest diagnosis rate shown is not the highest death rate shown.
+    // Diagnosis and death rates are separate population rates (different years' patients, sex-specific denominators
+    // for some cancers), so the wording never treats deaths as a share of the people diagnosed.
     {
       const rows=D.types.rows, inc=top(rows,'incidence'), mort=top(rows,'mortality'), both=rows.filter(r=>finite(r.incidence)&&finite(r.mortality));
       const mi=inc[0], md=mort[0];
+      const per=r=>'per 100,000 '+pop(r);
+      const plain={breast:'breast cancer',prostate:'prostate cancer',lung:'lung cancer',colorectal:'colorectal cancer',pancreas:'pancreatic cancer'};
+      const called=r=>plain[r.id]||r.name.toLowerCase()+' cancer';
       if(mi&&md&&inc.length>2){
-        out.push({id:'types-most',view:'types',q:'Which cancer has the most new cases (diagnoses) each year?',show:{measure:'incidence',a:mi.id,b:inc[1].id},
+        out.push({id:'types-most',view:'types',q:'Which cancer has the highest diagnosis rate shown?',show:{measure:'incidence',a:mi.id,b:inc[1].id},
           hint:'Look at the solid bars. Which one is longest?',
           options:uniq([inc[0],inc[1],inc[2]].map(r=>opt(r.id,r.name))).sort((a,b)=>a.text.localeCompare(b.text)),answer:mi.id,
-          found:`${mi.name}: ${fmt(mi.incidence)} new cases per 100,000 ${pop(mi)}, the most of any cancer here. Next question: is it also the deadliest?`});
+          found:`${mi.name}: ${fmt(mi.incidence)} new diagnoses ${per(mi)}, the highest diagnosis rate shown. Next question: does it also have the highest death rate?`});
       }
       if(mi&&md&&md.id!==mi.id){
-        out.push({id:'types-deadliest',view:'types',q:'Is the most-diagnosed cancer also the one that causes the most deaths?',show:{measure:'mortality',a:mi.id,b:md.id},
+        out.push({id:'types-deadliest',view:'types',q:'Does the cancer with the highest diagnosis rate also have the highest death rate?',show:{measure:'mortality',a:mi.id,b:md.id},
           hint:'Sort by death rate. Compare the striped bars for A and B.',
-          options:[opt('same','Yes, it also causes the most deaths'),opt('different','No, a different cancer causes the most deaths')],answer:'different',
-          found:`No. ${md.name} causes the most deaths (${fmt(md.mortality)} per 100,000 ${pop(md)}), even though ${mi.name} has far more new cases (${fmt(mi.incidence)} vs. ${fmt(md.incidence)}). Being diagnosed most often does not make a cancer the deadliest.`});
+          options:[opt('same','Yes, it also has the highest death rate'),opt('different','No, a different cancer has the highest death rate')],answer:'different',
+          found:`No. ${md.name} has the highest death rate shown: ${fmt(md.mortality)} deaths ${per(md)}. ${mi.name} has the highest diagnosis rate (${fmt(mi.incidence)} ${per(mi)}; ${md.name}: ${fmt(md.incidence)} ${per(md)}). A high diagnosis rate does not mean a high death rate.`});
       }
       const ratio=r=>r.mortality/r.incidence, close=[...both].sort((a,b)=>ratio(b)-ratio(a));
       if(close.length>2&&mi){
-        const c=close[0], tens=r=>Math.round(ratio(r)*10);
+        const c=close[0];
         const choices=uniq([c,mi,close.find(r=>r.id!==c.id&&r.id!==mi.id&&inc.indexOf(r)<4)].filter(Boolean).map(r=>opt(r.id,r.name))).sort((a,b)=>a.text.localeCompare(b.text));
-        out.push({id:'types-gap',view:'types',q:'For which cancer is the death bar closest in length to the new-case bar?',show:{measure:'incidence',a:mi.id,b:c.id},
-          hint:'For each cancer, compare its striped bar (deaths) with its solid bar (new cases).',options:choices,answer:c.id,
-          found:`${c.name}: about ${tens(c)} deaths for every 10 new cases. ${mi.name}: ${tens(mi)<1?'fewer than 1':'about '+tens(mi)} for every 10. When deaths are close to new cases, the cancer is often found late or is harder to treat. Exhibit E shows how often cancer is found early.`});
+        out.push({id:'types-gap',view:'types',q:'For which cancer is the death bar closest in length to the diagnosis bar?',show:{measure:'incidence',a:mi.id,b:c.id},
+          hint:'For each cancer, compare its striped bar (death rate) with its solid bar (diagnosis rate).',options:choices,answer:c.id,
+          found:`${c.name}. The chart shows ${fmt(c.incidence)} new ${called(c)} diagnoses and ${fmt(c.mortality)} ${called(c)} deaths ${per(c)}. Those are separate population rates. To find out how long people lived after diagnosis, we’d need follow-up data.`});
       }
     }
     // States: rates differ by place; counts mostly track population.
