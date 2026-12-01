@@ -79,6 +79,14 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       // Optional Exhibit G: the six required exhibits are enough to go on; G can be checked and is reported.
       T.ok(/^6 of 6 exhibits complete/.test(await p.locator('#cr-income-progress').textContent()) && await p.locator('#cr-income-followup').isVisible() &&
         /Optional exhibit/.test(await p.locator('#cr-income-mammogram-tab .cr-dossier-link').textContent()), `${width}: Exhibit G is optional; the follow-up question opens after the six required exhibits`);
+      // Evidence Folder: rows of four (A–D, then E–G centered) on wide screens; two per row on phones.
+      const rows = await p.locator('#cr-income-tabs .cr-dossier').evaluateAll(cards => {
+        const tops = [...new Set(cards.map(c => Math.round(c.getBoundingClientRect().top)))];
+        const box = cards[0].parentElement.getBoundingClientRect(), last = cards.filter(c => Math.round(c.getBoundingClientRect().top) === tops.at(-1));
+        const left = last[0].getBoundingClientRect().left - box.left, right = box.right - last.at(-1).getBoundingClientRect().right;
+        return { perRow: tops.map(t => cards.filter(c => Math.round(c.getBoundingClientRect().top) === t).length), centered: Math.abs(left - right) < 4 };
+      });
+      T.ok(JSON.stringify(rows.perRow) === (width >= 600 ? '[4,3]' : '[2,2,2,1]') && rows.centered, `${width}: exhibit cards are spread evenly (${rows.perRow.join(' + ')}, last row centered)`);
       await open('cr-income-mammogram');
       const gBars = await p.locator('#cr-income-mammogram .cr-income-bar').evaluateAll(rows => rows.map(r => Number(r.dataset.value)));
       T.ok(JSON.stringify(gBars) === '[67.7,74.3,81.5]' && /Optional exhibit/.test(await p.locator('#cr-case-position').textContent()) &&
@@ -102,9 +110,29 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       T.ok(firstRow === 'breast' && (await p.locator('#cr-compare-a').inputValue()) === 'breast', `${width}: Show me sorts the chart and picks the rows to compare`);
       await p.locator('#cr-clue-types-most-breast').check(); await p.waitForTimeout(100);
       T.ok(/✓ You found it\. Female Breast: 133\.8 new diagnoses per 100,000 women, the highest diagnosis rate shown/.test(await p.locator('#cr-clue-feedback').textContent()) && /1 of 3 found/.test(await p.locator('#cr-detective-count').textContent()), `${width}: a right answer states the trend with the numbers`);
+      // Layout: after Show me, the question and the plot are on screen together (beside on wide screens, just below on phones).
+      const together = await p.evaluate(() => {
+        const q = document.querySelector('#cr-clue legend').getBoundingClientRect(), c = document.getElementById('cr-plot-scroll').getBoundingClientRect();
+        return q.top >= 0 && q.bottom <= innerHeight && c.top >= 0 && c.top < innerHeight - 120;
+      });
+      T.ok(together, `${width}: after Show me, the question and the chart are on screen together`);
       await p.locator('.cr-clue-nav button', { hasText: 'Next question' }).click();
       await p.locator('.cr-clue-show').click(); await p.waitForTimeout(150);
       T.ok((await p.locator('#cr-measure').inputValue()) === 'mortality' && (await p.locator('#cr-compare-b').inputValue()) === 'lung', `${width}: question 2 sets the chart to death rates and picks lung`);
+      // The card's own Data view menu switches views without going back to the top.
+      await p.locator('#cr-detective-view').selectOption('states'); await p.waitForTimeout(150);
+      T.ok((await p.locator('#cr-view').inputValue()) === 'states' && /Which state has the highest/.test(await p.locator('#cr-clue legend').textContent()),
+        `${width}: the Trend detective view menu switches the chart and the questions`);
+      // Compare A and B: the controls say what they do, and a chart click on A moves the next click to B.
+      await p.locator('#cr-view').selectOption('types'); await p.waitForTimeout(100);
+      await p.locator('input[name="cr-slot"][value="a"]').check({ force: true });
+      T.ok(/Clicking the chart fills/.test(await p.locator('.cr-slots legend').textContent()) && /fills ● A/.test(await p.locator('#cr-slot-next').textContent()),
+        `${width}: the A/B control says that clicking the chart fills A or B, and which one is next`);
+      await p.locator('#cr-chart [data-chart-row="colorectal"]').click(); await p.waitForTimeout(100);
+      T.ok((await p.locator('#cr-compare-a').inputValue()) === 'colorectal' && await p.locator('input[name="cr-slot"][value="b"]').isChecked() && /fills ◆ B/.test(await p.locator('#cr-slot-next').textContent()),
+        `${width}: after a chart click fills A, the next click fills B`);
+      await p.locator('#cr-chart [data-chart-row="leukemia"]').click(); await p.waitForTimeout(100);
+      T.ok((await p.locator('#cr-compare-b').inputValue()) === 'leukemia' && (await p.locator('#cr-compare-a').inputValue()) === 'colorectal', `${width}: the second click fills B and keeps A`);
       // Poverty: Show me turns on the trend line.
       await p.locator('#cr-view').selectOption('poverty'); await p.waitForTimeout(150);
       await p.locator('#cr-trend').uncheck(); await p.locator('.cr-clue-show').click(); await p.waitForTimeout(150);
@@ -118,8 +146,21 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       T.ok((await p.locator('#cr-mi-region option').allTextContents()).join('|') === 'All counties|Urban|Suburban|Rural' &&
         await p.locator('#cr-chart polygon.cr-suburban').count() >= 7, `${width}: Michigan has Urban, Suburban and Rural county types, with suburban triangles`);
       await p.locator('#cr-mi-region').selectOption('suburban'); await p.waitForTimeout(150);
-      T.ok(await p.locator('#cr-chart .cr-point').count() <= 9 && await p.locator('#cr-chart .cr-rural').count() === 0, `${width}: the Suburban filter shows only suburban counties`);
+      T.ok(await p.locator('#cr-chart svg.cr-scatter .cr-point').count() <= 9 && await p.locator('#cr-chart svg.cr-scatter .cr-rural').count() === 0, `${width}: the Suburban filter shows only suburban counties`);
       await p.locator('#cr-mi-region').selectOption('all');
+      // Michigan scatter: legend by county type, and one typical (median) marker per type at the medians of the counties shown.
+      await p.locator('#cr-measure').selectOption('late-rate'); await p.waitForTimeout(150);
+      const shown = mi.filter(q => f(q.screening) && f(q['late-rate']));
+      const want = Object.fromEntries(['Urban', 'Suburban', 'Rural'].map(g => [g.toLowerCase(), [median(shown.filter(q => q.region === g).map(q => q.screening)), median(shown.filter(q => q.region === g).map(q => q['late-rate']))]]));
+      const got = await p.locator('#cr-chart svg.cr-scatter [data-typical]').evaluateAll(els => Object.fromEntries(els.map(e => [e.dataset.typical, [Number(e.dataset.x), Number(e.dataset.y)]])));
+      T.ok(JSON.stringify(got) === JSON.stringify(want) && (await p.locator('.cr-scatter-legend li').allTextContents()).join('|').startsWith(' Urban| Suburban| Rural'),
+        `${width}: the Michigan chart has a county-type legend and typical markers at the medians (${JSON.stringify(want)})`);
+      T.ok(/Typical county \(middle county of each type shown\): Urban \(U\) /.test(await p.locator('.cr-typical-values').textContent()) && await p.locator('#cr-chart .cr-point.is-faded').count() > 60,
+        `${width}: the typical values are listed in words, and the individual counties are drawn lightly behind them`);
+      await p.locator('#cr-typical').uncheck(); await p.waitForTimeout(150);
+      T.ok(await p.locator('#cr-chart svg.cr-scatter [data-typical]').count() === 0 && await p.locator('#cr-chart .cr-point.is-faded').count() === 0,
+        `${width}: turning off Typical county shows every county at full strength`);
+      await p.locator('#cr-typical').check();
       T.ok(await p.locator('#cr-level-note').isVisible() && /model estimates/.test(await p.locator('#cr-level-note').textContent()), `${width}: the Michigan view explains county averages and model estimates`);
       await p.locator('#cr-view').selectOption('race'); await p.waitForTimeout(100);
       T.ok(await p.locator('#cr-level-note').isHidden(), `${width}: the note is not shown on views that do not average places by income`);
