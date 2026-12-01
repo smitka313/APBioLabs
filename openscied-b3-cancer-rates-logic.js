@@ -169,14 +169,25 @@
         hint:'Graph “Late-stage rate” with mammography use across the bottom, and turn on the trend line.',
         options:[opt('down','Yes, more mammograms go with fewer late cancers'),opt('flat','No clear pattern'),opt('up','More mammograms go with more late cancers')],answer:trendAnswer(sr.r),
         found:Math.abs(sr.r)<0.2?`No clear pattern (r = ${signed(sr.r)}). That is a real result. Many counties have only a few cases a year, so their rates jump around. County totals cannot show whether screening helps each person. Studies that follow patients over time can.`:trendSay(sr.r,'mammography use','late-stage rate','counties')});
-      const med=k=>g=>{const v=rows.filter(r=>r.region===g&&finite(r[k])).map(r=>r[k]).sort((a,b)=>a-b);return v.length?(v[(v.length-1)>>1]+v[v.length>>1])/2:null;};
-      const ru=med('screening')('Rural'), ur=med('screening')('Urban');
-      if(finite(ru)&&finite(ur)){
-        const d=ru-ur, ans=Math.abs(d)<2?'same':d<0?'lower':'higher';
-        out.push({id:'mi-rural',view:'michigan',q:'Do rural counties (squares) have lower mammography use than urban counties (circles)?',show:{measure:'late-rate',x:'screening'},
-          hint:'Mammography use runs across the bottom. Are the squares mostly to the left of the circles, or mixed in with them? The County type menu can show one group at a time.',
-          options:[opt('lower','Yes, rural counties are lower'),opt('same','About the same'),opt('higher','No, rural counties are higher')],answer:ans,
-          found:`${ans==='same'?'About the same. ':''}The middle rural county has ${fmt(ru)}% of women ages 50–74 getting mammograms; the middle urban county has ${fmt(ur)}%. ${ans==='same'?'Where a county is does not, by itself, predict screening here.':''}`.trim()});
+      // County types (NCHS 2023): compare the middle (median) county of each type.
+      const med=(k,g)=>{const v=rows.filter(r=>r.region===g&&finite(r[k])).map(r=>r[k]).sort((p,q)=>p-q);return v.length?(v[(v.length-1)>>1]+v[v.length>>1])/2:null;};
+      const types=['Urban','Suburban','Rural'], shape={Urban:'circles',Suburban:'triangles',Rural:'squares'};
+      const inc=Object.fromEntries(types.map(g=>[g,med('income',g)])), scr=Object.fromEntries(types.map(g=>[g,med('screening',g)]));
+      const usd=v=>'$'+fmt(v,0);
+      if(types.every(g=>finite(inc[g]))){
+        const rich=types.reduce((p,q)=>inc[q]>inc[p]?q:p);
+        out.push({id:'mi-income',view:'michigan',q:'Which type of county has the highest typical household income?',show:{measure:'late-rate',x:'income'},
+          hint:'Income runs across the bottom. Where do most circles (urban), triangles (suburban) and squares (rural) sit from left to right? The County type menu can show one type at a time.',
+          options:types.map(g=>opt(g.toLowerCase(),g+' ('+shape[g]+')')),answer:rich.toLowerCase(),
+          found:`${rich} counties. In the middle county of each type, household income is ${usd(inc.Suburban)} (suburban), ${usd(inc.Urban)} (urban) and ${usd(inc.Rural)} (rural).`});
+      }
+      if(types.every(g=>finite(scr[g]))){
+        const lo=types.reduce((p,q)=>scr[q]<scr[p]?q:p), hi=types.reduce((p,q)=>scr[q]>scr[p]?q:p), spread=scr[hi]-scr[lo];
+        const ans=spread<3?'same':lo==='Rural'?'rural-low':'other';
+        out.push({id:'mi-screen-types',view:'michigan',q:'Income differs by county type. Does mammography use differ much too?',show:{measure:'late-rate',x:'screening'},
+          hint:'Mammography use runs across the bottom. Show one county type at a time with the County type menu and compare where the marks sit.',
+          options:[opt('rural-low','Yes, rural counties are clearly lower'),opt('same','No, it is about the same in all three'),opt('other','Yes, but rural counties are not the lowest')],answer:ans,
+          found:`${ans==='same'?'About the same. ':''}In the middle county of each type, ${fmt(scr.Urban)}% (urban), ${fmt(scr.Suburban)}% (suburban) and ${fmt(scr.Rural)}% (rural) of women ages 50–74 had a recent mammogram.${ans==='same'?' Income differs a lot between county types, but screening rates are close, so income alone does not explain who gets screened here.':''}`});
       }
     }
     // Stage at diagnosis: early detection differs by neighborhood.

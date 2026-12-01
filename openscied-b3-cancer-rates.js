@@ -40,7 +40,7 @@
     types:{title:'Published U.S. cancer rankings',caption:'2021 U.S. Cancer Statistics, from OpenSciEd’s two published Top 10 charts. Female- and male-specific rates use their respective populations. “Not in top 10” does not mean zero. NOS means “not otherwise specified.”',pair:['breast','lung'],measures:['incidence','mortality']},
     states:{title:'New cancer diagnoses by state',caption:'2019–2023 average annual counts and age-adjusted diagnosis rates. All cancer sites, ages, races and ethnicities, and both sexes.',pair:['CA','KY'],measures:['incidence','count']},
     poverty:{title:'Cancer rates and socioeconomic data',caption:'Each point is a state or D.C. Diagnosis rates are from 2019–2023; poverty and income are Census estimates for 2023. A pattern across states does not establish a cause or describe any individual.',pair:['KY','NM'],measures:['incidence','poverty','income']},
-    michigan:{title:'Michigan: screening and diagnosis',caption:'County mammography estimates describe women ages 50–74 who reported a mammogram in the past two years. Cancer rates cover females of all ages. These are different populations, not matched patient records.',pair:['26125','26163'],measures:['late-rate','late-share','screening','incidence','income']},
+    michigan:{title:'Michigan: screening and diagnosis',caption:'County types use the NCHS 2023 urban–rural codes: suburban means the outer counties of a metro area of 1 million or more; urban means the other metro counties; rural means nonmetro. County mammography estimates describe women ages 50–74 who reported a mammogram in the past two years. Cancer rates cover females of all ages. These are different populations, not matched patient records.',pair:['26125','26163'],measures:['late-rate','late-share','screening','incidence','income']},
     stage:{title:'Early-stage diagnosis by neighborhood',caption:'Exhibit E · California Cancer Registry, 2006–2020. Percent of all diagnosed patients in each group, including unknown stage. These two groups do not measure individual income or show cause.',pair:['persistent','other'],measures:['early-share','diagnosed']},
     race:{title:'Cancer rates by race and ethnicity',caption:'2018–2022, U.S. registries, age-adjusted annual rates. These are reporting groups, not genetic categories. The American Indian / Alaska Native diagnosis rate covers designated counties, while its death rate has nationwide coverage and a correction for misclassification.',pair:['white','black'],measures:['incidence','mortality']}
   };
@@ -60,7 +60,7 @@
     states:'Look for: the highest and lowest states, and how far each one is from the dashed U.S. line. Turn on “All rows” to see every state.',
     poverty:'Look for: as you move right, do the dots drift up, drift down, or stay level? Read the trend summary under the chart, then find states that do not fit the pattern.',
     race:'Look for: groups with similar diagnosis rates (solid bars) but different death rates (striped bars).',
-    michigan:'Look for: do counties where more women get mammograms have fewer cancers found late? Each mark is one county; squares are rural.',
+    michigan:'Look for: do counties where more women get mammograms have fewer cancers found late? Each mark is one county: circles are urban, triangles are suburban, squares are rural.',
     stage:'Look for: how much more often cancer was found early in one group than in the other.'
   };
   // Guided questions computed from the data (see L.trendClues).
@@ -105,7 +105,7 @@
       if(s?.dir==='asc')dest.dir='asc';
       for(const k of ['a','b'])if(rows.some(r=>r.id===s?.[k]))dest[k]=s[k];
       dest.query=str(s?.query,80);
-      if(['urban','rural'].includes(s?.region))dest.region=s.region;
+      if(['urban','suburban','rural'].includes(s?.region))dest.region=s.region;
       if(s?.x==='income')dest.x='income';
       if(Number.isInteger(s?.rows))dest.rows=Math.max(6,Math.min(60,s.rows));
     }
@@ -123,12 +123,12 @@
     // have inherited the national axis; don't retrospectively claim what was on that chart.
     const x=view==='michigan'?(['michigan:screening','michigan:income'].includes(p?.x)?p.x:''):
       p?.x==='income'?'income':'poverty';
-    return {x,trend:p?.trend===true,pairOnly:p?.pairOnly===true,query:str(p?.query,80),region:['urban','rural'].includes(p?.region)?p.region:'all'};
+    return {x,trend:p?.trend===true,pairOnly:p?.pairOnly===true,query:str(p?.query,80),region:['urban','suburban','rural'].includes(p?.region)?p.region:'all'};
   }
   function suggestedDataset(questionText){
     const q=questionText.toLowerCase();
-    if (/\bearly.stage\b/.test(q)&&!/\b(michigan|rural|urban|count(?:y|ies))\b/.test(q)) return {view:'stage'};
-    if (/\b(michigan|count(?:y|ies)|mammogra\w*|rural|urban|screening|late.stag\w*)\b/.test(q)) return {view:'michigan',x:/\bincome\b/.test(q)?'income':'screening'};
+    if (/\bearly.stage\b/.test(q)&&!/\b(michigan|rural|urban|suburb\w*|count(?:y|ies))\b/.test(q)) return {view:'stage'};
+    if (/\b(michigan|count(?:y|ies)|mammogra\w*|rural|urban|suburb\w*|screening|late.stag\w*)\b/.test(q)) return {view:'michigan',x:/\bincome\b/.test(q)?'income':'screening'};
     if (/\b(poverty|income|socioeconomic)\b/.test(q)) return {view:'poverty',x:/\bincome\b/.test(q)&&!/\bpoverty\b/.test(q)?'income':'poverty'};
     if (/\b(race|racial|ethnic\w*)\b/.test(q)) return {view:'race'};
     if (/\b(states?|statewide)\b/.test(q)) return {view:'states'};
@@ -446,9 +446,11 @@
     for(const r of [...matched].sort((a,b)=>Number([s.a,s.b].includes(a.id))-Number([s.a,s.b].includes(b.id)))){
       if(!state.layer.marks)continue;
       const px=x(r[key]),py=y(r[yKey]),isA=r.id===s.a,isB=r.id===s.b;
-      const rural=mi&&r.region?.toLowerCase()==='rural';
-      const shape=isB?svg('polygon',{points:[[px,py-8],[px+8,py],[px,py+8],[px-8,py]].map(pair=>pair.join(',')).join(' ')}):rural&&!isA?svg('rect',{x:px-5.5,y:py-5.5,width:11,height:11}):svg('circle',{cx:px,cy:py,r:isA?7:5.8});
-      shape.setAttribute('class','cr-point'+(isA?' is-a':'')+(isB?' is-b':'')+(rural?' cr-rural':''));shape.dataset.point=r.id;
+      // County type by shape as well as color: circle = urban, triangle = suburban, square = rural (NCHS 2023 codes).
+      const kind=mi?r.region?.toLowerCase():'', rural=kind==='rural', suburban=kind==='suburban';
+      const shape=isB?svg('polygon',{points:[[px,py-8],[px+8,py],[px,py+8],[px-8,py]].map(pair=>pair.join(',')).join(' ')}):rural&&!isA?svg('rect',{x:px-5.5,y:py-5.5,width:11,height:11}):
+        suburban&&!isA?svg('polygon',{points:[[px,py-7.5],[px+7,py+5.5],[px-7,py+5.5]].map(pair=>pair.join(',')).join(' ')}):svg('circle',{cx:px,cy:py,r:isA?7:5.8});
+      shape.setAttribute('class','cr-point'+(isA?' is-a':'')+(isB?' is-b':'')+(rural?' cr-rural':'')+(suburban?' cr-suburban':''));shape.dataset.point=r.id;
       const hint=r.name+': '+full(r[key],key)+'; '+full(r[yKey],yKey)+(mi?' · '+r.region:'')+'.';
       shape.append(svg('title',{},hint));shape.addEventListener('pointerenter',()=>text('inspect',hint));shape.addEventListener('click',()=>pick(r.id));
       chart.append(shape);
@@ -458,7 +460,7 @@
     trendWords(matched,key,yKey);
     const baseText=finite(base)?'Dashed amber: U.S. diagnosis-rate reference ('+value(base,'incidence')+'). ':'';
     const fitText=fit?'Dashed purple: straight-line fit for '+fit.n+(mi?' visible counties (':' visible states or D.C. (')+(Math.abs(fit.slope)<1e-12?'flat':fit.slope>0?'slopes up':'slopes down')+').':(showFit?'Trend line needs at least three visible locations with different x values.':'');
-    text('chart-key','● A and ◆ B are your picks. '+baseText+fitText+(mi?' Squares are rural; circles are urban except A/B markers.':'')+' A fitted line summarizes the points; it does not prove a cause.');
+    text('chart-key','● A and ◆ B are your picks. '+baseText+fitText+(mi?' Circles are urban, triangles are suburban and squares are rural (except the A and B markers).':'')+' A fitted line summarizes the points; it does not prove a cause.');
   }
   // Describe the pattern in the visible points in plain words (Pearson r), so students can name a trend and its strength.
   const plain={poverty:'the poverty rate',income:'median household income',incidence:'the cancer diagnosis rate',screening:'mammogram use','late-rate':'the late-stage cancer rate','late-share':'the share of cancers found late'};

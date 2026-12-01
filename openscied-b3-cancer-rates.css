@@ -105,6 +105,7 @@
 .cr-design-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.42rem}
 .cr-tools:has(#cr-mi-region-label:not([hidden])){grid-template-columns:1.3fr 1fr .7fr .85fr}
 .cr-scatter .cr-point.cr-rural:not(.is-a,.is-b){fill:var(--cr-b);stroke:var(--ink)}
+.cr-scatter .cr-point.cr-suburban:not(.is-a,.is-b){fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
 #cr-table:has(#cr-third-head:not([hidden])) th:nth-child(2){width:30%}
 @media(max-width:760px){.cr-tools:has(#cr-mi-region-label:not([hidden])){grid-template-columns:1fr 1fr}.cr-design-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){#cr-table:has(#cr-third-head:not([hidden])) th:first-child{width:1.75rem}#cr-table:has(#cr-third-head:not([hidden])) th:nth-child(2){width:28%}#cr-table:has(#cr-third-head:not([hidden])) :is(th,td){font-size:.74rem}}

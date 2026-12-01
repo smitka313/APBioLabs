@@ -14,7 +14,7 @@ function r(rows, x, y) { const p = rows.filter(q => f(q[x]) && f(q[y])), n = p.l
 const band = v => Math.abs(v) < 0.2 ? 'flat' : v > 0 ? 'up' : 'down';
 
 // ---- logic, against hand calculations ----
-T.ok(Object.keys(C).length === 14 && ['types', 'states', 'poverty', 'race', 'michigan', 'stage'].every(v => Object.values(C).some(c => c.view === v)), `14 questions cover all six views (${Object.keys(C).length})`);
+T.ok(Object.keys(C).length === 15 && ['types', 'states', 'poverty', 'race', 'michigan', 'stage'].every(v => Object.values(C).some(c => c.view === v)), `15 questions cover all six views (${Object.keys(C).length})`);
 T.ok(Object.values(C).every(c => c.options.some(o => o.id === c.answer) && new Set(c.options.map(o => o.id)).size === c.options.length && c.options.length >= 2),
   'every question has its answer among 2 or more distinct choices');
 T.ok(Object.values(C).every(c => !/NaN|undefined|Infinity|null/.test(c.q + c.found + c.hint)), 'no question, hint or finding contains NaN, undefined or null');
@@ -34,6 +34,19 @@ const w = D.race.rows.find(q => q.id === 'white'), b = D.race.rows.find(q => q.i
 T.ok(C['race-diagnosed'].answer === (w.incidence > b.incidence ? 'white' : 'black') && C['race-deaths'].answer === (w.mortality > b.mortality ? 'white' : 'black') && w.incidence > b.incidence && b.mortality > w.mortality,
   'race: White diagnosed more often, Black die more often (from the data)');
 T.ok(C['mi-screening'].answer === band(r(D.michigan.rows, 'screening', 'late-rate')), `Michigan screening vs late-stage r = ${r(D.michigan.rows, 'screening', 'late-rate').toFixed(2)}`);
+// Michigan county types come from the NCHS 2023 codes: 1, 3, 4 urban; 2 suburban; 5, 6 rural.
+const mi = D.michigan.rows, byType = g => mi.filter(q => q.region === g);
+T.ok(mi.length === 83 && mi.every(q => Number.isInteger(q.nchsCode) && q.region === ({ 1: 'Urban', 2: 'Suburban', 3: 'Urban', 4: 'Urban', 5: 'Rural', 6: 'Rural' })[q.nchsCode]) &&
+  byType('Urban').length === 21 && byType('Suburban').length === 9 && byType('Rural').length === 53, 'Michigan: 21 urban, 9 suburban, 53 rural, matching each county’s NCHS code');
+T.ok(['Oakland County', 'Macomb County', 'Ottawa County'].every(n => mi.find(q => q.name === n).region === 'Suburban') && ['Wayne County', 'Kent County', 'Ingham County'].every(n => mi.find(q => q.name === n).region === 'Urban'),
+  'spot check: Oakland, Macomb and Ottawa are suburban; Wayne, Kent and Ingham are urban');
+const median = v => { v = v.slice().sort((x, y) => x - y); return (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2; };
+const medBy = k => Object.fromEntries(['Urban', 'Suburban', 'Rural'].map(g => [g, median(byType(g).filter(q => f(q[k])).map(q => q[k]))]));
+const mInc = medBy('income'), mScr = medBy('screening'), richest = Object.keys(mInc).reduce((x, y) => mInc[y] > mInc[x] ? y : x);
+const dollars = v => String.fromCharCode(36) + Math.round(v).toLocaleString('en-US');
+T.ok(C['mi-income'].answer === richest.toLowerCase() && C['mi-income'].found.includes(dollars(mInc.Suburban)), `highest median income: ${richest} (${dollars(mInc[richest])})`);
+const spread = Math.max(...Object.values(mScr)) - Math.min(...Object.values(mScr));
+T.ok(spread >= 3 || (C['mi-screen-types'].answer === 'same' && /About the same/.test(C['mi-screen-types'].found)), `screening medians differ by ${spread.toFixed(1)} points (${C['mi-screen-types'].answer})`);
 const st = Object.fromEntries(D.stage.rows.map(q => [q.id, q['early-share']]));
 T.ok(C['stage-gap'].answer === (st.other > st.persistent ? 'other' : 'persistent') && new RegExp(`about ${Math.round(Math.abs(st.other - st.persistent))} more people out of every 100`).test(C['stage-gap'].found), 'early-stage gap in percentage points');
 // A changed dataset changes the answer (answers are computed, not stored).
@@ -57,7 +70,7 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       await p.fill('#cr-income-question', 'Why is lung cancer the deadliest even though breast cancer is diagnosed more?'); await p.locator('#cr-income-explore').click(); await p.waitForTimeout(300);
 
       await p.locator('#cr-view').selectOption('types'); await p.waitForTimeout(150);
-      T.ok(await p.locator('#cr-detective').isVisible() && /Question 1 of 3: Which cancer has the most new cases/.test(await p.locator('#cr-clue legend').textContent()) && /0 of 3 found in this view · 0 of 14 overall/.test(await p.locator('#cr-detective-count').textContent()),
+      T.ok(await p.locator('#cr-detective').isVisible() && /Question 1 of 3: Which cancer has the most new cases/.test(await p.locator('#cr-clue legend').textContent()) && /0 of 3 found in this view · 0 of 15 overall/.test(await p.locator('#cr-detective-count').textContent()),
         `${width}: Trend detective shows the first question and progress`);
       await p.locator('#cr-clue-types-most-prostate').check(); await p.waitForTimeout(100);
       T.ok(/✗ Not quite\. Hint: Look at the solid bars/.test(await p.locator('#cr-clue-feedback').textContent()), `${width}: a wrong answer gives a hint, not the answer`);
@@ -75,9 +88,16 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       T.ok(await p.locator('#cr-trend').isChecked() && await p.locator('#cr-trend-words').isVisible(), `${width}: the poverty question turns on the trend line`);
       await p.locator('#cr-clue-poverty-trend-flat').check(); await p.waitForTimeout(100);
       T.ok(/r = 0\.12/.test(await p.locator('#cr-clue-feedback').textContent()), `${width}: the poverty finding matches the r shown under the chart`);
+      // Michigan: the County type menu offers Suburban, and suburban counties are drawn as triangles.
+      await p.locator('#cr-view').selectOption('michigan'); await p.waitForTimeout(200);
+      T.ok((await p.locator('#cr-mi-region option').allTextContents()).join('|') === 'All counties|Urban|Suburban|Rural' &&
+        await p.locator('#cr-chart polygon.cr-suburban').count() >= 7, `${width}: Michigan has Urban, Suburban and Rural county types, with suburban triangles`);
+      await p.locator('#cr-mi-region').selectOption('suburban'); await p.waitForTimeout(150);
+      T.ok(await p.locator('#cr-chart .cr-point').count() <= 9 && await p.locator('#cr-chart .cr-rural').count() === 0, `${width}: the Suburban filter shows only suburban counties`);
+      await p.locator('#cr-mi-region').selectOption('all');
       // Reload: answers persist and the report lists them.
       await p.reload(); await p.waitForTimeout(500);
-      T.ok(/2 of 14 overall/.test(await p.locator('#cr-detective-count').textContent()), `${width}: answers are saved after a reload`);
+      T.ok(/2 of 15 overall/.test(await p.locator('#cr-detective-count').textContent()), `${width}: answers are saved after a reload`);
       T.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${width}: no sideways scroll`);
       T.ok(errs.length === 0, `${width}: no page errors (${errs.join('; ')})`);
       await c.close();
