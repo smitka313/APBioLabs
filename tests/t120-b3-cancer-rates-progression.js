@@ -37,9 +37,13 @@ async function verifyDeepLinks(browser, url) {
   try {
     for (const hash of ['cr-income-cards', 'cr-lesson1-diagnoses', 'explore', 'explain']) {
       await page.goto(url + FILE + '?' + hash + '#' + hash);
-      ok(await page.locator('#predict').isVisible() && await $(page, 'income-cards').isHidden() &&
-        await $(page, 'case-dialog').isHidden() && await step(page, 'explore').isDisabled(),
-        'Without a saved prediction, direct #' + hash + ' cannot reveal evidence or jump ahead');
+      // Owner decision: no locked sections. A direct link opens what it names, even before a prediction is saved.
+      const opened = hash === 'cr-income-cards' ? await $(page, 'income-cards').isVisible() && await page.evaluate(() => document.getElementById('cr-income-cards').open)
+        : hash === 'cr-lesson1-diagnoses' ? await $(page, 'case-dialog').isVisible() && await page.locator('#cr-lesson1-diagnoses').isVisible()
+        : await page.locator('#' + hash).isVisible();
+      ok(opened && await step(page, 'explore').isEnabled() && await step(page, 'explain').isEnabled() && await $(page, 'verdict').isHidden(),
+        'Without a saved prediction, direct #' + hash + ' opens that part (nothing is locked) and no prediction verdict is shown');
+      if (await $(page, 'case-dialog').isVisible()) await $(page, 'case-close').click();
     }
     ok(!errors.length, 'No browser errors on locked deep links: ' + errors.join('; '));
   } finally { await ctx.close(); }
@@ -54,9 +58,11 @@ async function runStudent(browser, url) {
       await $(page, 'period').inputValue() === shared.period, 'Report fields use the shared sign-in when there is no override');
     ok(await page.evaluate(() => document.querySelector('#predict').compareDocumentPosition(document.querySelector('#cr-income-cards')) &
       Node.DOCUMENT_POSITION_FOLLOWING), 'Predict comes before the Evidence Folder in reading order');
-    ok(await $(page, 'lock').isDisabled() && await $(page, 'income-cards').isHidden(), 'Evidence is hidden until a student saves a prediction');
+    ok(await $(page, 'lock').isDisabled() && await $(page, 'income-cards').isVisible() && /prediction before you look at the evidence/i.test(await $(page, 'step-hint').textContent()),
+      'The Evidence Folder is open from the start; the page encourages a prediction first, and Save needs a choice');
     ok(await page.getByText(/20 diagnoses among 200,000 people in one year is 10 diagnoses per 100,000 people/).isVisible(), 'Predict defines a rate through a worked example');
-    ok(/prediction first/i.test(await step(page, 'explore').getAttribute('aria-description')), 'Locked Explore gives a readable prerequisite');
+    ok(await step(page, 'explore').isEnabled() && /Pin one comparison/.test(await step(page, 'explore').getAttribute('aria-description')),
+      'Explore is open before a prediction, and its description says what finishing it needs');
     await fit(page, '390 dark Predict'); await shot(page, '390-dark-predict');
 
     ok(await $(page, 'prediction-unlock').isVisible(), 'Save prediction has its own visible unlock hint');
@@ -64,12 +70,11 @@ async function runStudent(browser, url) {
     ok(await page.evaluate(() => document.activeElement?.id === 'cr-prediction'), 'The next-action shortcut focuses the prediction without advancing');
     await $(page, 'prediction').selectOption('different');
     await page.reload();
-    ok(await $(page, 'prediction').inputValue() === 'different' && await $(page, 'income-cards').isHidden() &&
-       !await marked(page, 'predict'), 'A saved choice draft does not count as a locked prediction');
+    ok(await $(page, 'prediction').inputValue() === 'different' && !await marked(page, 'predict'), 'A saved choice draft does not count as a saved prediction');
     await tap('lock');
     ok(await marked(page, 'predict') && await $(page, 'income-cards').evaluate(el => el.open) &&
-       await step(page, 'explore').isDisabled() && /six exhibits/.test(await note(page, 'step-hint')),
-       'Saving the prediction opens the folder but the six exhibits and question still gate Explore');
+       await step(page, 'explore').isEnabled() && /6 exhibits.*any order/.test(await note(page, 'step-hint')),
+       'Saving the prediction opens the folder; Explore stays open, and the hint names the exhibits still needed to finish');
     await $(page, 'next-required').press('Enter');
     ok(await page.evaluate(() => document.activeElement?.id === 'cr-lesson1-diagnoses-tab'), 'The next-action shortcut focuses the first unfinished exhibit');
     for (const [id, text] of Object.entries(notes)) {
@@ -95,7 +100,8 @@ async function runStudent(browser, url) {
       ok(await $(page, 'income-' + id + '-feedback').getAttribute('data-result') === 'correct', 'Exhibit ' + id + ' accepts its evidence-based answer');
       await tap('case-close');
     }
-    ok(await $(page, 'income-explore').isDisabled() && await step(page, 'explore').isDisabled(), 'Even after six exhibits, Explore requires a saved question');
+    ok(await $(page, 'income-explore').isDisabled() && await step(page, 'explore').isEnabled() && /follow-up question/.test(await note(page, 'step-hint')),
+      'After six exhibits, the question form needs text to save, Explore stays open, and the hint names the question as still needed');
     await $(page, 'case-dialog').waitFor({state: 'hidden'});
     await tap('income-test-cost-tab');
     const focusAfterDelayedClose = await page.evaluate(() => {
@@ -110,7 +116,7 @@ async function runStudent(browser, url) {
     await $(page, 'next-required').press('Enter');
     await page.waitForFunction(() => document.activeElement?.id === 'cr-income-question');
     ok(await page.evaluate(() => document.activeElement?.id === 'cr-income-question'), 'The shortcut moves to the question after all six exhibits');
-    ok(await $(page, 'question-unlock').isVisible(), 'The disabled Explore button explains how to unlock it');
+    ok(await $(page, 'question-unlock').isVisible(), 'The empty question form explains what its button does');
     await $(page, 'income-question').fill(full);
     ok(await $(page, 'income-question').inputValue() === full && await $(page, 'income-explore').isEnabled(),
       'Writing the follow-up enables Explore without discarding the question');
@@ -119,9 +125,12 @@ async function runStudent(browser, url) {
     ok(await $(page, 'view').inputValue() === 'poverty' && await $(page, 'socio').inputValue() === 'poverty',
       'Poverty question starts on the related dataset, with the other views still available');
     ok(await page.locator('#cr-table tbody tr').count() === 6, 'Phone table starts with six rows and can show more');
-    ok(await step(page, 'explain').isDisabled() && !await marked(page, 'explore') && /pin one comparison/i.test(await note(page, 'step-hint')),
-      'Explain requires a pinned comparison, and the next action is explicit');
-    ok(await $(page, 'explain-unlock').isVisible(), 'The local Explain button names the pin prerequisite');
+    ok(await step(page, 'explain').isEnabled() && !await marked(page, 'explore') && /pin one comparison/i.test(await note(page, 'step-hint')),
+      'Explain is open before a pin, and the hint names the pin still needed');
+    await step(page, 'explain').click();
+    ok(/No comparisons pinned yet/.test(await note(page, 'evidence-list')) && await $(page, 'finish').isDisabled(), 'Explain before a pin says where evidence comes from, and Finish stays off');
+    await step(page, 'explore').click();
+    ok(await $(page, 'explain-unlock').isVisible() && await $(page, 'to-explain').isEnabled(), 'The Explain button stays usable and says a pin is needed as evidence');
     await fit(page, '390 dark Explore'); await shot(page, '390-dark-explore');
     await $(page, 'view').selectOption('michigan');
     await $(page, 'measure').selectOption('late-rate');
@@ -132,8 +141,8 @@ async function runStudent(browser, url) {
     await $(page, 'view').selectOption('poverty');
     await $(page, 'search').fill('Kentucky');
     await tap('pin');
-    ok(await marked(page, 'explore') && !await step(page, 'explain').isDisabled(), 'Pinning a comparison completes Explore and opens Explain');
-    ok(await $(page, 'explain-unlock').isHidden(), 'The pin prerequisite clears as soon as Explain unlocks');
+    ok(await marked(page, 'explore') && !await step(page, 'explain').isDisabled(), 'Pinning a comparison completes Explore');
+    ok(await $(page, 'explain-unlock').isHidden(), 'The pin note clears as soon as a comparison is pinned');
     await tap('to-explain');
     ok(/Not shown in this scatterplot: New Mexico/.test(await note(page, 'evidence-list')),
       'The pin names the selected state that was outside the filtered scatterplot');
@@ -188,11 +197,12 @@ async function runStudent(browser, url) {
     await $(page, 'evidence-confirm').check();
     await tap('finish');
     await page.getByRole('button', { name: 'Remove pin 1' }).tap();
-    ok(!await marked(page, 'explore') && !await marked(page, 'explain') && await step(page, 'explain').isDisabled(), 'Removing the only pin clears downstream completion and reopens Explore');
+    ok(!await marked(page, 'explore') && !await marked(page, 'explain') && await step(page, 'explain').isEnabled() && await $(page, 'finish').isDisabled(),
+      'Removing the only pin clears completion and disables Finish, without locking Explain');
     await tap('reset');
     await tap('reset-confirm');
-    ok(await $(page, 'income-cards').isHidden() && !await marked(page, 'predict') &&
-      await page.evaluate(key => localStorage.getItem(key), KEY) === null, 'Reset clears the complete record and restores the Predict gate');
+    ok(await page.locator('#predict').isVisible() && !await marked(page, 'predict') && await $(page, 'prediction').inputValue() === '' &&
+      await page.evaluate(key => localStorage.getItem(key), KEY) === null, 'Reset clears the complete record and returns to an empty Predict');
     ok(!errors.length, 'No browser errors through mobile investigation: ' + errors.join('; '));
   } finally { await ctx.close(); }
 }
@@ -222,8 +232,9 @@ async function verifyLegacy(browser, url) {
       evidence: [{ view: 'types', measure: 'incidence', a: 'breast', b: 'lung' }], claim, limits, completed: true
     })), { key: KEY, question: full, notes, claim, limits });
     await page.goto(url + FILE + '?legacy#explain');
-    ok(await page.locator('#predict').isVisible() && await step(page, 'explain').isDisabled() &&
-      !await marked(page, 'explain'), 'An older unlocked save cannot bypass Predict or advertise completion yet');
+    ok(await page.locator('#explain').isVisible() && !await marked(page, 'explain') && await $(page, 'finish').isDisabled(),
+      'An older save without a saved prediction reopens where it was, but does not show as finished');
+    await step(page, 'predict').click();
     await $(page, 'lock').click();
     ok(await step(page, 'explain').isEnabled() && await marked(page, 'explain'), 'A real past Finish and all prior work survive the extra Predict gate');
     await step(page, 'explain').click();
