@@ -318,37 +318,39 @@
   function firstOpen(s) { const d = stepsDone(s), i = STEPS.findIndex(k => !d[k]); return i < 0 ? STEPS.length - 1 : i; }
   const reachedIndex = s => Math.max(Number.isInteger(s.reached) ? s.reached : 0, firstOpen(s));
   const stepUnlocked = (s, k) => STEPS.includes(k) && STEPS.indexOf(k) <= reachedIndex(s);
-  // What is still needed to finish a step, in short student-facing phrases.
-  function stepNeeds(s, k) {
-    const out = [], qs = myQuestions(s);
+  // What is still needed to finish a step, in short student-facing phrases. Each item also names the page element
+  // (`go`) that a "Show me" button scrolls to, so a student who presses Next early can jump straight to what is missing.
+  function stepNeedItems(s, k) {
+    const out = [], push = (text, go) => out.push({ text, go }), qs = myQuestions(s);
     if (k === 'phenomenon') {
-      if (s.daysSeen.length < SCRAPE_DAYS.length) out.push(`view all ${SCRAPE_DAYS.length} days (${s.daysSeen.length} of ${SCRAPE_DAYS.length})`);
-      if (s.notices.length < 2) out.push(`tap at least 2 things you notice (${s.notices.length} of 2)`);
-      if (!qs.length) out.push('add at least 1 question');
+      if (s.daysSeen.length < SCRAPE_DAYS.length) push(`view all ${SCRAPE_DAYS.length} days (${s.daysSeen.length} of ${SCRAPE_DAYS.length})`, 'ct-day');
+      if (s.notices.length < 2) push(`tap at least 2 things you notice (${s.notices.length} of 2)`, 'ct-notices');
+      if (!qs.length) push('add at least 1 question', 'ct-wonders');
     } else if (k === 'model') {
-      if (!s.initialDone) out.push(`place all ${TOKENS.length} parts and save your first model (${modelPlaced(s.initialModel)} of ${TOKENS.length} placed)`);
-      if (!s.confidence) out.push('choose how sure you feel');
+      if (!s.initialDone) push(`place all ${TOKENS.length} parts and save your first model (${modelPlaced(s.initialModel)} of ${TOKENS.length} placed)`, 'ct-tray');
+      if (!s.confidence) push('choose how sure you feel', 'ct-confidence');
     } else if (k === 'investigate') {
       const missing = STAINS.filter(x => EVIDENCE.some(e => e.stains.includes(x.id)) && !stainCompared(s.seen, x.id)).map(x => x.name);
-      if (missing.length) { const names = missing.map(n => n.replace(' stain', '')); out.push('look at all three cells with the ' + (names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names.at(-1)) + (names.length === 1 ? ' stain' : ' stains')); }
-      if (evidenceScore(s.evidence) < EVIDENCE.length) out.push(`answer the “Which cell?” questions correctly (${evidenceScore(s.evidence)} of ${EVIDENCE.length})`);
-      if (claimScore(s.claims) < CLAIMS.length) out.push(`answer the “What does the evidence tell you?” questions correctly (${claimScore(s.claims)} of ${CLAIMS.length})`);
+      if (missing.length) { const names = missing.map(n => n.replace(' stain', '')); push('look at all three cells with the ' + (names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names.at(-1)) + (names.length === 1 ? ' stain' : ' stains'), 'ct-stain-pick'); }
+      if (evidenceScore(s.evidence) < EVIDENCE.length) push(`answer the “Which cell?” questions correctly (${evidenceScore(s.evidence)} of ${EVIDENCE.length})`, 'ct-evidence');
+      if (claimScore(s.claims) < CLAIMS.length) push(`answer the “What does the evidence tell you?” questions correctly (${claimScore(s.claims)} of ${CLAIMS.length})`, 'ct-claims');
     } else if (k === 'explore') {
       const n = UNIT3.filter(id => s.explored.includes(id)).length;
-      if (n < UNIT3.length) out.push(`open all ${UNIT3.length} ★ Unit 3 parts (${n} of ${UNIT3.length})`);
-      if (findDone(s.find) < FIND.length) out.push(`find all ${FIND.length} parts in the location challenge (${findDone(s.find)} of ${FIND.length})`);
+      if (n < UNIT3.length) push(`open all ${UNIT3.length} ★ Unit 3 parts in Part 1 (${n} of ${UNIT3.length})`, 'ct-part-list');
+      if (findDone(s.find) < FIND.length) push(`answer all ${FIND.length} questions in Part 2, Find the parts (${findDone(s.find)} of ${FIND.length})`, 'ct-find-tab');
     } else if (k === 'whatif') {
-      if (whatifRan(s.whatif) < WHATIF.length) out.push(`run all ${WHATIF.length} changes (${whatifRan(s.whatif)} of ${WHATIF.length})`);
+      if (whatifRan(s.whatif) < WHATIF.length) push(`run all ${WHATIF.length} changes (${whatifRan(s.whatif)} of ${WHATIF.length})`, 'ct-whatif-pick');
     } else if (k === 'protein') {
-      if (!(s.orderChecked && orderCorrect(s.order))) out.push('put the steps in order and select Check my order');
+      if (!(s.orderChecked && orderCorrect(s.order))) push('put the steps in order and select Check my order', 'ct-order');
     } else if (k === 'revise') {
-      if (!s.revisedDone) out.push('check your revised model');
-      if (!qs.every(q => s.answered[q.id])) out.push('mark each question on your board');
-      if (!READY.every(r => s.ready[r.id])) out.push('answer the Looking ahead questions');
-      if (s.reflection.trim().length < 10) out.push('write your answer to the last question');
+      if (!s.revisedDone) push('check your revised model', 'ct-revised-check');
+      if (!qs.every(q => s.answered[q.id])) push('mark each question on your board', 'ct-revisit');
+      if (!READY.every(r => s.ready[r.id])) push('answer the Looking ahead questions', 'ct-ready');
+      if (s.reflection.trim().length < 10) push('write your answer to the last question', 'ct-reflection');
     }
     return out;
   }
+  const stepNeeds = (s, k) => stepNeedItems(s, k).map(x => x.text);
   function progress(s) {
     const done = stepsDone(s), n = STEPS.filter(k => done[k]).length;
     const started = n > 0 || s.notices.length > 0 || s.wonders.length > 0 || modelPlaced(s.initialModel) > 0 || s.daysSeen.length > 1;
@@ -358,7 +360,7 @@
   const api = { ORGANELLES, byId, UNIT3, SCRAPE_DAYS, NOTICES, WONDERS, ZONES, TOKENS, PLANT_ONLY, trayOrder, choiceOrder, tokenById, tokenRight, modelScore, modelPlaced,
     CELLS, STAINS, SIGNAL, OBSERVE, EVIDENCE, CLAIMS, FIND, WHATIF, PROTEIN_STEPS, CORRECT_ORDER, START_ORDER, READY, STEPS, STEP_NAMES,
     optionName, fresh, clean, findDone, orderCorrect, orderPlaced, readyScore, evidenceScore, claimScore, whatifRan, whatifRight, cellsSeen, stainCompared,
-    myQuestions, stepsDone, firstOpen, reachedIndex, stepUnlocked, stepNeeds, progress };
+    myQuestions, stepsDone, firstOpen, reachedIndex, stepUnlocked, stepNeeds, stepNeedItems, progress };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.CellTourLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -265,7 +265,7 @@
     const r = SHAPE[id].ring, w = Math.max(r.rx, r.ry * 1.45) * 2.3, h = w / 1.45;
     const z = $('zoom'); z.setAttribute('viewBox', `${(r.x - w / 2).toFixed(1)} ${(r.y - h / 2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
     z.replaceChildren(sv('use', { href: '#ct-layer-parts' }));
-    renderPartList(); drawOverlays();
+    renderPartList(); renderPartsProgress(); drawOverlays();
     say(o.name + '. ' + o.job + ' ' + exploredText());
   }
   function renderPartList() {
@@ -284,14 +284,14 @@
   function renderFind() {
     const done = L.findDone(s.find);
     const f = L.FIND[Math.min(findIndex, L.FIND.length - 1)];
-    $('find-count').textContent = `Prompt ${Math.min(findIndex + 1, L.FIND.length)} of ${L.FIND.length} · ${done} found`;
+    $('find-count').textContent = done === L.FIND.length ? `✓ All ${L.FIND.length} questions answered. Part 2 is done.` : `Question ${Math.min(findIndex + 1, L.FIND.length)} of ${L.FIND.length} · ${done} answered`;
     $('find-prompt').textContent = f.prompt;
     const found = s.find[f.id]?.found;
     $('find-next').hidden = !found || findIndex >= L.FIND.length - 1;
     if (!found) $('find-result').textContent = '';
     else $('find-result').textContent = '✓ Yes: ' + name(f.answer) + '. ' + L.byId[f.answer].where;
     $('find-result').className = 'ct-feedback' + (found ? ' is-good' : '');
-    drawOverlays();
+    renderPartsProgress(); drawOverlays();
   }
   function tryFind(id) {
     const f = L.FIND[findIndex]; if (!f || s.find[f.id]?.found) return;
@@ -299,7 +299,7 @@
     rec.tries += 1;
     if (id === f.answer) {
       rec.found = true; s.find[f.id] = rec; save();
-      say('Correct. ' + name(f.answer) + '. ' + (L.findDone(s.find) === L.FIND.length ? 'All six found.' : 'Choose Next prompt.'));
+      say('Correct. ' + name(f.answer) + '. ' + (L.findDone(s.find) === L.FIND.length ? 'All six questions answered. Part 2 is done.' : 'Choose Next question.'));
     } else {
       s.find[f.id] = rec; save();
       $('find-result').textContent = '✗ That is the ' + short(id) + '. ' + hintFor(f.answer);
@@ -308,6 +308,7 @@
       return drawOverlays();
     }
     renderFind();
+    if (!$('find-next').hidden) $('find-next').focus({ preventScroll: true });
   }
   const hintFor = id => 'Hint: ' + L.byId[id].where;
 
@@ -330,19 +331,32 @@
     $('cell-text').textContent = 'Focused: ' + name(id) + '. Press Enter to ' + (mode === 'find' ? 'choose it.' : 'open it.');
   });
   svg.addEventListener('focusout', () => { if (mode === 'explore' || mode === 'find') drawOverlays(); });
-  $('find-next').addEventListener('click', () => { findIndex = Math.min(findIndex + 1, L.FIND.length - 1); renderFind(); $('find-prompt').focus?.(); say('Prompt ' + (findIndex + 1) + ': ' + L.FIND[findIndex].prompt); });
+  $('find-next').addEventListener('click', () => { findIndex = Math.min(findIndex + 1, L.FIND.length - 1); renderFind(); $('find-prompt').focus?.(); say('Question ' + (findIndex + 1) + ': ' + L.FIND[findIndex].prompt); });
 
 
   /* ---------- explore / find sub-modes (one step) ---------- */
+  // Both parts are required. Each tab shows its progress, and finishing Part 1 offers a large button to Part 2.
   let exploreSub = 'explore';
-  document.querySelectorAll('#ct-explore-mode [data-sub]').forEach(b => b.addEventListener('click', () => {
-    exploreSub = b.dataset.sub;
-    document.querySelectorAll('#ct-explore-mode [data-sub]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    $('find-box').hidden = exploreSub !== 'find';
+  function renderPartsProgress() {
+    const n = L.UNIT3.filter(id => s.explored.includes(id)).length, f = L.findDone(s.find);
+    const e1 = n === L.UNIT3.length, e2 = f === L.FIND.length;
+    $('tab-explore-p').textContent = (e1 ? '✓ ' : '') + `${n} of ${L.UNIT3.length} ★ parts opened`;
+    $('tab-find-p').textContent = (e2 ? '✓ ' : '') + `${f} of ${L.FIND.length} answered` + (e2 ? '' : ' · required');
+    document.querySelector('#ct-explore-mode [data-sub=explore]').classList.toggle('is-done', e1);
+    document.querySelector('#ct-explore-mode [data-sub=find]').classList.toggle('is-done', e2);
+    $('go-find').hidden = !(exploreSub === 'explore' && e1 && !e2);
+  }
+  function setSub(sub, announce) {
+    exploreSub = sub;
+    document.querySelectorAll('#ct-explore-mode [data-sub]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.sub === sub)));
+    $('find-box').hidden = sub !== 'find';
     placeStage('explore');
-    if (exploreSub === 'find') { const next = L.FIND.findIndex(f => !s.find[f.id]?.found); findIndex = next < 0 ? L.FIND.length - 1 : next; renderFind(); say('Location challenge. ' + L.FIND[findIndex].prompt); }
-    else say('Explore parts. Tap any part of the cell or pick it from the list.');
-  }));
+    if (sub === 'find') { const next = L.FIND.findIndex(f => !s.find[f.id]?.found); findIndex = next < 0 ? L.FIND.length - 1 : next; renderFind(); if (announce) say('Part 2, Find the parts. Question ' + (findIndex + 1) + ': ' + L.FIND[findIndex].prompt); }
+    else if (announce) say('Part 1, Explore the parts. Tap any part of the cell or pick it from the list.');
+    renderPartsProgress();
+  }
+  document.querySelectorAll('#ct-explore-mode [data-sub]').forEach(b => b.addEventListener('click', () => setSub(b.dataset.sub, true)));
+  $('go-find-btn').addEventListener('click', () => { setSub('find', true); $('find-box').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('find-prompt').focus({ preventScroll: true }); });
 
   /* ---------- 1. phenomenon ---------- */
   const SC = window.CellTourScenes;
@@ -395,7 +409,7 @@
   function mountBuilder(host) {
     const key = host.dataset.model;
     host.replaceChildren();
-    const tray = el('div', { class: 'ct-tray', role: 'group', 'aria-label': 'Cell parts to place' });
+    const tray = el('div', { class: 'ct-tray', id: 'ct-tray', role: 'group', 'aria-label': 'Cell parts to place' });
     const art = el('div', { class: 'ct-model-art' });
     const svgM = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svgM.setAttribute('viewBox', '0 0 640 400'); svgM.setAttribute('class', 'ct-model-svg'); svgM.setAttribute('role', 'group');
@@ -732,22 +746,37 @@
     });
     box.append(t);
   }
+  // Marking each question is required to finish step 7, so the card says so, counts what is left,
+  // and each note shows whether it is marked (with text, not color alone).
+  function renderRevisitNeed() {
+    const qs = L.myQuestions(s), n = qs.filter(q => s.answered[q.id]).length, done = qs.length > 0 && n === qs.length;
+    const need = $('revisit-need');
+    need.textContent = done ? `✓ All ${qs.length} questions marked.` : `Required: tap one choice on each note (${n} of ${qs.length} marked).`;
+    need.classList.toggle('is-done', done);
+  }
   function renderRevisit() {
     const host = $('revisit'); host.replaceChildren();
     const qs = L.myQuestions(s);
     if (!qs.length) host.append(el('li', { class: 'ct-note ct-note--empty' }, 'Your board is empty. Go back to step 1 to add a question.'));
     qs.forEach((q, i) => {
-      const li = el('li', { class: 'ct-note ct-note--revisit', style: `--tilt:${(i % 3) - 1}deg` });
-      li.append(el('p', {}, q.text));
-      const g = el('div', { class: 'ct-seg', role: 'group', 'aria-label': 'Answer status for: ' + q.text });
+      const li = el('li', { class: 'ct-note ct-note--revisit' + (s.answered[q.id] ? ' is-marked' : ''), style: `--tilt:${(i % 3) - 1}deg` });
+      const status = el('p', { class: 'ct-note-status' }, s.answered[q.id] ? '✓ Marked' : 'Not marked yet: tap one');
+      li.append(el('p', {}, q.text), status);
+      const g = el('div', { class: 'ct-note-choices', role: 'group', 'aria-label': 'Answer status for: ' + q.text });
       [['now', 'I can start to answer it'], ['still', 'Still wondering']].forEach(([v, label]) => {
-        const b = el('button', { type: 'button', class: 'btn btn--sm', 'aria-pressed': String(s.answered[q.id] === v) }, label);
+        const b = el('button', { type: 'button', class: 'ct-note-choice', 'aria-pressed': String(s.answered[q.id] === v) }, label);
         // Update the pressed state in place, so focus stays on the button and nothing else on the page moves.
-        b.addEventListener('click', () => { s.answered = { ...s.answered, [q.id]: v }; save(); g.querySelectorAll('button').forEach((x, k) => x.setAttribute('aria-pressed', String(k === (v === 'now' ? 0 : 1)))); renderSummary(); say(label + ': ' + q.text); });
+        b.addEventListener('click', () => {
+          s.answered = { ...s.answered, [q.id]: v }; save();
+          g.querySelectorAll('button').forEach((x, k) => x.setAttribute('aria-pressed', String(k === (v === 'now' ? 0 : 1))));
+          li.classList.add('is-marked'); status.textContent = '✓ Marked';
+          renderRevisitNeed(); renderSummary(); say(label + ': ' + q.text + '. ' + $('revisit-need').textContent);
+        });
         g.append(b);
       });
       li.append(g); host.append(li);
     });
+    renderRevisitNeed();
   }
   function renderReady() {
     const host = $('ready'); host.replaceChildren();
@@ -778,8 +807,9 @@
   /* ---------- steps and pager ---------- */
   // Steps lock in order: each opens once the steps before it are done (see L.stepUnlocked).
   // The buttons are built once and updated in place, so a save never replaces a button in the middle of a click.
+  const blocker = k => { const i = L.STEPS.indexOf(k); return L.STEPS.slice(0, i).find(x => !L.stepsDone(s)[x]) || L.STEPS[i - 1]; };
   const lockText = k => {
-    const i = L.STEPS.indexOf(k), prev = L.STEPS.slice(0, i).find(x => !L.stepsDone(s)[x]) || L.STEPS[i - 1];
+    const i = L.STEPS.indexOf(k), prev = blocker(k);
     return `Step ${i + 1} opens after you finish Step ${L.STEPS.indexOf(prev) + 1}, ${L.STEP_NAMES[prev]}. Still to do: ${L.stepNeeds(s, prev).join('; ')}.`;
   };
   function renderSteps() {
@@ -788,7 +818,7 @@
       list.replaceChildren();
       L.STEPS.forEach(k => {
         const li = el('li'), b = el('button', { type: 'button', class: 'ct-step-btn', 'data-step': k });
-        b.addEventListener('click', () => { if (open(k)) go(k, true); else { say(lockText(k)); showNeeds(lockText(k)); } });
+        b.addEventListener('click', () => { if (open(k)) go(k, true); else { say(lockText(k)); showNeeds(k); } });
         li.append(b); list.append(li);
       });
     }
@@ -806,14 +836,51 @@
     renderNeeds();
     renderSummary();
   }
-  // Under the Next button: what is left before the next step opens.
-  function renderNeeds() {
-    const i = L.STEPS.indexOf(s.step), hint = $('pager-hint');
-    if (preview || i === L.STEPS.length - 1 || L.stepsDone(s)[s.step]) { hint.hidden = true; hint.textContent = ''; return; }
+  // Under the Next button: a checklist of what is left before the next step opens. Each item has a "Show me"
+  // button that scrolls to that part of the page and highlights it. Pressing Next (or a locked step) early
+  // brings the list into view, so students see exactly what is missing instead of a button that does nothing.
+  function needsList(target, alert) {
+    const i = L.STEPS.indexOf(target), prev = blocker(target), here = prev === s.step, hint = $('pager-hint');
+    const items = L.stepNeedItems(s, prev);
+    hint.replaceChildren();
+    hint.classList.toggle('is-alert', !!alert);
+    const nextUp = here && i === L.STEPS.indexOf(s.step) + 1;
+    hint.append(el('p', { class: 'ct-needs-title' }, nextUp
+      ? `To open Step ${i + 1}, finish ${items.length === 1 ? 'this' : 'these'} first:`
+      : `Step ${i + 1} is locked. First finish Step ${L.STEPS.indexOf(prev) + 1}, ${L.STEP_NAMES[prev]}${here ? ' (this step)' : ''}:`));
+    const ul = el('ul', { class: 'ct-needs' });
+    items.forEach(x => {
+      const li = el('li'); li.append(el('span', {}, x.text.charAt(0).toUpperCase() + x.text.slice(1)));
+      if (here && x.go) { const b = el('button', { type: 'button', class: 'btn btn--sm ct-needs-go' }, 'Show me'); b.setAttribute('aria-label', 'Show me: ' + x.text); b.addEventListener('click', () => showMe(x.go)); li.append(b); }
+      ul.append(li);
+    });
+    hint.append(ul);
+    if (!here) { const b = el('button', { type: 'button', class: 'btn btn--primary btn--sm' }, `Go to Step ${L.STEPS.indexOf(prev) + 1}`); b.addEventListener('click', () => { go(prev, true); renderNeeds(true); }); hint.append(b); }
     hint.hidden = false;
-    hint.textContent = `To open Step ${i + 2}, finish this step. Still to do: ${L.stepNeeds(s, s.step).join('; ')}.`;
   }
-  function showNeeds(text) { const hint = $('pager-hint'); hint.hidden = false; hint.textContent = text; }
+  function renderNeeds(alert) {
+    const i = L.STEPS.indexOf(s.step), hint = $('pager-hint');
+    if (preview || i === L.STEPS.length - 1 || L.stepsDone(s)[s.step]) { hint.hidden = true; hint.replaceChildren(); return; }
+    needsList(L.STEPS[i + 1], alert);
+  }
+  function showNeeds(target) {
+    needsList(target, true);
+    const hint = $('pager-hint');
+    hint.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    hint.focus({ preventScroll: true });
+  }
+  const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function showMe(id) {
+    if (id === 'ct-find-tab') { setSub('find', true); id = 'ct-find-box'; }
+    else if (id === 'ct-part-list' && exploreSub !== 'explore') setSub('explore', false);
+    const t = document.getElementById(id); if (!t) return;
+    const box = t.closest('.ct-card') || t;
+    box.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    box.classList.remove('is-flash'); void box.offsetWidth; box.classList.add('is-flash');
+    setTimeout(() => box.classList.remove('is-flash'), 2400);
+    const f = t.matches('button, input, textarea, select, [tabindex]') ? t : t.querySelector('button:not([disabled]), input, textarea, select, [tabindex="0"]');
+    (f || t).focus?.({ preventScroll: true });
+  }
   function go(step, focus) {
     if (!L.STEPS.includes(step)) step = 'phenomenon';
     if (!open(step)) { const asked = step; step = L.STEPS[L.reachedIndex(s)]; if (focus) say(lockText(asked)); }
@@ -839,7 +906,7 @@
   $('back').addEventListener('click', () => go(L.STEPS[Math.max(0, L.STEPS.indexOf(s.step) - 1)], true));
   $('next').addEventListener('click', () => {
     const next = L.STEPS[Math.min(L.STEPS.length - 1, L.STEPS.indexOf(s.step) + 1)];
-    if (open(next)) go(next, true); else { say(lockText(next)); renderNeeds(); $('pager-hint').focus?.(); }
+    if (open(next)) go(next, true); else { say(lockText(next)); showNeeds(next); }
   });
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (L.STEPS.includes(h) && h !== s.step) go(h, true); });
 
@@ -890,7 +957,7 @@
   drawCell();
   renderScrape(); chipGroup('notices', L.NOTICES, 'notices'); chipGroup('wonders', L.WONDERS, 'wonders', renderBoard); renderBoard();
   document.querySelectorAll('.ct-builder').forEach(mountBuilder);
-  renderConfidence(); renderEvidence(); renderClaims(); renderPartList(); renderOrder(); renderReady(); renderSignal(); renderMake();
+  renderConfidence(); renderEvidence(); renderClaims(); renderPartList(); renderPartsProgress(); renderOrder(); renderReady(); renderSignal(); renderMake();
   const requested = location.hash.slice(1);
   go(L.STEPS.includes(requested) ? requested : s.step, false);
   if (recovery) say('Saved work could not be opened in this tab. Use Preview report to keep a copy of new work.');
