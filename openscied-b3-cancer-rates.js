@@ -269,6 +269,10 @@
     text('chart-unit',v==='poverty'?'Diagnosis rate per 100,000':unit[s.measure]);
     for(const k of Object.keys(defaults))$(k).checked=state.layer[k];
     $('trend').parentElement.hidden=!scatterView()||(isMI()&&s.measure===(miMeasures().includes('income')?s.x:'screening'));
+    // Place averages can hide differences between people; say so where students read these charts.
+    const levelNote={poverty:'Each dot is an average for a whole state, which mixes richer and poorer households. A difference between people can fade when whole places are averaged. Exhibits D–G compare people or neighborhoods grouped by income: lower income goes with less screening and later diagnosis.',
+      michigan:'Each mark is an average for a whole county, which mixes richer and poorer households. County screening numbers are model estimates, and many counties have few cases. A difference between people can fade in these averages. Exhibits D–G compare people or neighborhoods grouped by income: lower income goes with less screening and later diagnosis.'}[v];
+    $('level-note').hidden=!levelNote;text('level-note',levelNote||'');
     text('look',v==='states'&&s.measure==='count'?'Look for: big states have more cases mostly because they have more people. Switch to “Diagnosis rate” to compare states fairly.':lookFor[v]);
     $('both').parentElement.hidden=!['types','race'].includes(v);
     $('all').parentElement.hidden=scatterView()||D[v].rows.length<=15;

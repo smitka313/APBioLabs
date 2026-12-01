@@ -192,8 +192,17 @@
         out.push({id:'mi-screen-types',view:'michigan',q:'Income differs by county type. Does mammography use differ much too?',show:{measure:'late-rate',x:'screening'},
           hint:'Mammography use runs across the bottom. Show one county type at a time with the County type menu and compare where the marks sit.',
           options:[opt('rural-low','Yes, rural counties are clearly lower'),opt('same','No, it is about the same in all three'),opt('other','Yes, but rural counties are not the lowest')],answer:ans,
-          found:`${ans==='same'?'About the same. ':''}In the middle county of each type, ${fmt(scr.Urban)}% (urban), ${fmt(scr.Suburban)}% (suburban) and ${fmt(scr.Rural)}% (rural) of women ages 50–74 had a recent mammogram.${ans==='same'?' Income differs a lot between county types, but screening rates are close, so income alone does not explain who gets screened here.':''}`});
+          found:`${ans==='same'?'About the same. ':''}In the middle county of each type, ${fmt(scr.Urban)}% (urban), ${fmt(scr.Suburban)}% (suburban) and ${fmt(scr.Rural)}% (rural) of women ages 50–74 had a recent mammogram.${ans==='same'?' Income differs a lot between county types, but these county averages are close. That does not mean income does not matter for people. The next question looks at why.':''}`});
       }
+      // Person-level vs place-level evidence. Exhibit G (people grouped by family income) shows screening rising with income;
+      // county averages barely do. Ask why, so students learn what averaging whole places can hide instead of
+      // concluding that income does not matter.
+      const ir=pearson(rows,'income','screening');
+      if(ir&&Math.abs(ir.r)<0.4)out.push({id:'mi-levels',view:'michigan',q:'Exhibit G compared women grouped by family income: screening rose as income went up. Why might the Michigan county chart barely show that?',
+        show:{measure:'screening',x:'income'},
+        hint:'Think about who is inside one county’s average. Is every household in a county at the same income?',
+        options:[opt('averages','Each county average mixes richer and poorer households, so a difference between people can fade'),opt('no-link','Income does not affect who gets screened'),opt('wrong','Exhibit G must be wrong because the county data disagree')],answer:'averages',
+        found:`Each mark is an average for a whole county, which mixes richer and poorer households. In these counties, income and mammography use barely move together (r = ${signed(ir.r)}), even though Exhibit G shows screening rising steadily with family income. County screening numbers are also model estimates, and many counties have few cases, which hides differences further. To see a pattern among people, compare people grouped by income, as Exhibits D–G do. The two kinds of data answer different questions; neither one cancels the other.`});
     }
     // Stage at diagnosis: early detection differs by neighborhood.
     {

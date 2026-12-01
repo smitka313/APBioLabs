@@ -15,7 +15,7 @@ function r(rows, x, y) { const p = rows.filter(q => f(q[x]) && f(q[y])), n = p.l
 const band = v => Math.abs(v) < 0.2 ? 'flat' : v > 0 ? 'up' : 'down';
 
 // ---- logic, against hand calculations ----
-T.ok(Object.keys(C).length === 15 && ['types', 'states', 'poverty', 'race', 'michigan', 'stage'].every(v => Object.values(C).some(c => c.view === v)), `15 questions cover all six views (${Object.keys(C).length})`);
+T.ok(Object.keys(C).length === 16 && ['types', 'states', 'poverty', 'race', 'michigan', 'stage'].every(v => Object.values(C).some(c => c.view === v)), `16 questions cover all six views (${Object.keys(C).length})`);
 T.ok(Object.values(C).every(c => c.options.some(o => o.id === c.answer) && new Set(c.options.map(o => o.id)).size === c.options.length && c.options.length >= 2),
   'every question has its answer among 2 or more distinct choices');
 T.ok(Object.values(C).every(c => !/NaN|undefined|Infinity|null/.test(c.q + c.found + c.hint)), 'no question, hint or finding contains NaN, undefined or null');
@@ -52,6 +52,10 @@ const dollars = v => String.fromCharCode(36) + Math.round(v).toLocaleString('en-
 T.ok(C['mi-income'].answer === richest.toLowerCase() && C['mi-income'].found.includes(dollars(mInc.Suburban)), `highest median income: ${richest} (${dollars(mInc[richest])})`);
 const spread = Math.max(...Object.values(mScr)) - Math.min(...Object.values(mScr));
 T.ok(spread >= 3 || (C['mi-screen-types'].answer === 'same' && /About the same/.test(C['mi-screen-types'].found)), `screening medians differ by ${spread.toFixed(1)} points (${C['mi-screen-types'].answer})`);
+const rIS = r(mi, 'income', 'screening');
+T.ok(C['mi-levels'].answer === 'averages' && C['mi-levels'].found.includes(`r = ${rIS.toFixed(2)}`) && /Exhibit G/.test(C['mi-levels'].q) && /neither one cancels the other/.test(C['mi-levels'].found),
+  `the person-vs-place question cites the county income–screening r (${rIS.toFixed(2)}) and Exhibit G`);
+T.ok(!/income alone does not explain/.test(C['mi-screen-types'].found) && /does not mean income does not matter/.test(C['mi-screen-types'].found), 'the county finding does not claim income does not matter');
 const st = Object.fromEntries(D.stage.rows.map(q => [q.id, q['early-share']]));
 T.ok(C['stage-gap'].answer === (st.other > st.persistent ? 'other' : 'persistent') && new RegExp(`about ${Math.round(Math.abs(st.other - st.persistent))} more people out of every 100`).test(C['stage-gap'].found), 'early-stage gap in percentage points');
 // A changed dataset changes the answer (answers are computed, not stored).
@@ -89,7 +93,7 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       await p.fill('#cr-income-question', 'Why is lung cancer the deadliest even though breast cancer is diagnosed more?'); await p.locator('#cr-income-explore').click(); await p.waitForTimeout(300);
 
       await p.locator('#cr-view').selectOption('types'); await p.waitForTimeout(150);
-      T.ok(await p.locator('#cr-detective').isVisible() && /Question 1 of 3: Which cancer has the highest diagnosis rate shown\?/.test(await p.locator('#cr-clue legend').textContent()) && /0 of 3 found in this view · 0 of 15 overall/.test(await p.locator('#cr-detective-count').textContent()),
+      T.ok(await p.locator('#cr-detective').isVisible() && /Question 1 of 3: Which cancer has the highest diagnosis rate shown\?/.test(await p.locator('#cr-clue legend').textContent()) && /0 of 3 found in this view · 0 of 16 overall/.test(await p.locator('#cr-detective-count').textContent()),
         `${width}: Trend detective shows the first question and progress`);
       await p.locator('#cr-clue-types-most-prostate').check(); await p.waitForTimeout(100);
       T.ok(/✗ Not quite\. Hint: Look at the solid bars/.test(await p.locator('#cr-clue-feedback').textContent()), `${width}: a wrong answer gives a hint, not the answer`);
@@ -107,6 +111,8 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       T.ok(await p.locator('#cr-trend').isChecked() && await p.locator('#cr-trend-words').isVisible(), `${width}: the poverty question turns on the trend line`);
       await p.locator('#cr-clue-poverty-trend-flat').check(); await p.waitForTimeout(100);
       T.ok(/r = 0\.12/.test(await p.locator('#cr-clue-feedback').textContent()), `${width}: the poverty finding matches the r shown under the chart`);
+      // Place-average views carry a note; people-level views do not.
+      T.ok(await p.locator('#cr-level-note').isVisible() && /mixes richer and poorer households/.test(await p.locator('#cr-level-note').textContent()), `${width}: the state poverty view explains what averaging places can hide`);
       // Michigan: the County type menu offers Suburban, and suburban counties are drawn as triangles.
       await p.locator('#cr-view').selectOption('michigan'); await p.waitForTimeout(200);
       T.ok((await p.locator('#cr-mi-region option').allTextContents()).join('|') === 'All counties|Urban|Suburban|Rural' &&
@@ -114,9 +120,12 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       await p.locator('#cr-mi-region').selectOption('suburban'); await p.waitForTimeout(150);
       T.ok(await p.locator('#cr-chart .cr-point').count() <= 9 && await p.locator('#cr-chart .cr-rural').count() === 0, `${width}: the Suburban filter shows only suburban counties`);
       await p.locator('#cr-mi-region').selectOption('all');
+      T.ok(await p.locator('#cr-level-note').isVisible() && /model estimates/.test(await p.locator('#cr-level-note').textContent()), `${width}: the Michigan view explains county averages and model estimates`);
+      await p.locator('#cr-view').selectOption('race'); await p.waitForTimeout(100);
+      T.ok(await p.locator('#cr-level-note').isHidden(), `${width}: the note is not shown on views that do not average places by income`);
       // Reload: answers persist and the report lists them.
       await p.reload(); await p.waitForTimeout(500);
-      T.ok(/2 of 15 overall/.test(await p.locator('#cr-detective-count').textContent()), `${width}: answers are saved after a reload`);
+      T.ok(/2 of 16 overall/.test(await p.locator('#cr-detective-count').textContent()), `${width}: answers are saved after a reload`);
       T.ok(await p.evaluate(() => JSON.stringify(JSON.parse(Object.entries(localStorage).find(([k]) => /cancer-rates/i.test(k))?.[1] || '{}').casework?.mammogram)) === '"rising"',
         `${width}: the Exhibit G answer is saved`);
       T.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${width}: no sideways scroll`);
