@@ -286,8 +286,13 @@
   // data; "Show me where to look" sets up the chart (measure, A and B, axis, trend line) but does not answer.
   const viewClues=()=>clues.filter(c=>c.view===state.view);
   const solved=c=>state.clues[c.id]===c.answer;
+  // The card has its own Data view menu so students can switch views without scrolling back to the top.
+  const detectiveView=$('detective-view');
+  detectiveView.replaceChildren(...[...$('view').options].map(o=>option(o.value,o.textContent)));
+  detectiveView.addEventListener('change',()=>{state.view=detectiveView.value;save();renderExplore();announce('Now showing '+spec[state.view].title+'.');detectiveView.focus({preventScroll:true});});
   function renderDetective(){
     const list=viewClues(), host=$('clue');
+    detectiveView.value=state.view;
     $('detective').hidden=!list.length;
     if(!list.length)return;
     if(!(state.view in clueAt)){const i=list.findIndex(c=>!solved(c));clueAt[state.view]=i<0?0:i;}
@@ -329,8 +334,10 @@
     s.query='';if(isMI())s.region='all';
     state.layer['pair-only']=false;state.layer.all=false;if(w.trend)state.layer.trend=true;
     save();renderExplore();
-    const fig=$('chart').closest('figure');
-    fig?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    // The chart sits beside the question (wide screens) or just above it (phones). Scroll only if the chart is off screen.
+    // On phones the question is under the chart, so line up the plot itself (not the chart heading) below the sticky header.
+    const fig=$('chart').closest('figure'), plot=$('plot-scroll')||$('chart'), box=plot.getBoundingClientRect(), header=document.querySelector('.site-header, header')?.getBoundingClientRect().height||64;
+    if(box.top<header||box.bottom>innerHeight)scrollTo({top:box.top+scrollY-header-8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
     fig?.classList.remove('is-flash');void fig?.offsetWidth;fig?.classList.add('is-flash');setTimeout(()=>fig?.classList.remove('is-flash'),2400);
     announce('Chart set up for: '+c.q+' '+c.hint);
   }

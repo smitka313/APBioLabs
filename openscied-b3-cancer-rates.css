@@ -137,7 +137,8 @@
 .cr-case:not([open]) .cr-case-open,.cr-case[open] .cr-case-closed{display:none}
 .cr-case-content{display:grid;gap:.72rem;padding:clamp(.66rem,1.65vw,1.06rem)}
 .cr-case-intro{font-size:.91rem;max-width:74ch}
-.cr-case-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.58rem}
+.cr-case-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.58rem}
+.cr-case-tabs>.cr-dossier{flex:0 1 calc((100% - 3 * .58rem) / 4)}
 .cr-dossier{--cr-dossier-tint:#d9edf6;--cr-dossier-stamp:#174d67;position:relative;display:grid;grid-template-rows:auto 1fr auto auto auto;align-items:start;min-width:0;min-height:0;gap:.28rem;padding:.55rem .6rem .59rem;text-align:left;color:var(--cr-desk-ink);background:var(--cr-cover);border:1px solid var(--cr-desk-line);border-radius:9px;box-shadow:0 2px 0 color-mix(in srgb,var(--cr-desk-line) 40%,transparent);font:inherit;cursor:pointer}
 .cr-dossier--deaths{--cr-dossier-tint:#e7e9f8;--cr-dossier-stamp:#353f73}
 .cr-dossier--map{--cr-dossier-tint:#dce7f0;--cr-dossier-stamp:#294d67}
@@ -197,9 +198,9 @@ body:has(.cr-case-modal[open]){overflow:hidden}
 .cr-question-reminder{margin-block:.55rem!important;overflow-wrap:anywhere}
 .cr-case-debrief :is(label,p,textarea){margin-block:.35rem}
 .cr-case-debrief .btn{margin-top:.24rem}
-@media(max-width:780px){.cr-case-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){
-  .cr-case-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:.48rem}
+  .cr-case-tabs{gap:.48rem}
+  .cr-case-tabs>.cr-dossier{flex-basis:calc((100% - .48rem) / 2)}
   .cr-case-cover strong{flex:1 1 100%}
   .cr-case-action{margin-inline-start:0}
   .cr-dossier-illustration{min-height:36px}
@@ -303,7 +304,7 @@ body:has(.cr-case-modal[open]){overflow:hidden}
 .cr-bars--dual .cr-bar{grid-template-columns:minmax(7.75rem,1fr) minmax(3.3rem,1.28fr) 6.4rem}
 
 /* Trend detective: guided questions toward the main pattern in each view */
-.cr-detective{margin:1rem 0;padding:1rem 1.1rem;border:2px solid var(--accent);border-radius:var(--r,14px);background:var(--accent-soft)}
+.cr-detective{margin:0;padding:.85rem .9rem;border:2px solid var(--accent);border-radius:var(--r,14px);background:var(--accent-soft)}
 .cr-detective-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.2rem 1rem}
 .cr-detective h3{margin:0}
 .cr-detective-count{margin:0;font-weight:700;color:var(--muted);font-size:.92rem}
@@ -331,3 +332,14 @@ body:has(.cr-case-modal[open]){overflow:hidden}
 /* Place-average views: what averaging whole places can hide */
 .cr-level-note{margin:.6rem 0 0;padding:.55rem .8rem;border-left:4px solid var(--warn);background:var(--warn-soft);color:var(--ink);font-size:.95rem;line-height:1.45}
 .cr-level-note::before{content:"Note: ";font-weight:800}
+
+/* Trend detective sits beside the chart (wide screens) or right under it (phones), so students can read the chart and answer without scrolling. */
+.cr-explore-grid{grid-template-areas:"chart clue" "chart compare"}
+.cr-explore-grid>.cr-figure{grid-area:chart}
+.cr-explore-grid>.cr-detective{grid-area:clue;min-width:0}
+.cr-explore-grid>.cr-comparison{grid-area:compare}
+.cr-detective-view{display:grid;gap:.2rem;margin:.45rem 0 0;font-weight:700;font-size:.92rem}
+.cr-detective-view select{min-height:40px;max-width:100%}
+.cr-detective-intro{font-size:.95rem}
+.cr-clue legend{font-size:1rem}
+@media(max-width:760px){.cr-explore-grid{grid-template-areas:"chart" "clue" "compare"}}
