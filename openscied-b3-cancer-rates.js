@@ -63,6 +63,8 @@
     michigan:'Look for: do counties where more women get mammograms have fewer cancers found late? Each mark is one county; squares are rural.',
     stage:'Look for: how much more often cancer was found early in one group than in the other.'
   };
+  // Guided questions computed from the data (see L.trendClues).
+  const clues=L.trendClues(D), clueAt={};
   const designItems={access:'Access evidence',cost:'Prototype cost ($)',visible:'Trials with visible target',trials:'Total trials',quality:'Image quality',durability:'Durability',recommendation:'Design recommendation and remaining evidence'};
   const lessonNotes=['diagnoses','deaths','map'];
   const exhibits=['access','diagnosis','test-cost'];
@@ -76,7 +78,7 @@
     diagnosis:L.exhibitTrend(exhibitValues.diagnosis),
     'test-cost':testCostRows.every(row=>row.value>0)?'longer':'shorter'
   };
-  const fresh=()=>({casework:{notes:{diagnoses:'',deaths:'',map:''},access:'',diagnosis:'','test-cost':'',question:'',questionDraft:null,opened:false},design:Object.fromEntries(Object.keys(designItems).map(k=>[k,''])),step:'predict',view:'types',slot:'a',socio:'poverty',prediction:{choice:'',reason:'',locked:false},evidence:[],claim:'',limits:'',completed:false,person:{name:'',period:''},layer:{...defaults},settings:Object.fromEntries(views.map(v=>[v,newSetting(v)])),lastVisitedAt:0});
+  const fresh=()=>({casework:{notes:{diagnoses:'',deaths:'',map:''},access:'',diagnosis:'','test-cost':'',question:'',questionDraft:null,opened:false},design:Object.fromEntries(Object.keys(designItems).map(k=>[k,''])),step:'predict',view:'types',slot:'a',socio:'poverty',prediction:{choice:'',reason:'',locked:false},evidence:[],claim:'',limits:'',completed:false,person:{name:'',period:''},layer:{...defaults},settings:Object.fromEntries(views.map(v=>[v,newSetting(v)])),clues:{},lastVisitedAt:0});
   let state=fresh(), invalid=false, blocked=false;
   function clean(raw){
     if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid record');
@@ -111,6 +113,8 @@
     // Keep previous work, including a recorded Finish, even if an older page let a student skip Predict.
     next.completed=raw.completed===true&&hasFinalResponses(next);
     if(available(raw.step,next))next.step=raw.step;
+    // Trend detective answers: keep only answers to clues and options that still exist.
+    if(raw.clues&&typeof raw.clues==='object')for(const c of clues)if(c.options.some(o=>o.id===raw.clues[c.id]))next.clues[c.id]=raw.clues[c.id];
     next.lastVisitedAt=finite(raw.lastVisitedAt)?raw.lastVisitedAt:0;
     return next;
   }
@@ -267,11 +271,63 @@
     $('all').parentElement.hidden=scatterView()||D[v].rows.length<=15;
     $('benchmark').parentElement.hidden=isMI()||v==='types'||v==='stage'||(v==='states'&&s.measure==='count');
     text('chart-key','● A and ◆ B are your picks. '+(v==='poverty'?'Use the table for exact values. A trend line summarizes the visible dots, not a cause.':'Bars start at zero. Your picks stay visible while you search.'+(D[v].rows.length>15&&!state.layer.all?' The chart shows the highest and lowest rows; use “All rows” or the table for the rest.':'')));
-    renderChart();renderPair();renderTable();
+    renderChart();renderPair();renderTable();renderDetective();
     $('to-explain').disabled=!state.evidence.length;
     $('explain-unlock').hidden=!$('to-explain').disabled;
     if($('to-explain').disabled)$('to-explain').setAttribute('aria-describedby','cr-explain-unlock');
     else $('to-explain').removeAttribute('aria-describedby');
+  }
+  // Trend detective: one clue at a time for the current view. Answers are checked against values computed from the
+  // data; "Show me where to look" sets up the chart (measure, A and B, axis, trend line) but does not answer.
+  const viewClues=()=>clues.filter(c=>c.view===state.view);
+  const solved=c=>state.clues[c.id]===c.answer;
+  function renderDetective(){
+    const list=viewClues(), host=$('clue');
+    $('detective').hidden=!list.length;
+    if(!list.length)return;
+    if(!(state.view in clueAt)){const i=list.findIndex(c=>!solved(c));clueAt[state.view]=i<0?0:i;}
+    const i=Math.min(clueAt[state.view],list.length-1), c=list[i], done=list.filter(solved).length, total=clues.filter(solved).length;
+    text('detective-count',`${done} of ${list.length} found in this view · ${total} of ${clues.length} overall`);
+    host.replaceChildren();
+    const fs=node('fieldset',undefined,'cr-clue');
+    fs.append(node('legend',`Question ${i+1} of ${list.length}: ${c.q}`));
+    const show=node('button','Show me where to look','btn btn--sm cr-clue-show');show.type='button';
+    show.addEventListener('click',()=>showClue(c));
+    fs.append(show);
+    const opts=node('div',undefined,'cr-clue-options');
+    for(const o of c.options){
+      const id='cr-clue-'+c.id+'-'+o.id.replace(/\W/g,'_'), lab=node('label',undefined,'cr-clue-opt'), inp=node('input');
+      inp.type='radio';inp.name='cr-clue-'+c.id;inp.id=id;inp.value=o.id;inp.checked=state.clues[c.id]===o.id;
+      inp.addEventListener('change',()=>{state.clues[c.id]=o.id;save();renderDetective();announce($('clue-feedback').textContent);$('clue').querySelector(`input[value="${CSS.escape(o.id)}"]`)?.focus({preventScroll:true});});
+      lab.htmlFor=id;lab.append(inp,document.createTextNode(' '+o.text));opts.append(lab);
+    }
+    fs.append(opts);
+    const a=state.clues[c.id], fb=node('p',undefined,'cr-clue-feedback');fb.id='cr-clue-feedback';
+    if(a===c.answer){fb.classList.add('is-good');fb.append(node('strong','✓ You found it. '),document.createTextNode(c.found));}
+    else if(a){fb.classList.add('is-bad');fb.append(node('strong','✗ Not quite. '),document.createTextNode('Hint: '+c.hint+' Try “Show me where to look,” then answer again.'));}
+    fs.append(fb);host.append(fs);
+    const nav=node('div',undefined,'cr-clue-nav');
+    const prev=node('button','← Previous question','btn btn--sm');prev.type='button';prev.disabled=i===0;
+    const next=node('button',i===list.length-1?'Last question in this view':'Next question →','btn btn--sm'+(solved(c)&&i<list.length-1?' btn--primary':''));next.type='button';next.disabled=i===list.length-1;
+    prev.addEventListener('click',()=>{clueAt[state.view]=i-1;renderDetective();$('clue').querySelector('legend')?.scrollIntoView({block:'nearest'});});
+    next.addEventListener('click',()=>{clueAt[state.view]=i+1;renderDetective();$('clue').querySelector('.cr-clue-show')?.focus({preventScroll:true});});
+    nav.append(prev,next);
+    if(done===list.length)nav.append(node('span','✓ All questions in this view found. Try another data view.','cr-clue-all'));
+    host.append(nav);
+  }
+  function showClue(c){
+    const s=current(), w=c.show;
+    if(w.socio){state.socio=w.socio;if(state.view==='poverty'){s.measure='incidence';}}
+    if(w.measure){s.measure=w.measure;s.sort=w.measure;s.dir='desc';}
+    if(w.x)s.x=w.x;
+    for(const k of ['a','b'])if(w[k]&&D[state.view].rows.some(r=>r.id===w[k]))s[k]=w[k];
+    s.query='';if(isMI())s.region='all';
+    state.layer['pair-only']=false;state.layer.all=false;if(w.trend)state.layer.trend=true;
+    save();renderExplore();
+    const fig=$('chart').closest('figure');
+    fig?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    fig?.classList.remove('is-flash');void fig?.offsetWidth;fig?.classList.add('is-flash');setTimeout(()=>fig?.classList.remove('is-flash'),2400);
+    announce('Chart set up for: '+c.q+' '+c.hint);
   }
   function pick(id,ref=null){
     const s=current(),r=D[state.view].rows.find(x=>x.id===id);
@@ -604,7 +660,7 @@
       'Estimated extra months after a switch to higher deductibles versus matched women staying on lower-deductible plans; higher-poverty U.S. neighborhoods, 2004–2014.',
       ...testCostRows.map(testCostEvidence),
       'Source: '+$('test-cost-source').href
-    ]:[]),'','PINNED EVIDENCE',...state.evidence.map((p,i)=>(i+1)+'. '+evidenceText(p)),'','CLAIM',state.claim,'','LIMITS AND NEXT EVIDENCE',state.limits,'',...(state.evidence.some(p=>p.view==='michigan')?['ULTRASOUND DESIGN REVIEW (classroom testing, not clinical validation)',...Object.entries(designItems).filter(([k])=>state.design[k].trim()).map(([k,title])=>title+': '+state.design[k]),'','MICHIGAN EVIDENCE SOURCES',...Object.entries(D.michigan.sources).map(([k,url])=>k+': '+url),'']:[]),'SOURCES','Type rankings: '+D.types.source+' (printed p. 65)','States: '+D.states.source,'Census poverty: '+D.poverty.source,'Census household income: '+D.poverty.incomeSource.source,'Race and ethnicity diagnosis rates: '+D.race.incidence.url,'Race and ethnicity death rates: '+D.race.mortality.url,'','Population averages are not individual predictions or explanations of cause.'];
+    ]:[]),...(clues.some(solved)?['','TRENDS I FOUND (Trend detective)',...clues.filter(solved).map(c=>c.q+' '+c.found)]:[]),'','PINNED EVIDENCE',...state.evidence.map((p,i)=>(i+1)+'. '+evidenceText(p)),'','CLAIM',state.claim,'','LIMITS AND NEXT EVIDENCE',state.limits,'',...(state.evidence.some(p=>p.view==='michigan')?['ULTRASOUND DESIGN REVIEW (classroom testing, not clinical validation)',...Object.entries(designItems).filter(([k])=>state.design[k].trim()).map(([k,title])=>title+': '+state.design[k]),'','MICHIGAN EVIDENCE SOURCES',...Object.entries(D.michigan.sources).map(([k,url])=>k+': '+url),'']:[]),'SOURCES','Type rankings: '+D.types.source+' (printed p. 65)','States: '+D.states.source,'Census poverty: '+D.poverty.source,'Census household income: '+D.poverty.incomeSource.source,'Race and ethnicity diagnosis rates: '+D.race.incidence.url,'Race and ethnicity death rates: '+D.race.mortality.url,'','Population averages are not individual predictions or explanations of cause.'];
     return lines.join('\n')+'\n';
   }
   function displayIdentity(){
@@ -917,6 +973,7 @@
           {type:'text',text:'Higher-poverty U.S. neighborhoods, 2004–2014. Higher-deductible plans versus matched lower-deductible plans. Source: ' + $('test-cost-source').href}] : []),
         ...pins
       ]},
+      ...(clues.some(solved)?[{title:'Trends I found',items:clues.filter(solved).map(c=>answer(c.q,c.found))}]:[]),
       {title:'My explanation',items:[answer('Claim',state.claim),answer('Limitations or evidence I still need',state.limits)]}
     ];
     if (state.evidence.some(p => p.view === 'michigan') && Object.keys(designItems).some(k => state.design[k].trim())) {
@@ -935,7 +992,8 @@
       status:invalid || blocked || !saveSession?.check(KEY).ok ? 'recovery' : isComplete() ? 'final' : 'draft',missing,
       student:person.name || person.period ? person : null,keyResults:[
         {label:'Evidence exhibits completed',value:cases + ' of 6'},
-        {label:'Comparisons with reported values',value:qualifyingPins().length}
+        {label:'Comparisons with reported values',value:qualifyingPins().length},
+        {label:'Trend detective questions found',value:clues.filter(solved).length + ' of ' + clues.length}
       ],sections};
   }
 

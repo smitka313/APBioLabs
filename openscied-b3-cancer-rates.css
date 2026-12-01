@@ -298,3 +298,29 @@ body:has(.cr-case-modal[open]){overflow:hidden}
 .cr-bar-empty{display:block;height:.5rem}
 .cr-bars--dual .cr-number-second{font-size:.72rem}
 .cr-bars--dual .cr-bar{grid-template-columns:minmax(7.75rem,1fr) minmax(3.3rem,1.28fr) 6.4rem}
+
+/* Trend detective: guided questions toward the main pattern in each view */
+.cr-detective{margin:1rem 0;padding:1rem 1.1rem;border:2px solid var(--accent);border-radius:var(--r,14px);background:var(--accent-soft)}
+.cr-detective-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.2rem 1rem}
+.cr-detective h3{margin:0}
+.cr-detective-count{margin:0;font-weight:700;color:var(--muted);font-size:.92rem}
+.cr-detective-intro{margin:.4rem 0 .7rem}
+.cr-clue{margin:0;padding:.8rem .9rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
+.cr-clue legend{float:left;width:100%;padding:0;margin:0 0 .6rem;font-weight:800;font-size:1.05rem;line-height:1.35}
+.cr-clue-show{clear:both;min-height:44px;margin:0 0 .6rem}
+.cr-clue-options{display:grid;gap:.35rem}
+.cr-clue-opt{display:flex;align-items:center;gap:.55rem;min-height:44px;padding:.35rem .6rem;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.cr-clue-opt input{width:1.2rem;height:1.2rem;margin:0;flex:none}
+.cr-clue-opt:has(input:checked){border:2px solid var(--accent)}
+.cr-clue-feedback{margin:.7rem 0 0}
+.cr-clue-feedback:empty{display:none}
+.cr-clue-feedback.is-good{color:var(--ink);border-left:4px solid var(--ok);padding:.4rem .7rem;background:var(--ok-soft)}
+.cr-clue-feedback.is-good strong{color:var(--ok)}
+.cr-clue-feedback.is-bad{color:var(--ink);border-left:4px solid var(--bad);padding:.4rem .7rem;background:var(--bad-soft)}
+.cr-clue-feedback.is-bad strong{color:var(--bad)}
+.cr-clue-nav{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.7rem}
+.cr-clue-nav .btn{min-height:44px}
+.cr-clue-all{font-weight:700;color:var(--ok)}
+.cr-figure.is-flash{animation:cr-flash 2.2s ease-out}
+@keyframes cr-flash{0%,60%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 4px transparent}}
+@media(prefers-reduced-motion:reduce){.cr-figure.is-flash{animation:none}}

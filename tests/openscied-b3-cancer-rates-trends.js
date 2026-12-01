@@ -1,0 +1,87 @@
+/* Cancer Rates Data Dive: Trend detective questions lead students to the main pattern in each view.
+   - Logic: every answer is checked against independent calculations from the data file.
+   - Browser: "Show me where to look" sets up the chart; a wrong answer gives a hint, a right one states the trend;
+     answers survive a reload.
+   Run: NODE_PATH=$(npm root -g) node tests/openscied-b3-cancer-rates-trends.js */
+const T = require('./_h');
+const D = require('../openscied-b3-cancer-rates-data.js');
+const L = require('../openscied-b3-cancer-rates-logic.js');
+const C = Object.fromEntries(L.trendClues(D).map(c => [c.id, c]));
+const f = Number.isFinite;
+const max = (rows, k) => rows.filter(r => f(r[k])).reduce((a, r) => r[k] > a[k] ? r : a);
+const min = (rows, k) => rows.filter(r => f(r[k])).reduce((a, r) => r[k] < a[k] ? r : a);
+function r(rows, x, y) { const p = rows.filter(q => f(q[x]) && f(q[y])), n = p.length, mx = p.reduce((a, q) => a + q[x], 0) / n, my = p.reduce((a, q) => a + q[y], 0) / n; let a = 0, b = 0, c = 0; for (const q of p) { a += (q[x] - mx) * (q[y] - my); b += (q[x] - mx) ** 2; c += (q[y] - my) ** 2; } return a / Math.sqrt(b * c); }
+const band = v => Math.abs(v) < 0.2 ? 'flat' : v > 0 ? 'up' : 'down';
+
+// ---- logic, against hand calculations ----
+T.ok(Object.keys(C).length === 14 && ['types', 'states', 'poverty', 'race', 'michigan', 'stage'].every(v => Object.values(C).some(c => c.view === v)), `14 questions cover all six views (${Object.keys(C).length})`);
+T.ok(Object.values(C).every(c => c.options.some(o => o.id === c.answer) && new Set(c.options.map(o => o.id)).size === c.options.length && c.options.length >= 2),
+  'every question has its answer among 2 or more distinct choices');
+T.ok(Object.values(C).every(c => !/NaN|undefined|Infinity|null/.test(c.q + c.found + c.hint)), 'no question, hint or finding contains NaN, undefined or null');
+T.ok(C['types-most'].answer === max(D.types.rows, 'incidence').id && C['types-most'].answer === 'breast', 'most new cases: female breast (133.8)');
+T.ok(max(D.types.rows, 'mortality').id === 'lung' && C['types-deadliest'].answer === 'different' && /Lung and Bronchus causes the most deaths \(29\.9/.test(C['types-deadliest'].found), 'deadliest is lung, not breast');
+const ratio = D.types.rows.filter(q => f(q.incidence) && f(q.mortality)).reduce((a, q) => q.mortality / q.incidence > a.mortality / a.incidence ? q : a);
+T.ok(C['types-gap'].answer === ratio.id && /about 6 deaths for every 10/.test(C['types-gap'].found), `closest death-to-case bars: ${ratio.id} (${(ratio.mortality / ratio.incidence).toFixed(2)})`);
+const hi = max(D.states.rows, 'incidence'), lo = min(D.states.rows, 'incidence'), big = max(D.states.rows, 'count');
+T.ok(C['states-highest'].answer === hi.id && new RegExp(`about ${Math.round((hi.incidence / D.states.national.incidence - 1) * 100)}% above`).test(C['states-highest'].found), `highest state rate: ${hi.name}`);
+T.ok(C['states-spread'].answer === (Math.round(hi.incidence / lo.incidence * 10) / 10).toFixed(1), `highest ÷ lowest ≈ ${(hi.incidence / lo.incidence).toFixed(2)}`);
+T.ok(C['states-count'].show.a === big.id && C['states-count'].answer === (big.incidence > D.states.national.incidence ? 'high' : 'low'), `${big.name} has the most cases but its rate is ${big.incidence} vs U.S. ${D.states.national.incidence}`);
+T.ok(C['poverty-trend'].answer === band(r(D.poverty.rows, 'poverty', 'incidence')) && C['income-trend'].answer === band(r(D.poverty.rows, 'income', 'incidence')),
+  `poverty r = ${r(D.poverty.rows, 'poverty', 'incidence').toFixed(2)} (${C['poverty-trend'].answer}), income r = ${r(D.poverty.rows, 'income', 'incidence').toFixed(2)} (${C['income-trend'].answer})`);
+const poor = [...D.poverty.rows].sort((a, b) => b.poverty - a.poverty).slice(0, 5), above = poor.filter(q => q.incidence > D.states.national.incidence).length;
+T.ok(C['poverty-misfits'].answer === (above === 5 ? 'all-high' : above === 0 ? 'all-low' : 'mixed'), `${above} of the 5 highest-poverty states are above the U.S. rate`);
+const w = D.race.rows.find(q => q.id === 'white'), b = D.race.rows.find(q => q.id === 'black');
+T.ok(C['race-diagnosed'].answer === (w.incidence > b.incidence ? 'white' : 'black') && C['race-deaths'].answer === (w.mortality > b.mortality ? 'white' : 'black') && w.incidence > b.incidence && b.mortality > w.mortality,
+  'race: White diagnosed more often, Black die more often (from the data)');
+T.ok(C['mi-screening'].answer === band(r(D.michigan.rows, 'screening', 'late-rate')), `Michigan screening vs late-stage r = ${r(D.michigan.rows, 'screening', 'late-rate').toFixed(2)}`);
+const st = Object.fromEntries(D.stage.rows.map(q => [q.id, q['early-share']]));
+T.ok(C['stage-gap'].answer === (st.other > st.persistent ? 'other' : 'persistent') && new RegExp(`about ${Math.round(Math.abs(st.other - st.persistent))} more people out of every 100`).test(C['stage-gap'].found), 'early-stage gap in percentage points');
+// A changed dataset changes the answer (answers are computed, not stored).
+const D2 = JSON.parse(JSON.stringify(D)); D2.types.rows.find(q => q.id === 'lung').incidence = 200;
+T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.trendClues(D2).some(c => c.id === 'types-deadliest'), 'answers follow the data: if lung led both, the "not the deadliest" question is dropped');
+
+// ---- browser ----
+(async () => {
+  const browser = await T.launch(), server = await T.serve();
+  try {
+    for (const [width, dark] of [[1366, false], [390, true]]) {
+      const c = await T.ctxFor(browser, { width, height: 900, dark, reduced: true }), p = await c.newPage();
+      const errs = []; p.on('pageerror', e => errs.push(e.message));
+      await p.route(/gc\.zgo\.at|fonts\./, rt => rt.fulfill({ status: 200, body: '' }));
+      await p.goto(server.url + 'openscied-b3-cancer-rates.html'); await p.waitForTimeout(500);
+      await p.locator('#cr-prediction').selectOption('different'); await p.fill('#cr-reason', 'Some cancers are found often but treated well.'); await p.locator('#cr-lock').click();
+      const open = async id => { await p.locator('#' + id + '-tab').click(); await p.locator('#' + id).waitFor({ state: 'visible' }); };
+      const close = async () => { await p.locator('#cr-case-close').click(); await p.locator('#cr-case-dialog').waitFor({ state: 'hidden' }); };
+      for (const [id, note] of [['diagnoses', 'Breast is highest.'], ['deaths', 'Lung leads deaths.'], ['map', 'Kentucky is darker.']]) { await open('cr-lesson1-' + id); await p.fill(`#cr-lesson1-${id}-observation`, note); await p.locator(`#cr-lesson1-${id}-save`).click(); await close(); }
+      for (const [id, ans] of [['access', 'falling'], ['diagnosis', 'rising'], ['test-cost', 'longer']]) { await open('cr-income-' + id); await p.locator('#cr-income-' + id + '-answer').selectOption(ans); await p.locator('#cr-income-' + id + '-check').click(); await close(); }
+      await p.fill('#cr-income-question', 'Why is lung cancer the deadliest even though breast cancer is diagnosed more?'); await p.locator('#cr-income-explore').click(); await p.waitForTimeout(300);
+
+      await p.locator('#cr-view').selectOption('types'); await p.waitForTimeout(150);
+      T.ok(await p.locator('#cr-detective').isVisible() && /Question 1 of 3: Which cancer has the most new cases/.test(await p.locator('#cr-clue legend').textContent()) && /0 of 3 found in this view · 0 of 14 overall/.test(await p.locator('#cr-detective-count').textContent()),
+        `${width}: Trend detective shows the first question and progress`);
+      await p.locator('#cr-clue-types-most-prostate').check(); await p.waitForTimeout(100);
+      T.ok(/✗ Not quite\. Hint: Look at the solid bars/.test(await p.locator('#cr-clue-feedback').textContent()), `${width}: a wrong answer gives a hint, not the answer`);
+      await p.locator('.cr-clue-show').click(); await p.waitForTimeout(150);
+      const firstRow = await p.locator('#cr-chart [data-chart-row]').first().getAttribute('data-chart-row');
+      T.ok(firstRow === 'breast' && (await p.locator('#cr-compare-a').inputValue()) === 'breast', `${width}: Show me sorts the chart and picks the rows to compare`);
+      await p.locator('#cr-clue-types-most-breast').check(); await p.waitForTimeout(100);
+      T.ok(/✓ You found it\. Female Breast: 133\.8 new cases per 100,000 women/.test(await p.locator('#cr-clue-feedback').textContent()) && /1 of 3 found/.test(await p.locator('#cr-detective-count').textContent()), `${width}: a right answer states the trend with the numbers`);
+      await p.locator('.cr-clue-nav button', { hasText: 'Next question' }).click();
+      await p.locator('.cr-clue-show').click(); await p.waitForTimeout(150);
+      T.ok((await p.locator('#cr-measure').inputValue()) === 'mortality' && (await p.locator('#cr-compare-b').inputValue()) === 'lung', `${width}: question 2 sets the chart to death rates and picks lung`);
+      // Poverty: Show me turns on the trend line.
+      await p.locator('#cr-view').selectOption('poverty'); await p.waitForTimeout(150);
+      await p.locator('#cr-trend').uncheck(); await p.locator('.cr-clue-show').click(); await p.waitForTimeout(150);
+      T.ok(await p.locator('#cr-trend').isChecked() && await p.locator('#cr-trend-words').isVisible(), `${width}: the poverty question turns on the trend line`);
+      await p.locator('#cr-clue-poverty-trend-flat').check(); await p.waitForTimeout(100);
+      T.ok(/r = 0\.12/.test(await p.locator('#cr-clue-feedback').textContent()), `${width}: the poverty finding matches the r shown under the chart`);
+      // Reload: answers persist and the report lists them.
+      await p.reload(); await p.waitForTimeout(500);
+      T.ok(/2 of 14 overall/.test(await p.locator('#cr-detective-count').textContent()), `${width}: answers are saved after a reload`);
+      T.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${width}: no sideways scroll`);
+      T.ok(errs.length === 0, `${width}: no page errors (${errs.join('; ')})`);
+      await c.close();
+    }
+  } finally { await browser.close(); server.close(); }
+  T.done('openscied-b3-cancer-rates-trends');
+})().catch(e => { console.error(e); process.exit(1); });
