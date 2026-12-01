@@ -1029,7 +1029,7 @@
       "All-stage diagnoses (NCI/CDC)": "https://statecancerprofiles.cancer.gov/incidencerates/index.php?age=001&areatype=county&cancer=055&race=00&ruralurban=0&sex=2&statefips=26&type=incd",
       "Late-stage diagnoses (NCI/CDC)": "https://statecancerprofiles.cancer.gov/incidencerates/index.php?age=001&areatype=county&cancer=055&race=00&ruralurban=0&sex=2&stage=211&statefips=26&type=incd",
       "Mammography estimates (NCI)": "https://statecancerprofiles.cancer.gov/risk/index.php?datatype=1&race=00&risk=v05&sex=2&sortOrder=desc&sortVariableName=percent&statefips=26&topic=women&type=risk",
-      "Urban/rural classification (USDA)": "https://www.ers.usda.gov/data-products/rural-urban-continuum-codes",
+      "Urban/suburban/rural classification (NCHS 2023 Urban-Rural Classification Scheme for Counties)": "https://www.cdc.gov/nchs/data-analysis-tools/urban-rural.html",
       "Median household income (Census)": "https://www2.census.gov/programs-surveys/saipe/datasets/2023/2023-state-and-county/est23-mi.txt"
     },
     "rows": [
@@ -1037,6 +1037,7 @@
         "id": "26001",
         "name": "Alcona County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 129.1,
         "allCI": [
           90.1,
@@ -1065,6 +1066,7 @@
         "id": "26003",
         "name": "Alger County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 136.3,
         "allCI": [
           90.8,
@@ -1093,6 +1095,7 @@
         "id": "26005",
         "name": "Allegan County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 123.2,
         "allCI": [
           112.1,
@@ -1121,6 +1124,7 @@
         "id": "26007",
         "name": "Alpena County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 147.2,
         "allCI": [
           122.6,
@@ -1149,6 +1153,7 @@
         "id": "26009",
         "name": "Antrim County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 139.7,
         "allCI": [
           114.1,
@@ -1177,6 +1182,7 @@
         "id": "26011",
         "name": "Arenac County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 121.6,
         "allCI": [
           91.9,
@@ -1205,6 +1211,7 @@
         "id": "26013",
         "name": "Baraga County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 60,
         "allCI": [
           34,
@@ -1232,7 +1239,8 @@
       {
         "id": "26015",
         "name": "Barry County",
-        "region": "Urban",
+        "region": "Suburban",
+        "nchsCode": 2,
         "incidence": 121.4,
         "allCI": [
           105.7,
@@ -1261,6 +1269,7 @@
         "id": "26017",
         "name": "Bay County",
         "region": "Urban",
+        "nchsCode": 4,
         "incidence": 137.6,
         "allCI": [
           125.3,
@@ -1289,6 +1298,7 @@
         "id": "26019",
         "name": "Benzie County",
         "region": "Urban",
+        "nchsCode": 4,
         "incidence": 140.4,
         "allCI": [
           110.9,
@@ -1317,6 +1327,7 @@
         "id": "26021",
         "name": "Berrien County",
         "region": "Urban",
+        "nchsCode": 4,
         "incidence": 126.3,
         "allCI": [
           116.4,
@@ -1345,6 +1356,7 @@
         "id": "26023",
         "name": "Branch County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 119.3,
         "allCI": [
           101.2,
@@ -1373,6 +1385,7 @@
         "id": "26025",
         "name": "Calhoun County",
         "region": "Urban",
+        "nchsCode": 4,
         "incidence": 115,
         "allCI": [
           104.7,
@@ -1401,6 +1414,7 @@
         "id": "26027",
         "name": "Cass County",
         "region": "Urban",
+        "nchsCode": 3,
         "incidence": 102.7,
         "allCI": [
           87.6,
@@ -1429,6 +1443,7 @@
         "id": "26029",
         "name": "Charlevoix County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 113.7,
         "allCI": [
           92.2,
@@ -1457,6 +1472,7 @@
         "id": "26031",
         "name": "Cheboygan County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 119.7,
         "allCI": [
           97.6,
@@ -1485,6 +1501,7 @@
         "id": "26033",
         "name": "Chippewa County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 135.5,
         "allCI": [
           112.2,
@@ -1513,6 +1530,7 @@
         "id": "26035",
         "name": "Clare County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 128.1,
         "allCI": [
           106.6,
@@ -1541,6 +1559,7 @@
         "id": "26037",
         "name": "Clinton County",
         "region": "Urban",
+        "nchsCode": 3,
         "incidence": 137.7,
         "allCI": [
           123.1,
@@ -1569,6 +1588,7 @@
         "id": "26039",
         "name": "Crawford County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 136.5,
         "allCI": [
           102.9,
@@ -1597,6 +1617,7 @@
         "id": "26041",
         "name": "Delta County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 131.5,
         "allCI": [
           111.1,
@@ -1625,6 +1646,7 @@
         "id": "26043",
         "name": "Dickinson County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 65.4,
         "allCI": [
           48.4,
@@ -1653,6 +1675,7 @@
         "id": "26045",
         "name": "Eaton County",
         "region": "Urban",
+        "nchsCode": 3,
         "incidence": 153.5,
         "allCI": [
           140.6,
@@ -1681,6 +1704,7 @@
         "id": "26047",
         "name": "Emmet County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 163.5,
         "allCI": [
           139.5,
@@ -1709,6 +1733,7 @@
         "id": "26049",
         "name": "Genesee County",
         "region": "Urban",
+        "nchsCode": 3,
         "incidence": 121.7,
         "allCI": [
           115.6,
@@ -1737,6 +1762,7 @@
         "id": "26051",
         "name": "Gladwin County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 127.8,
         "allCI": [
           104.4,
@@ -1765,6 +1791,7 @@
         "id": "26053",
         "name": "Gogebic County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 88.3,
         "allCI": [
           62.7,
@@ -1793,6 +1820,7 @@
         "id": "26055",
         "name": "Grand Traverse County",
         "region": "Urban",
+        "nchsCode": 4,
         "incidence": 125.4,
         "allCI": [
           112.7,
@@ -1821,6 +1849,7 @@
         "id": "26057",
         "name": "Gratiot County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 121.5,
         "allCI": [
           101.6,
@@ -1849,6 +1878,7 @@
         "id": "26059",
         "name": "Hillsdale County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 110.9,
         "allCI": [
           94.3,
@@ -1877,6 +1907,7 @@
         "id": "26061",
         "name": "Houghton County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 70.5,
         "allCI": [
           54.4,
@@ -1905,6 +1936,7 @@
         "id": "26063",
         "name": "Huron County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 124.5,
         "allCI": [
           102,
@@ -1933,6 +1965,7 @@
         "id": "26065",
         "name": "Ingham County",
         "region": "Urban",
+        "nchsCode": 3,
         "incidence": 150.1,
         "allCI": [
           141.2,
@@ -1960,7 +1993,8 @@
       {
         "id": "26067",
         "name": "Ionia County",
-        "region": "Urban",
+        "region": "Suburban",
+        "nchsCode": 2,
         "incidence": 127.6,
         "allCI": [
           111.4,
@@ -1989,6 +2023,7 @@
         "id": "26069",
         "name": "Iosco County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 113.6,
         "allCI": [
           91.9,
@@ -2017,6 +2052,7 @@
         "id": "26071",
         "name": "Iron County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 87.2,
         "allCI": [
           58.2,
@@ -2045,6 +2081,7 @@
         "id": "26073",
         "name": "Isabella County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 150.1,
         "allCI": [
           130.5,
@@ -2073,6 +2110,7 @@
         "id": "26075",
         "name": "Jackson County",
         "region": "Urban",
+        "nchsCode": 4,
         "incidence": 131.9,
         "allCI": [
           121.7,
@@ -2101,6 +2139,7 @@
         "id": "26077",
         "name": "Kalamazoo County",
         "region": "Urban",
+        "nchsCode": 3,
         "incidence": 139.6,
         "allCI": [
           130.9,
@@ -2129,6 +2168,7 @@
         "id": "26079",
         "name": "Kalkaska County",
         "region": "Urban",
+        "nchsCode": 4,
         "incidence": 94.4,
         "allCI": [
           71.3,
@@ -2157,6 +2197,7 @@
         "id": "26081",
         "name": "Kent County",
         "region": "Urban",
+        "nchsCode": 1,
         "incidence": 137.6,
         "allCI": [
           132.2,
@@ -2185,6 +2226,7 @@
         "id": "26083",
         "name": "Keweenaw County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": null,
         "allCI": [
           null,
@@ -2213,6 +2255,7 @@
         "id": "26085",
         "name": "Lake County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 148.6,
         "allCI": [
           112.6,
@@ -2240,7 +2283,8 @@
       {
         "id": "26087",
         "name": "Lapeer County",
-        "region": "Urban",
+        "region": "Suburban",
+        "nchsCode": 2,
         "incidence": 129.4,
         "allCI": [
           115.9,
@@ -2269,6 +2313,7 @@
         "id": "26089",
         "name": "Leelanau County",
         "region": "Urban",
+        "nchsCode": 4,
         "incidence": 139.5,
         "allCI": [
           112.9,
@@ -2297,6 +2342,7 @@
         "id": "26091",
         "name": "Lenawee County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 110,
         "allCI": [
           98.7,
@@ -2324,7 +2370,8 @@
       {
         "id": "26093",
         "name": "Livingston County",
-        "region": "Urban",
+        "region": "Suburban",
+        "nchsCode": 2,
         "incidence": 137.6,
         "allCI": [
           128.3,
@@ -2353,6 +2400,7 @@
         "id": "26095",
         "name": "Luce County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 153,
         "allCI": [
           99.8,
@@ -2381,6 +2429,7 @@
         "id": "26097",
         "name": "Mackinac County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 151.1,
         "allCI": [
           109.2,
@@ -2408,7 +2457,8 @@
       {
         "id": "26099",
         "name": "Macomb County",
-        "region": "Urban",
+        "region": "Suburban",
+        "nchsCode": 2,
         "incidence": 141.7,
         "allCI": [
           137.3,
@@ -2437,6 +2487,7 @@
         "id": "26101",
         "name": "Manistee County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 107.8,
         "allCI": [
           85.3,
@@ -2465,6 +2516,7 @@
         "id": "26103",
         "name": "Marquette County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 121.9,
         "allCI": [
           106.2,
@@ -2493,6 +2545,7 @@
         "id": "26105",
         "name": "Mason County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 147.6,
         "allCI": [
           123,
@@ -2521,6 +2574,7 @@
         "id": "26107",
         "name": "Mecosta County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 149.9,
         "allCI": [
           128,
@@ -2549,6 +2603,7 @@
         "id": "26109",
         "name": "Menominee County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 71.2,
         "allCI": [
           52.6,
@@ -2577,6 +2632,7 @@
         "id": "26111",
         "name": "Midland County",
         "region": "Urban",
+        "nchsCode": 4,
         "incidence": 146.8,
         "allCI": [
           132.3,
@@ -2605,6 +2661,7 @@
         "id": "26113",
         "name": "Missaukee County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 124.7,
         "allCI": [
           94.2,
@@ -2633,6 +2690,7 @@
         "id": "26115",
         "name": "Monroe County",
         "region": "Urban",
+        "nchsCode": 4,
         "incidence": 107.9,
         "allCI": [
           98.7,
@@ -2660,7 +2718,8 @@
       {
         "id": "26117",
         "name": "Montcalm County",
-        "region": "Urban",
+        "region": "Suburban",
+        "nchsCode": 2,
         "incidence": 125.8,
         "allCI": [
           110.1,
@@ -2689,6 +2748,7 @@
         "id": "26119",
         "name": "Montmorency County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 144.2,
         "allCI": [
           101.5,
@@ -2717,6 +2777,7 @@
         "id": "26121",
         "name": "Muskegon County",
         "region": "Urban",
+        "nchsCode": 4,
         "incidence": 107.8,
         "allCI": [
           99.1,
@@ -2745,6 +2806,7 @@
         "id": "26123",
         "name": "Newaygo County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 117.8,
         "allCI": [
           101.2,
@@ -2772,7 +2834,8 @@
       {
         "id": "26125",
         "name": "Oakland County",
-        "region": "Urban",
+        "region": "Suburban",
+        "nchsCode": 2,
         "incidence": 143.7,
         "allCI": [
           139.9,
@@ -2801,6 +2864,7 @@
         "id": "26127",
         "name": "Oceana County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 112.6,
         "allCI": [
           90.2,
@@ -2829,6 +2893,7 @@
         "id": "26129",
         "name": "Ogemaw County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 147.2,
         "allCI": [
           117.6,
@@ -2857,6 +2922,7 @@
         "id": "26131",
         "name": "Ontonagon County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 104.4,
         "allCI": [
           62.4,
@@ -2885,6 +2951,7 @@
         "id": "26133",
         "name": "Osceola County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 138.9,
         "allCI": [
           112.6,
@@ -2913,6 +2980,7 @@
         "id": "26135",
         "name": "Oscoda County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 91.7,
         "allCI": [
           59.5,
@@ -2941,6 +3009,7 @@
         "id": "26137",
         "name": "Otsego County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 109.3,
         "allCI": [
           86.3,
@@ -2968,7 +3037,8 @@
       {
         "id": "26139",
         "name": "Ottawa County",
-        "region": "Urban",
+        "region": "Suburban",
+        "nchsCode": 2,
         "incidence": 127.1,
         "allCI": [
           119.4,
@@ -2997,6 +3067,7 @@
         "id": "26141",
         "name": "Presque Isle County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 148.9,
         "allCI": [
           111.4,
@@ -3025,6 +3096,7 @@
         "id": "26143",
         "name": "Roscommon County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 115.1,
         "allCI": [
           94,
@@ -3053,6 +3125,7 @@
         "id": "26145",
         "name": "Saginaw County",
         "region": "Urban",
+        "nchsCode": 4,
         "incidence": 136.7,
         "allCI": [
           127.2,
@@ -3081,6 +3154,7 @@
         "id": "26151",
         "name": "Sanilac County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 110.9,
         "allCI": [
           92.8,
@@ -3109,6 +3183,7 @@
         "id": "26153",
         "name": "Schoolcraft County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 95.1,
         "allCI": [
           58.8,
@@ -3137,6 +3212,7 @@
         "id": "26155",
         "name": "Shiawassee County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 142,
         "allCI": [
           126.1,
@@ -3164,7 +3240,8 @@
       {
         "id": "26147",
         "name": "St. Clair County",
-        "region": "Urban",
+        "region": "Suburban",
+        "nchsCode": 2,
         "incidence": 128.5,
         "allCI": [
           118.7,
@@ -3193,6 +3270,7 @@
         "id": "26149",
         "name": "St. Joseph County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 109.4,
         "allCI": [
           94.7,
@@ -3221,6 +3299,7 @@
         "id": "26157",
         "name": "Tuscola County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 123,
         "allCI": [
           106.3,
@@ -3249,6 +3328,7 @@
         "id": "26159",
         "name": "Van Buren County",
         "region": "Rural",
+        "nchsCode": 6,
         "incidence": 137.5,
         "allCI": [
           122.5,
@@ -3277,6 +3357,7 @@
         "id": "26161",
         "name": "Washtenaw County",
         "region": "Urban",
+        "nchsCode": 3,
         "incidence": 148.8,
         "allCI": [
           141.1,
@@ -3305,6 +3386,7 @@
         "id": "26163",
         "name": "Wayne County",
         "region": "Urban",
+        "nchsCode": 1,
         "incidence": 133.3,
         "allCI": [
           130.2,
@@ -3333,6 +3415,7 @@
         "id": "26165",
         "name": "Wexford County",
         "region": "Rural",
+        "nchsCode": 5,
         "incidence": 107.4,
         "allCI": [
           88.4,

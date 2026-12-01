@@ -40,7 +40,7 @@
     types:{title:'Published U.S. cancer rankings',caption:'2021 U.S. Cancer Statistics, from OpenSciEd’s two published Top 10 charts. Female- and male-specific rates use their respective populations. “Not in top 10” does not mean zero. NOS means “not otherwise specified.”',pair:['breast','lung'],measures:['incidence','mortality']},
     states:{title:'New cancer diagnoses by state',caption:'2019–2023 average annual counts and age-adjusted diagnosis rates. All cancer sites, ages, races and ethnicities, and both sexes.',pair:['CA','KY'],measures:['incidence','count']},
     poverty:{title:'Cancer rates and socioeconomic data',caption:'Each point is a state or D.C. Diagnosis rates are from 2019–2023; poverty and income are Census estimates for 2023. A pattern across states does not establish a cause or describe any individual.',pair:['KY','NM'],measures:['incidence','poverty','income']},
-    michigan:{title:'Michigan: screening and diagnosis',caption:'County mammography estimates describe women ages 50–74 who reported a mammogram in the past two years. Cancer rates cover females of all ages. These are different populations, not matched patient records.',pair:['26125','26163'],measures:['late-rate','late-share','screening','incidence','income']},
+    michigan:{title:'Michigan: screening and diagnosis',caption:'County types use the NCHS 2023 urban–rural codes: suburban means the outer counties of a metro area of 1 million or more; urban means the other metro counties; rural means nonmetro. County mammography estimates describe women ages 50–74 who reported a mammogram in the past two years. Cancer rates cover females of all ages. These are different populations, not matched patient records.',pair:['26125','26163'],measures:['late-rate','late-share','screening','incidence','income']},
     stage:{title:'Early-stage diagnosis by neighborhood',caption:'Exhibit E · California Cancer Registry, 2006–2020. Percent of all diagnosed patients in each group, including unknown stage. These two groups do not measure individual income or show cause.',pair:['persistent','other'],measures:['early-share','diagnosed']},
     race:{title:'Cancer rates by race and ethnicity',caption:'2018–2022, U.S. registries, age-adjusted annual rates. These are reporting groups, not genetic categories. The American Indian / Alaska Native diagnosis rate covers designated counties, while its death rate has nationwide coverage and a correction for misclassification.',pair:['white','black'],measures:['incidence','mortality']}
   };
@@ -60,13 +60,17 @@
     states:'Look for: the highest and lowest states, and how far each one is from the dashed U.S. line. Turn on “All rows” to see every state.',
     poverty:'Look for: as you move right, do the dots drift up, drift down, or stay level? Read the trend summary under the chart, then find states that do not fit the pattern.',
     race:'Look for: groups with similar diagnosis rates (solid bars) but different death rates (striped bars).',
-    michigan:'Look for: do counties where more women get mammograms have fewer cancers found late? Each mark is one county; squares are rural.',
+    michigan:'Look for: do counties where more women get mammograms have fewer cancers found late? Each mark is one county: circles are urban, triangles are suburban, squares are rural.',
     stage:'Look for: how much more often cancer was found early in one group than in the other.'
   };
+  // Guided questions computed from the data (see L.trendClues).
+  const clues=L.trendClues(D), clueAt={};
   const designItems={access:'Access evidence',cost:'Prototype cost ($)',visible:'Trials with visible target',trials:'Total trials',quality:'Image quality',durability:'Durability',recommendation:'Design recommendation and remaining evidence'};
   const lessonNotes=['diagnoses','deaths','map'];
   const exhibits=['access','diagnosis','test-cost'];
-  const exhibitValues=Object.fromEntries(exhibits.map(k=>[k,[...$('income-'+k).querySelectorAll('.cr-income-bar')].map(row=>Number(row.dataset.value))]));
+  // Exhibit G (mammogram use by family income) is optional: it is saved and reported but does not count toward the six required exhibits.
+  const optionalExhibits=['mammogram'], checkable=[...exhibits,...optionalExhibits];
+  const exhibitValues=Object.fromEntries(checkable.map(k=>[k,[...$('income-'+k).querySelectorAll('.cr-income-bar')].map(row=>Number(row.dataset.value))]));
   const testCostRows=[...$('income-test-cost').querySelectorAll('.cr-income-bar')].map(row=>({
     group:row.dataset.group,label:row.querySelector('.cr-group-name').textContent,value:Number(row.dataset.value)
   }));
@@ -74,9 +78,10 @@
   const directions={
     access:L.exhibitTrend(exhibitValues.access),
     diagnosis:L.exhibitTrend(exhibitValues.diagnosis),
+    mammogram:L.exhibitTrend(exhibitValues.mammogram),
     'test-cost':testCostRows.every(row=>row.value>0)?'longer':'shorter'
   };
-  const fresh=()=>({casework:{notes:{diagnoses:'',deaths:'',map:''},access:'',diagnosis:'','test-cost':'',question:'',questionDraft:null,opened:false},design:Object.fromEntries(Object.keys(designItems).map(k=>[k,''])),step:'predict',view:'types',slot:'a',socio:'poverty',prediction:{choice:'',reason:'',locked:false},evidence:[],claim:'',limits:'',completed:false,person:{name:'',period:''},layer:{...defaults},settings:Object.fromEntries(views.map(v=>[v,newSetting(v)])),lastVisitedAt:0});
+  const fresh=()=>({casework:{notes:{diagnoses:'',deaths:'',map:''},access:'',diagnosis:'','test-cost':'',mammogram:'',question:'',questionDraft:null,opened:false},design:Object.fromEntries(Object.keys(designItems).map(k=>[k,''])),step:'predict',view:'types',slot:'a',socio:'poverty',prediction:{choice:'',reason:'',locked:false},evidence:[],claim:'',limits:'',completed:false,person:{name:'',period:''},layer:{...defaults},settings:Object.fromEntries(views.map(v=>[v,newSetting(v)])),clues:{},lastVisitedAt:0});
   let state=fresh(), invalid=false, blocked=false;
   function clean(raw){
     if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid record');
@@ -88,7 +93,7 @@
     if(Object.hasOwn(predictions,pr?.choice)){next.prediction.choice=pr.choice;next.prediction.locked=pr.locked===true;}
     next.prediction.reason=str(pr?.reason,1200);
     for(const k of lessonNotes)next.casework.notes[k]=str(raw.casework?.notes?.[k],500).trim();
-    for(const k of exhibits)if(directions[k]&&raw.casework?.[k]===directions[k])next.casework[k]=directions[k];
+    for(const k of checkable)if(directions[k]&&raw.casework?.[k]===directions[k])next.casework[k]=directions[k];
     next.casework.question=str(raw.casework?.question,500);
     next.casework.questionDraft=typeof raw.casework?.questionDraft==='string'?str(raw.casework.questionDraft,500):null;
     next.casework.opened=raw.casework?.opened===true&&!!next.casework.question.trim();
@@ -103,7 +108,7 @@
       if(s?.dir==='asc')dest.dir='asc';
       for(const k of ['a','b'])if(rows.some(r=>r.id===s?.[k]))dest[k]=s[k];
       dest.query=str(s?.query,80);
-      if(['urban','rural'].includes(s?.region))dest.region=s.region;
+      if(['urban','suburban','rural'].includes(s?.region))dest.region=s.region;
       if(s?.x==='income')dest.x='income';
       if(Number.isInteger(s?.rows))dest.rows=Math.max(6,Math.min(60,s.rows));
     }
@@ -111,6 +116,8 @@
     // Keep previous work, including a recorded Finish, even if an older page let a student skip Predict.
     next.completed=raw.completed===true&&hasFinalResponses(next);
     if(available(raw.step,next))next.step=raw.step;
+    // Trend detective answers: keep only answers to clues and options that still exist.
+    if(raw.clues&&typeof raw.clues==='object')for(const c of clues)if(c.options.some(o=>o.id===raw.clues[c.id]))next.clues[c.id]=raw.clues[c.id];
     next.lastVisitedAt=finite(raw.lastVisitedAt)?raw.lastVisitedAt:0;
     return next;
   }
@@ -119,12 +126,12 @@
     // have inherited the national axis; don't retrospectively claim what was on that chart.
     const x=view==='michigan'?(['michigan:screening','michigan:income'].includes(p?.x)?p.x:''):
       p?.x==='income'?'income':'poverty';
-    return {x,trend:p?.trend===true,pairOnly:p?.pairOnly===true,query:str(p?.query,80),region:['urban','rural'].includes(p?.region)?p.region:'all'};
+    return {x,trend:p?.trend===true,pairOnly:p?.pairOnly===true,query:str(p?.query,80),region:['urban','suburban','rural'].includes(p?.region)?p.region:'all'};
   }
   function suggestedDataset(questionText){
     const q=questionText.toLowerCase();
-    if (/\bearly.stage\b/.test(q)&&!/\b(michigan|rural|urban|count(?:y|ies))\b/.test(q)) return {view:'stage'};
-    if (/\b(michigan|count(?:y|ies)|mammogra\w*|rural|urban|screening|late.stag\w*)\b/.test(q)) return {view:'michigan',x:/\bincome\b/.test(q)?'income':'screening'};
+    if (/\bearly.stage\b/.test(q)&&!/\b(michigan|rural|urban|suburb\w*|count(?:y|ies))\b/.test(q)) return {view:'stage'};
+    if (/\b(michigan|count(?:y|ies)|mammogra\w*|rural|urban|suburb\w*|screening|late.stag\w*)\b/.test(q)) return {view:'michigan',x:/\bincome\b/.test(q)?'income':'screening'};
     if (/\b(poverty|income|socioeconomic)\b/.test(q)) return {view:'poverty',x:/\bincome\b/.test(q)&&!/\bpoverty\b/.test(q)?'income':'poverty'};
     if (/\b(race|racial|ethnic\w*)\b/.test(q)) return {view:'race'};
     if (/\b(states?|statewide)\b/.test(q)) return {view:'states'};
@@ -180,24 +187,24 @@
   function caseReady(record){return record.casework.opened&&caseMarks(record).every(Boolean);}
   function qualifyingPins(record=state){return record.evidence.filter(pin=>L.isNumericComparison(L.comparison(D,pin)));}
   function hasFinalResponses(record){return qualifyingPins(record).length>0&&!!record.claim.trim()&&!!record.limits.trim();}
-  function available(step,record=state){
-    return step==='predict'||(record.prediction.locked&&caseReady(record)&&(step==='explore'||(step==='explain'&&record.evidence.length>0)));
-  }
-  function canFinish(){return available('explain')&&hasFinalResponses(state)&&!L.hasPendingQuestion(state.casework);}
+  // Owner decision: no locked sections. Students can open any step, exhibit or question in any order.
+  // Finishing still requires the full investigation (see canFinish), and the report lists anything missing.
+  function available(step){return steps.includes(step);}
+  function canFinish(){return state.prediction.locked&&caseReady(state)&&hasFinalResponses(state)&&!L.hasPendingQuestion(state.casework);}
   function isComplete(){return state.completed&&canFinish();}
   function reviewReady(){return $('evidence-confirm').checked;}
   function resetEvidenceReview(){$('evidence-confirm').checked=false;}
   function renderSteps(){
-    const locked=state.prediction.locked, ready=available('explore'), pinned=ready&&qualifyingPins().length>0, finished=isComplete();
+    const locked=state.prediction.locked, ready=caseReady(state), pinned=qualifyingPins().length>0, finished=isComplete();
     const complete={predict:locked,explore:pinned,explain:finished};
     const hint={
-      predict:locked?'Prediction saved.':'Choose and save a prediction before opening the Evidence Folder.',
-      explore:!locked?'Save your prediction first.':!ready?'Complete all six exhibits and save a follow-up question to unlock Explore More Data.':pinned?'Evidence pinned.':'Pin one comparison with two reported values to finish this step.',
-      explain:!pinned?'Pin at least one comparison in Explore More Data to unlock Explain.':finished?'Investigation complete.':'Write your claim and one limit, check your evidence, then select Finish investigation.'
+      predict:locked?'Prediction saved.':'Save a prediction before you look at the evidence. It is a fairer test of your idea.',
+      explore:pinned?'Evidence pinned.':'Pin one comparison with two reported values.',
+      explain:finished?'Investigation complete.':'Write your claim and one limit, check your evidence, then select Finish investigation.'
     };
     for(const step of steps){
       const b=document.querySelector('[data-step="'+step+'"]');
-      b.disabled=!available(step);
+      b.disabled=false;
       if(complete[step])b.dataset.oseComplete='true';else delete b.dataset.oseComplete;
       if(step===state.step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
       b.setAttribute('aria-description',hint[step]);
@@ -206,10 +213,9 @@
     const next=$('next-required'), target=nextRequiredTask();
     next.hidden=!target;
     if(target)next.textContent=target.label;
-    text('step-hint',!locked?hint.predict:!ready?
-      (!remaining?'Write and save a follow-up question to unlock Explore More Data.':
-        remaining===1?'Finish the last exhibit, then save a follow-up question to unlock Explore More Data.':hint.explore)
-      :!pinned?hint.explore:finished?hint.explain:state.step==='explain'?hint.explain:'Open Explain to use your pinned evidence.');
+    // Nothing is locked; the hint names the next thing still needed to finish.
+    text('step-hint',finished?hint.explain:!locked?hint.predict:remaining?'Still to finish: '+remaining+' of 6 exhibits in the Evidence Folder. You can work in any order.':
+      !state.casework.opened?'Still to finish: write and save a follow-up question in the Evidence Folder.':!pinned?'Still to finish: '+hint.explore:hint.explain);
   }
   function goto(step,focus=true){
     if(!steps.includes(step)||!available(step))return;
@@ -221,8 +227,7 @@
   function render(){
     for(const step of steps)document.getElementById(step).hidden=step!==state.step;
     renderSteps();
-    casefile.hidden=!state.prediction.locked;
-    if(casefile.hidden)casefile.open=false;
+    casefile.hidden=false;
     $('prediction').value=state.prediction.choice;$('reason').value=state.prediction.reason;
     $('prediction').disabled=state.prediction.locked;$('reason').readOnly=state.prediction.locked;
     renderPredictionUnlock();
@@ -262,16 +267,72 @@
     text('chart-unit',v==='poverty'?'Diagnosis rate per 100,000':unit[s.measure]);
     for(const k of Object.keys(defaults))$(k).checked=state.layer[k];
     $('trend').parentElement.hidden=!scatterView()||(isMI()&&s.measure===(miMeasures().includes('income')?s.x:'screening'));
+    // Place averages can hide differences between people; say so where students read these charts.
+    const levelNote={poverty:'Each dot is an average for a whole state, which mixes richer and poorer households. A difference between people can fade when whole places are averaged. Exhibits D–G compare people or neighborhoods grouped by income: lower income goes with less screening and later diagnosis.',
+      michigan:'Each mark is an average for a whole county, which mixes richer and poorer households. County screening numbers are model estimates, and many counties have few cases. A difference between people can fade in these averages. Exhibits D–G compare people or neighborhoods grouped by income: lower income goes with less screening and later diagnosis.'}[v];
+    $('level-note').hidden=!levelNote;text('level-note',levelNote||'');
     text('look',v==='states'&&s.measure==='count'?'Look for: big states have more cases mostly because they have more people. Switch to “Diagnosis rate” to compare states fairly.':lookFor[v]);
     $('both').parentElement.hidden=!['types','race'].includes(v);
     $('all').parentElement.hidden=scatterView()||D[v].rows.length<=15;
     $('benchmark').parentElement.hidden=isMI()||v==='types'||v==='stage'||(v==='states'&&s.measure==='count');
     text('chart-key','● A and ◆ B are your picks. '+(v==='poverty'?'Use the table for exact values. A trend line summarizes the visible dots, not a cause.':'Bars start at zero. Your picks stay visible while you search.'+(D[v].rows.length>15&&!state.layer.all?' The chart shows the highest and lowest rows; use “All rows” or the table for the rest.':'')));
-    renderChart();renderPair();renderTable();
-    $('to-explain').disabled=!state.evidence.length;
-    $('explain-unlock').hidden=!$('to-explain').disabled;
-    if($('to-explain').disabled)$('to-explain').setAttribute('aria-describedby','cr-explain-unlock');
+    renderChart();renderPair();renderTable();renderDetective();
+    $('to-explain').disabled=false;
+    $('explain-unlock').hidden=state.evidence.length>0;
+    if(!state.evidence.length)$('to-explain').setAttribute('aria-describedby','cr-explain-unlock');
     else $('to-explain').removeAttribute('aria-describedby');
+  }
+  // Trend detective: one clue at a time for the current view. Answers are checked against values computed from the
+  // data; "Show me where to look" sets up the chart (measure, A and B, axis, trend line) but does not answer.
+  const viewClues=()=>clues.filter(c=>c.view===state.view);
+  const solved=c=>state.clues[c.id]===c.answer;
+  function renderDetective(){
+    const list=viewClues(), host=$('clue');
+    $('detective').hidden=!list.length;
+    if(!list.length)return;
+    if(!(state.view in clueAt)){const i=list.findIndex(c=>!solved(c));clueAt[state.view]=i<0?0:i;}
+    const i=Math.min(clueAt[state.view],list.length-1), c=list[i], done=list.filter(solved).length, total=clues.filter(solved).length;
+    text('detective-count',`${done} of ${list.length} found in this view · ${total} of ${clues.length} overall`);
+    host.replaceChildren();
+    const fs=node('fieldset',undefined,'cr-clue');
+    fs.append(node('legend',`Question ${i+1} of ${list.length}: ${c.q}`));
+    const show=node('button','Show me where to look','btn btn--sm cr-clue-show');show.type='button';
+    show.addEventListener('click',()=>showClue(c));
+    fs.append(show);
+    const opts=node('div',undefined,'cr-clue-options');
+    for(const o of c.options){
+      const id='cr-clue-'+c.id+'-'+o.id.replace(/\W/g,'_'), lab=node('label',undefined,'cr-clue-opt'), inp=node('input');
+      inp.type='radio';inp.name='cr-clue-'+c.id;inp.id=id;inp.value=o.id;inp.checked=state.clues[c.id]===o.id;
+      inp.addEventListener('change',()=>{state.clues[c.id]=o.id;save();renderDetective();announce($('clue-feedback').textContent);$('clue').querySelector(`input[value="${CSS.escape(o.id)}"]`)?.focus({preventScroll:true});});
+      lab.htmlFor=id;lab.append(inp,document.createTextNode(' '+o.text));opts.append(lab);
+    }
+    fs.append(opts);
+    const a=state.clues[c.id], fb=node('p',undefined,'cr-clue-feedback');fb.id='cr-clue-feedback';
+    if(a===c.answer){fb.classList.add('is-good');fb.append(node('strong','✓ You found it. '),document.createTextNode(c.found));}
+    else if(a){fb.classList.add('is-bad');fb.append(node('strong','✗ Not quite. '),document.createTextNode('Hint: '+c.hint+' Try “Show me where to look,” then answer again.'));}
+    fs.append(fb);host.append(fs);
+    const nav=node('div',undefined,'cr-clue-nav');
+    const prev=node('button','← Previous question','btn btn--sm');prev.type='button';prev.disabled=i===0;
+    const next=node('button',i===list.length-1?'Last question in this view':'Next question →','btn btn--sm'+(solved(c)&&i<list.length-1?' btn--primary':''));next.type='button';next.disabled=i===list.length-1;
+    prev.addEventListener('click',()=>{clueAt[state.view]=i-1;renderDetective();$('clue').querySelector('legend')?.scrollIntoView({block:'nearest'});});
+    next.addEventListener('click',()=>{clueAt[state.view]=i+1;renderDetective();$('clue').querySelector('.cr-clue-show')?.focus({preventScroll:true});});
+    nav.append(prev,next);
+    if(done===list.length)nav.append(node('span','✓ All questions in this view found. Try another data view.','cr-clue-all'));
+    host.append(nav);
+  }
+  function showClue(c){
+    const s=current(), w=c.show;
+    if(w.socio){state.socio=w.socio;if(state.view==='poverty'){s.measure='incidence';}}
+    if(w.measure){s.measure=w.measure;s.sort=w.measure;s.dir='desc';}
+    if(w.x)s.x=w.x;
+    for(const k of ['a','b'])if(w[k]&&D[state.view].rows.some(r=>r.id===w[k]))s[k]=w[k];
+    s.query='';if(isMI())s.region='all';
+    state.layer['pair-only']=false;state.layer.all=false;if(w.trend)state.layer.trend=true;
+    save();renderExplore();
+    const fig=$('chart').closest('figure');
+    fig?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    fig?.classList.remove('is-flash');void fig?.offsetWidth;fig?.classList.add('is-flash');setTimeout(()=>fig?.classList.remove('is-flash'),2400);
+    announce('Chart set up for: '+c.q+' '+c.hint);
   }
   function pick(id,ref=null){
     const s=current(),r=D[state.view].rows.find(x=>x.id===id);
@@ -390,9 +451,11 @@
     for(const r of [...matched].sort((a,b)=>Number([s.a,s.b].includes(a.id))-Number([s.a,s.b].includes(b.id)))){
       if(!state.layer.marks)continue;
       const px=x(r[key]),py=y(r[yKey]),isA=r.id===s.a,isB=r.id===s.b;
-      const rural=mi&&r.region?.toLowerCase()==='rural';
-      const shape=isB?svg('polygon',{points:[[px,py-8],[px+8,py],[px,py+8],[px-8,py]].map(pair=>pair.join(',')).join(' ')}):rural&&!isA?svg('rect',{x:px-5.5,y:py-5.5,width:11,height:11}):svg('circle',{cx:px,cy:py,r:isA?7:5.8});
-      shape.setAttribute('class','cr-point'+(isA?' is-a':'')+(isB?' is-b':'')+(rural?' cr-rural':''));shape.dataset.point=r.id;
+      // County type by shape as well as color: circle = urban, triangle = suburban, square = rural (NCHS 2023 codes).
+      const kind=mi?r.region?.toLowerCase():'', rural=kind==='rural', suburban=kind==='suburban';
+      const shape=isB?svg('polygon',{points:[[px,py-8],[px+8,py],[px,py+8],[px-8,py]].map(pair=>pair.join(',')).join(' ')}):rural&&!isA?svg('rect',{x:px-5.5,y:py-5.5,width:11,height:11}):
+        suburban&&!isA?svg('polygon',{points:[[px,py-7.5],[px+7,py+5.5],[px-7,py+5.5]].map(pair=>pair.join(',')).join(' ')}):svg('circle',{cx:px,cy:py,r:isA?7:5.8});
+      shape.setAttribute('class','cr-point'+(isA?' is-a':'')+(isB?' is-b':'')+(rural?' cr-rural':'')+(suburban?' cr-suburban':''));shape.dataset.point=r.id;
       const hint=r.name+': '+full(r[key],key)+'; '+full(r[yKey],yKey)+(mi?' · '+r.region:'')+'.';
       shape.append(svg('title',{},hint));shape.addEventListener('pointerenter',()=>text('inspect',hint));shape.addEventListener('click',()=>pick(r.id));
       chart.append(shape);
@@ -402,7 +465,7 @@
     trendWords(matched,key,yKey);
     const baseText=finite(base)?'Dashed amber: U.S. diagnosis-rate reference ('+value(base,'incidence')+'). ':'';
     const fitText=fit?'Dashed purple: straight-line fit for '+fit.n+(mi?' visible counties (':' visible states or D.C. (')+(Math.abs(fit.slope)<1e-12?'flat':fit.slope>0?'slopes up':'slopes down')+').':(showFit?'Trend line needs at least three visible locations with different x values.':'');
-    text('chart-key','● A and ◆ B are your picks. '+baseText+fitText+(mi?' Squares are rural; circles are urban except A/B markers.':'')+' A fitted line summarizes the points; it does not prove a cause.');
+    text('chart-key','● A and ◆ B are your picks. '+baseText+fitText+(mi?' Circles are urban, triangles are suburban and squares are rural (except the A and B markers).':'')+' A fitted line summarizes the points; it does not prove a cause.');
   }
   // Describe the pattern in the visible points in plain words (Pearson r), so students can name a trend and its strength.
   const plain={poverty:'the poverty rate',income:'median household income',incidence:'the cancer diagnosis rate',screening:'mammogram use','late-rate':'the late-stage cancer rate','late-share':'the share of cancers found late'};
@@ -564,6 +627,8 @@
       });
       li.append(node('p',evidenceText(p)),b);return li;
     }));
+    // Explain is open before any pin (no locked sections), so say where evidence comes from.
+    if(!state.evidence.length)list.append(node('li','No comparisons pinned yet. In Explore More Data, choose A and B and select Pin this comparison to use it here.','cr-muted'));
     $('design-review').hidden=!state.evidence.some(p=>p.view==='michigan');
     for(const k of Object.keys(designItems))$('design-'+k).value=state.design[k];
     renderCompletion();
@@ -575,12 +640,15 @@
     $('evidence-review').hidden=finished;
     $('done').hidden=!finished;
     text('finish-hint',finished?'Finished. Preview your report before turning it in.':
+      !state.prediction.locked?'To finish, save your prediction on the first page.':
+      caseMarks(state).some(m=>!m)?'To finish, complete the six exhibits in the Evidence Folder.':
+      !state.casework.opened?'To finish, write and save a follow-up question in the Evidence Folder.':
       L.hasPendingQuestion(state.casework)?'Save your revised question or restore your saved question before finishing.':
-      !qualifyingPins().length?'Return to Explore and pin a comparison with two reported values.':!claim&&!limits?'Write both responses to unlock Finish investigation.':!claim?'Add a claim to unlock Finish investigation.':!limits?'Add a limit to unlock Finish investigation.':!reviewReady()?'Check that your comparison answers your question and that you cited both values.':'Select Finish investigation to mark your work complete.');
+      !qualifyingPins().length?'Return to Explore and pin a comparison with two reported values.':!claim&&!limits?'Write both responses to finish.':!claim?'Add a claim to finish.':!limits?'Add a limit to finish.':!reviewReady()?'Check that your comparison answers your question and that you cited both values.':'Select Finish investigation to mark your work complete.');
     renderSteps();
   }
   function checkedCaseNotes(){
-    return [['access','D','Delayed care by household income'],['diagnosis','E','Stage at diagnosis by neighborhood'],['test-cost','F','The cost of getting tested']].flatMap(([key,letter,title])=>{
+    return [['access','D','Delayed care by household income'],['diagnosis','E','Stage at diagnosis by neighborhood'],['test-cost','F','The cost of getting tested'],['mammogram','G','Mammogram use by family income (optional)']].flatMap(([key,letter,title])=>{
       const selected=state.casework[key];
       if(!selected)return [];
       const panel=$('income-'+key),select=$('income-'+key+'-answer');
@@ -604,7 +672,7 @@
       'Estimated extra months after a switch to higher deductibles versus matched women staying on lower-deductible plans; higher-poverty U.S. neighborhoods, 2004–2014.',
       ...testCostRows.map(testCostEvidence),
       'Source: '+$('test-cost-source').href
-    ]:[]),'','PINNED EVIDENCE',...state.evidence.map((p,i)=>(i+1)+'. '+evidenceText(p)),'','CLAIM',state.claim,'','LIMITS AND NEXT EVIDENCE',state.limits,'',...(state.evidence.some(p=>p.view==='michigan')?['ULTRASOUND DESIGN REVIEW (classroom testing, not clinical validation)',...Object.entries(designItems).filter(([k])=>state.design[k].trim()).map(([k,title])=>title+': '+state.design[k]),'','MICHIGAN EVIDENCE SOURCES',...Object.entries(D.michigan.sources).map(([k,url])=>k+': '+url),'']:[]),'SOURCES','Type rankings: '+D.types.source+' (printed p. 65)','States: '+D.states.source,'Census poverty: '+D.poverty.source,'Census household income: '+D.poverty.incomeSource.source,'Race and ethnicity diagnosis rates: '+D.race.incidence.url,'Race and ethnicity death rates: '+D.race.mortality.url,'','Population averages are not individual predictions or explanations of cause.'];
+    ]:[]),...(clues.some(solved)?['','TRENDS I FOUND (Trend detective)',...clues.filter(solved).map(c=>c.q+' '+c.found)]:[]),'','PINNED EVIDENCE',...state.evidence.map((p,i)=>(i+1)+'. '+evidenceText(p)),'','CLAIM',state.claim,'','LIMITS AND NEXT EVIDENCE',state.limits,'',...(state.evidence.some(p=>p.view==='michigan')?['ULTRASOUND DESIGN REVIEW (classroom testing, not clinical validation)',...Object.entries(designItems).filter(([k])=>state.design[k].trim()).map(([k,title])=>title+': '+state.design[k]),'','MICHIGAN EVIDENCE SOURCES',...Object.entries(D.michigan.sources).map(([k,url])=>k+': '+url),'']:[]),'SOURCES','Type rankings: '+D.types.source+' (printed p. 65)','States: '+D.states.source,'Census poverty: '+D.poverty.source,'Census household income: '+D.poverty.incomeSource.source,'Race and ethnicity diagnosis rates: '+D.race.incidence.url,'Race and ethnicity death rates: '+D.race.mortality.url,'','Population averages are not individual predictions or explanations of cause.'];
     return lines.join('\n')+'\n';
   }
   function displayIdentity(){
@@ -697,11 +765,12 @@
   const mapWindow=$('lesson1-map-scroll'), mapZoom=$('lesson1-map-zoom');
   let caseOpener=null, focusQuestion=false;
   const caseTabs=['lesson1-diagnoses','lesson1-deaths','lesson1-map',...exhibits.map(k=>'income-'+k)];
-  const mayWriteQuestion=()=>state.prediction.locked&&caseMarks(state).every(Boolean);
+  const allTabs=[...caseTabs,...optionalExhibits.map(k=>'income-'+k)];
+  const mayWriteQuestion=()=>true;   // open at any time (no locked sections)
   function nextRequiredTask(){
     if(!state.prediction.locked)return state.prediction.choice?
       {label:'Go to Save prediction',id:'lock'}:{label:'Go to My prediction',id:'prediction'};
-    if(!available('explore')){
+    if(!caseReady(state)){
       const i=caseMarks(state).indexOf(false);
       return i<0?{label:'Go to my follow-up question',id:'income-question',folder:true}:
         {label:'Go to Exhibit '+'ABCDEF'[i],id:caseTabs[i]+'-tab',folder:true};
@@ -727,18 +796,23 @@
     $('restore-question').hidden=!state.casework.opened||!L.hasPendingQuestion(state.casework);
     for(const next of all('[data-case-next]')){
       const i=caseTabs.indexOf(next.dataset.caseNext)-1;
-      next.disabled=!marks[i];
-      text('next-'+next.dataset.caseNext+'-hint',!next.disabled?'':i<lessonNotes.length?
-        'Save an observation to unlock Next.':'Check this exhibit and get it right to unlock Next.');
+      next.disabled=false;
+      text('next-'+next.dataset.caseNext+'-hint',marks[i]?'':i<lessonNotes.length?
+        'You can come back to save an observation here.':'You can come back to check this exhibit.');
     }
-    text('income-progress',count+' of 6 exhibits complete. '+(ready
-      ?'Write or revise your follow-up question to explore the data.':'Still needed: '+remaining.join(', ')+'.'));
+    text('income-progress',count+' of 6 exhibits complete. '+(remaining.length
+      ?'Still needed to finish: '+remaining.join(', ')+'. You can open them in any order.':'Write or revise your follow-up question to explore the data.'));
     caseTabs.forEach((id,i)=>{
       const cover=$(id+'-tab'),checked=marks[i];
       cover.dataset.checked=String(checked);
       cover.dataset.resume=String(count>0&&!checked&&!caseReady(state));
       cover.querySelector('.cr-dossier-link').textContent=checked?'✓ Complete · reopen':'Open required exhibit ↗';
     });
+    for(const k of optionalExhibits){
+      const cover=$('income-'+k+'-tab'),checked=!!state.casework[k];
+      cover.dataset.checked=String(checked);cover.dataset.resume='false';
+      cover.querySelector('.cr-dossier-link').textContent=checked?'✓ Complete · reopen':'Optional exhibit ↗';
+    }
   }
   function setMapZoom(zoomed){
     mapWindow.dataset.zoomed=String(zoomed);
@@ -748,11 +822,11 @@
     else{mapWindow.removeAttribute('tabindex');mapWindow.scrollLeft=0;}
   }
   function showExhibit(k,opener){
-    if(!state.prediction.locked||!caseTabs.includes(k))return;
-    for(const id of caseTabs)$(id).hidden=id!==k;
+    if(!allTabs.includes(k))return;
+    for(const id of allTabs)$(id).hidden=id!==k;
     const title=$(k+'-title');
     caseDialog.setAttribute('aria-labelledby',title.id);
-    text('case-position','Exhibit '+(caseTabs.indexOf(k)+1)+' of '+caseTabs.length);
+    text('case-position',caseTabs.includes(k)?'Exhibit '+(caseTabs.indexOf(k)+1)+' of '+caseTabs.length:'Optional exhibit');
     text('case-live','');
     setMapZoom(false);
     if(!caseDialog.open){
@@ -791,7 +865,8 @@
       return right?'That matches the graph. '+reason:'Not quite. Compare the two labeled percentages. '+reason+' Try again.';
     }
     const movement=direction==='rising'?'rises':direction==='falling'?'falls':'stays level';
-    const reason='From the lowest to the highest income group shown, the percentage '+movement+' from '+from+' to '+to+'.';
+    const reason='From the lowest to the highest income group shown, the percentage '+movement+' from '+from+' to '+to+'.'+
+      (k==='mammogram'?' Women in higher-income families were more likely to have a recent mammogram, the test that can find breast cancer early. Compare with Exhibit E: cancer was found early less often in neighborhoods with persistent poverty.':'');
     return right?'That matches the graph. '+reason:'Not quite. Compare the first and last bars. '+reason+' Try again.';
   }
   function syncCasefile(){
@@ -801,7 +876,7 @@
       $('lesson1-'+k+'-save').disabled=true;
       $('lesson1-'+k+'-save').textContent=state.casework.notes[k]?'Observation saved':'Save observation';
     }
-    for(const k of exhibits){
+    for(const k of checkable){
       const id='income-'+k,fb=$(id+'-feedback'),correct=!!state.casework[k];
       $(id+'-answer').value=state.casework[k];$(id+'-answer').disabled=correct;$(id+'-check').disabled=true;
       fb.hidden=!correct;fb.textContent=correct?feedbackFor(k,true):'';
@@ -822,10 +897,9 @@
     });
     input.addEventListener('input',()=>{button.textContent='Save observation';});
   }
-  for(const id of caseTabs)$(id+'-tab').addEventListener('click',event=>showExhibit(id,event.currentTarget));
+  for(const id of allTabs)$(id+'-tab').addEventListener('click',event=>showExhibit(id,event.currentTarget));
   for(const b of all('[data-case-next]'))b.addEventListener('click',()=>{
-    const i=caseTabs.indexOf(b.dataset.caseNext)-1;
-    if(caseMarks(state)[i])showExhibit(b.dataset.caseNext);
+    showExhibit(b.dataset.caseNext);
   });
   $('revise-question').addEventListener('click',()=>{casefile.open=true;updateFollowup();question.focus();});
   question.addEventListener('input',()=>{
@@ -850,7 +924,7 @@
     state.casework.question=next;state.casework.questionDraft=null;state.casework.opened=true;
     casefile.open=false;goto('explore');
   });
-  for(const k of exhibits){
+  for(const k of checkable){
     const id='income-'+k, answer=$(id+'-answer'), check=$(id+'-check'), feedback=$(id+'-feedback');
     answer.addEventListener('change',()=>{
       feedback.hidden=true;feedback.textContent='';check.disabled=!answer.value||!directions[k];
@@ -870,9 +944,9 @@
   }
   syncCasefile();
   const hash=location.hash.slice(1);
-  if(state.prediction.locked&&(hash==='cr-income-cards'||!caseReady(state)))casefile.open=true;
+  if(hash==='cr-income-cards'||(state.prediction.locked&&!caseReady(state)))casefile.open=true;
   const exhibitHash=hash==='cr-income-screening'?'income-diagnosis':['cr-income-race-stage','cr-income-rural-stage'].includes(hash)?'income-test-cost':hash.startsWith('cr-')?hash.slice(3):'';
-  if(state.prediction.locked&&caseTabs.includes(exhibitHash)){casefile.open=true;showExhibit(exhibitHash);}
+  if(allTabs.includes(exhibitHash)){casefile.open=true;showExhibit(exhibitHash);}
   if(steps.includes(hash)&&available(hash))state.step=hash;
   if(blocked)text('save','Browser storage is unavailable. Download your work before leaving.');
   if(invalid)text('save','A previous record was preserved. Download this investigation before leaving.');
@@ -917,6 +991,7 @@
           {type:'text',text:'Higher-poverty U.S. neighborhoods, 2004–2014. Higher-deductible plans versus matched lower-deductible plans. Source: ' + $('test-cost-source').href}] : []),
         ...pins
       ]},
+      ...(clues.some(solved)?[{title:'Trends I found',items:clues.filter(solved).map(c=>answer(c.q,c.found))}]:[]),
       {title:'My explanation',items:[answer('Claim',state.claim),answer('Limitations or evidence I still need',state.limits)]}
     ];
     if (state.evidence.some(p => p.view === 'michigan') && Object.keys(designItems).some(k => state.design[k].trim())) {
@@ -935,7 +1010,8 @@
       status:invalid || blocked || !saveSession?.check(KEY).ok ? 'recovery' : isComplete() ? 'final' : 'draft',missing,
       student:person.name || person.period ? person : null,keyResults:[
         {label:'Evidence exhibits completed',value:cases + ' of 6'},
-        {label:'Comparisons with reported values',value:qualifyingPins().length}
+        {label:'Comparisons with reported values',value:qualifyingPins().length},
+        {label:'Trend detective questions found',value:clues.filter(solved).length + ' of ' + clues.length}
       ],sections};
   }
 

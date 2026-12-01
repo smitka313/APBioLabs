@@ -1,0 +1,137 @@
+/* Cancer Rates Data Dive: Trend detective questions lead students to the main pattern in each view,
+   and optional Exhibit G (NHIS 2021 mammogram use by family income) does not change the six required exhibits.
+   - Logic: every answer is checked against independent calculations from the data file.
+   - Browser: "Show me where to look" sets up the chart; a wrong answer gives a hint, a right one states the trend;
+     answers survive a reload.
+   Run: NODE_PATH=$(npm root -g) node tests/openscied-b3-cancer-rates-trends.js */
+const T = require('./_h');
+const D = require('../openscied-b3-cancer-rates-data.js');
+const L = require('../openscied-b3-cancer-rates-logic.js');
+const C = Object.fromEntries(L.trendClues(D).map(c => [c.id, c]));
+const f = Number.isFinite;
+const max = (rows, k) => rows.filter(r => f(r[k])).reduce((a, r) => r[k] > a[k] ? r : a);
+const min = (rows, k) => rows.filter(r => f(r[k])).reduce((a, r) => r[k] < a[k] ? r : a);
+function r(rows, x, y) { const p = rows.filter(q => f(q[x]) && f(q[y])), n = p.length, mx = p.reduce((a, q) => a + q[x], 0) / n, my = p.reduce((a, q) => a + q[y], 0) / n; let a = 0, b = 0, c = 0; for (const q of p) { a += (q[x] - mx) * (q[y] - my); b += (q[x] - mx) ** 2; c += (q[y] - my) ** 2; } return a / Math.sqrt(b * c); }
+const band = v => Math.abs(v) < 0.2 ? 'flat' : v > 0 ? 'up' : 'down';
+
+// ---- logic, against hand calculations ----
+T.ok(Object.keys(C).length === 16 && ['types', 'states', 'poverty', 'race', 'michigan', 'stage'].every(v => Object.values(C).some(c => c.view === v)), `16 questions cover all six views (${Object.keys(C).length})`);
+T.ok(Object.values(C).every(c => c.options.some(o => o.id === c.answer) && new Set(c.options.map(o => o.id)).size === c.options.length && c.options.length >= 2),
+  'every question has its answer among 2 or more distinct choices');
+T.ok(Object.values(C).every(c => !/NaN|undefined|Infinity|null/.test(c.q + c.found + c.hint)), 'no question, hint or finding contains NaN, undefined or null');
+T.ok(C['types-most'].answer === max(D.types.rows, 'incidence').id && C['types-most'].answer === 'breast', 'highest diagnosis rate shown: female breast (133.8 per 100,000 women)');
+T.ok(max(D.types.rows, 'mortality').id === 'lung' && C['types-deadliest'].answer === 'different' && /Lung and Bronchus has the highest death rate shown: 29\.9 deaths per 100,000 people\. Female Breast has the highest diagnosis rate \(133\.8 per 100,000 women; Lung and Bronchus: 49\.1 per 100,000 people\)/.test(C['types-deadliest'].found),
+  'highest death rate is lung, not breast, with each rate’s denominator named');
+const ratio = D.types.rows.filter(q => f(q.incidence) && f(q.mortality)).reduce((a, q) => q.mortality / q.incidence > a.mortality / a.incidence ? q : a);
+T.ok(C['types-gap'].answer === ratio.id && C['types-gap'].found.includes('The chart shows 49.1 new lung cancer diagnoses and 29.9 lung cancer deaths per 100,000 people. Those are separate population rates. To find out how long people lived after diagnosis, we’d need follow-up data.'),
+  `closest death and diagnosis bars: ${ratio.id}; the finding reports two separate rates, not a share of patients`);
+// No finding may describe deaths as a share of the people diagnosed (the rates do not follow the same patients).
+T.ok(Object.values(C).every(c => !/deaths? for every|of (those|the people) diagnosed|out of every \d+ (new cases|diagnosed)/i.test(c.found)), 'no finding treats a death rate as a share of diagnosed patients');
+const hi = max(D.states.rows, 'incidence'), lo = min(D.states.rows, 'incidence'), big = max(D.states.rows, 'count');
+T.ok(C['states-highest'].answer === hi.id && new RegExp(`about ${Math.round((hi.incidence / D.states.national.incidence - 1) * 100)}% above`).test(C['states-highest'].found), `highest state rate: ${hi.name}`);
+T.ok(C['states-spread'].answer === (Math.round(hi.incidence / lo.incidence * 10) / 10).toFixed(1), `highest ÷ lowest ≈ ${(hi.incidence / lo.incidence).toFixed(2)}`);
+T.ok(C['states-count'].show.a === big.id && C['states-count'].answer === (big.incidence > D.states.national.incidence ? 'high' : 'low'), `${big.name} has the most cases but its rate is ${big.incidence} vs U.S. ${D.states.national.incidence}`);
+T.ok(C['poverty-trend'].answer === band(r(D.poverty.rows, 'poverty', 'incidence')) && C['income-trend'].answer === band(r(D.poverty.rows, 'income', 'incidence')),
+  `poverty r = ${r(D.poverty.rows, 'poverty', 'incidence').toFixed(2)} (${C['poverty-trend'].answer}), income r = ${r(D.poverty.rows, 'income', 'incidence').toFixed(2)} (${C['income-trend'].answer})`);
+const poor = [...D.poverty.rows].sort((a, b) => b.poverty - a.poverty).slice(0, 5), above = poor.filter(q => q.incidence > D.states.national.incidence).length;
+T.ok(C['poverty-misfits'].answer === (above === 5 ? 'all-high' : above === 0 ? 'all-low' : 'mixed'), `${above} of the 5 highest-poverty states are above the U.S. rate`);
+const w = D.race.rows.find(q => q.id === 'white'), b = D.race.rows.find(q => q.id === 'black');
+T.ok(C['race-diagnosed'].answer === (w.incidence > b.incidence ? 'white' : 'black') && C['race-deaths'].answer === (w.mortality > b.mortality ? 'white' : 'black') && w.incidence > b.incidence && b.mortality > w.mortality,
+  'race: White diagnosed more often, Black die more often (from the data)');
+T.ok(C['mi-screening'].answer === band(r(D.michigan.rows, 'screening', 'late-rate')), `Michigan screening vs late-stage r = ${r(D.michigan.rows, 'screening', 'late-rate').toFixed(2)}`);
+// Michigan county types come from the NCHS 2023 codes: 1, 3, 4 urban; 2 suburban; 5, 6 rural.
+const mi = D.michigan.rows, byType = g => mi.filter(q => q.region === g);
+T.ok(mi.length === 83 && mi.every(q => Number.isInteger(q.nchsCode) && q.region === ({ 1: 'Urban', 2: 'Suburban', 3: 'Urban', 4: 'Urban', 5: 'Rural', 6: 'Rural' })[q.nchsCode]) &&
+  byType('Urban').length === 21 && byType('Suburban').length === 9 && byType('Rural').length === 53, 'Michigan: 21 urban, 9 suburban, 53 rural, matching each county’s NCHS code');
+T.ok(['Oakland County', 'Macomb County', 'Ottawa County'].every(n => mi.find(q => q.name === n).region === 'Suburban') && ['Wayne County', 'Kent County', 'Ingham County'].every(n => mi.find(q => q.name === n).region === 'Urban'),
+  'spot check: Oakland, Macomb and Ottawa are suburban; Wayne, Kent and Ingham are urban');
+const median = v => { v = v.slice().sort((x, y) => x - y); return (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2; };
+const medBy = k => Object.fromEntries(['Urban', 'Suburban', 'Rural'].map(g => [g, median(byType(g).filter(q => f(q[k])).map(q => q[k]))]));
+const mInc = medBy('income'), mScr = medBy('screening'), richest = Object.keys(mInc).reduce((x, y) => mInc[y] > mInc[x] ? y : x);
+const dollars = v => String.fromCharCode(36) + Math.round(v).toLocaleString('en-US');
+T.ok(C['mi-income'].answer === richest.toLowerCase() && C['mi-income'].found.includes(dollars(mInc.Suburban)), `highest median income: ${richest} (${dollars(mInc[richest])})`);
+const spread = Math.max(...Object.values(mScr)) - Math.min(...Object.values(mScr));
+T.ok(spread >= 3 || (C['mi-screen-types'].answer === 'same' && /About the same/.test(C['mi-screen-types'].found)), `screening medians differ by ${spread.toFixed(1)} points (${C['mi-screen-types'].answer})`);
+const rIS = r(mi, 'income', 'screening');
+T.ok(C['mi-levels'].answer === 'averages' && C['mi-levels'].found.includes(`r = ${rIS.toFixed(2)}`) && /Exhibit G/.test(C['mi-levels'].q) && /neither one cancels the other/.test(C['mi-levels'].found),
+  `the person-vs-place question cites the county income–screening r (${rIS.toFixed(2)}) and Exhibit G`);
+T.ok(!/income alone does not explain/.test(C['mi-screen-types'].found) && /does not mean income does not matter/.test(C['mi-screen-types'].found), 'the county finding does not claim income does not matter');
+const st = Object.fromEntries(D.stage.rows.map(q => [q.id, q['early-share']]));
+T.ok(C['stage-gap'].answer === (st.other > st.persistent ? 'other' : 'persistent') && new RegExp(`about ${Math.round(Math.abs(st.other - st.persistent))} more people out of every 100`).test(C['stage-gap'].found), 'early-stage gap in percentage points');
+// A changed dataset changes the answer (answers are computed, not stored).
+const D2 = JSON.parse(JSON.stringify(D)); D2.types.rows.find(q => q.id === 'lung').incidence = 200;
+T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.trendClues(D2).some(c => c.id === 'types-deadliest'), 'answers follow the data: if lung led both, the "not the deadliest" question is dropped');
+
+// ---- browser ----
+(async () => {
+  const browser = await T.launch(), server = await T.serve();
+  try {
+    for (const [width, dark] of [[1366, false], [390, true]]) {
+      const c = await T.ctxFor(browser, { width, height: 900, dark, reduced: true }), p = await c.newPage();
+      const errs = []; p.on('pageerror', e => errs.push(e.message));
+      await p.route(/gc\.zgo\.at|fonts\./, rt => rt.fulfill({ status: 200, body: '' }));
+      await p.goto(server.url + 'openscied-b3-cancer-rates.html'); await p.waitForTimeout(500);
+      await p.locator('#cr-prediction').selectOption('different'); await p.fill('#cr-reason', 'Some cancers are found often but treated well.'); await p.locator('#cr-lock').click();
+      const open = async id => { await p.locator('#' + id + '-tab').click(); await p.locator('#' + id).waitFor({ state: 'visible' }); };
+      const close = async () => { await p.locator('#cr-case-close').click(); await p.locator('#cr-case-dialog').waitFor({ state: 'hidden' }); };
+      for (const [id, note] of [['diagnoses', 'Breast is highest.'], ['deaths', 'Lung leads deaths.'], ['map', 'Kentucky is darker.']]) { await open('cr-lesson1-' + id); await p.fill(`#cr-lesson1-${id}-observation`, note); await p.locator(`#cr-lesson1-${id}-save`).click(); await close(); }
+      for (const [id, ans] of [['access', 'falling'], ['diagnosis', 'rising'], ['test-cost', 'longer']]) { await open('cr-income-' + id); await p.locator('#cr-income-' + id + '-answer').selectOption(ans); await p.locator('#cr-income-' + id + '-check').click(); await close(); }
+      // Optional Exhibit G: the six required exhibits are enough to go on; G can be checked and is reported.
+      T.ok(/^6 of 6 exhibits complete/.test(await p.locator('#cr-income-progress').textContent()) && await p.locator('#cr-income-followup').isVisible() &&
+        /Optional exhibit/.test(await p.locator('#cr-income-mammogram-tab .cr-dossier-link').textContent()), `${width}: Exhibit G is optional; the follow-up question opens after the six required exhibits`);
+      await open('cr-income-mammogram');
+      const gBars = await p.locator('#cr-income-mammogram .cr-income-bar').evaluateAll(rows => rows.map(r => Number(r.dataset.value)));
+      T.ok(JSON.stringify(gBars) === '[67.7,74.3,81.5]' && /Optional exhibit/.test(await p.locator('#cr-case-position').textContent()) &&
+        /federal poverty level/.test(await p.locator('#cr-income-mammogram .cr-how').textContent()), `${width}: Exhibit G shows the NHIS 2021 values (67.7, 74.3, 81.5) and explains FPL`);
+      await p.locator('#cr-income-mammogram-answer').selectOption('falling'); await p.locator('#cr-income-mammogram-check').click();
+      T.ok(/Not quite/.test(await p.locator('#cr-income-mammogram-feedback').textContent()) && await p.locator('#cr-income-mammogram-answer').isEnabled(), `${width}: a wrong trend can be retried`);
+      await p.locator('#cr-income-mammogram-answer').selectOption('rising'); await p.locator('#cr-income-mammogram-check').click();
+      T.ok(/rises from 67\.7% to 81\.5%.*Exhibit E/.test(await p.locator('#cr-income-mammogram-feedback').textContent()), `${width}: the right trend states the numbers and links to Exhibit E`);
+      await close();
+      T.ok(/✓ Complete/.test(await p.locator('#cr-income-mammogram-tab .cr-dossier-link').textContent()) && /^6 of 6 exhibits complete/.test(await p.locator('#cr-income-progress').textContent()),
+        `${width}: Exhibit G shows complete and the required count stays 6 of 6`);
+      await p.fill('#cr-income-question', 'Why is lung cancer the deadliest even though breast cancer is diagnosed more?'); await p.locator('#cr-income-explore').click(); await p.waitForTimeout(300);
+
+      await p.locator('#cr-view').selectOption('types'); await p.waitForTimeout(150);
+      T.ok(await p.locator('#cr-detective').isVisible() && /Question 1 of 3: Which cancer has the highest diagnosis rate shown\?/.test(await p.locator('#cr-clue legend').textContent()) && /0 of 3 found in this view · 0 of 16 overall/.test(await p.locator('#cr-detective-count').textContent()),
+        `${width}: Trend detective shows the first question and progress`);
+      await p.locator('#cr-clue-types-most-prostate').check(); await p.waitForTimeout(100);
+      T.ok(/✗ Not quite\. Hint: Look at the solid bars/.test(await p.locator('#cr-clue-feedback').textContent()), `${width}: a wrong answer gives a hint, not the answer`);
+      await p.locator('.cr-clue-show').click(); await p.waitForTimeout(150);
+      const firstRow = await p.locator('#cr-chart [data-chart-row]').first().getAttribute('data-chart-row');
+      T.ok(firstRow === 'breast' && (await p.locator('#cr-compare-a').inputValue()) === 'breast', `${width}: Show me sorts the chart and picks the rows to compare`);
+      await p.locator('#cr-clue-types-most-breast').check(); await p.waitForTimeout(100);
+      T.ok(/✓ You found it\. Female Breast: 133\.8 new diagnoses per 100,000 women, the highest diagnosis rate shown/.test(await p.locator('#cr-clue-feedback').textContent()) && /1 of 3 found/.test(await p.locator('#cr-detective-count').textContent()), `${width}: a right answer states the trend with the numbers`);
+      await p.locator('.cr-clue-nav button', { hasText: 'Next question' }).click();
+      await p.locator('.cr-clue-show').click(); await p.waitForTimeout(150);
+      T.ok((await p.locator('#cr-measure').inputValue()) === 'mortality' && (await p.locator('#cr-compare-b').inputValue()) === 'lung', `${width}: question 2 sets the chart to death rates and picks lung`);
+      // Poverty: Show me turns on the trend line.
+      await p.locator('#cr-view').selectOption('poverty'); await p.waitForTimeout(150);
+      await p.locator('#cr-trend').uncheck(); await p.locator('.cr-clue-show').click(); await p.waitForTimeout(150);
+      T.ok(await p.locator('#cr-trend').isChecked() && await p.locator('#cr-trend-words').isVisible(), `${width}: the poverty question turns on the trend line`);
+      await p.locator('#cr-clue-poverty-trend-flat').check(); await p.waitForTimeout(100);
+      T.ok(/r = 0\.12/.test(await p.locator('#cr-clue-feedback').textContent()), `${width}: the poverty finding matches the r shown under the chart`);
+      // Place-average views carry a note; people-level views do not.
+      T.ok(await p.locator('#cr-level-note').isVisible() && /mixes richer and poorer households/.test(await p.locator('#cr-level-note').textContent()), `${width}: the state poverty view explains what averaging places can hide`);
+      // Michigan: the County type menu offers Suburban, and suburban counties are drawn as triangles.
+      await p.locator('#cr-view').selectOption('michigan'); await p.waitForTimeout(200);
+      T.ok((await p.locator('#cr-mi-region option').allTextContents()).join('|') === 'All counties|Urban|Suburban|Rural' &&
+        await p.locator('#cr-chart polygon.cr-suburban').count() >= 7, `${width}: Michigan has Urban, Suburban and Rural county types, with suburban triangles`);
+      await p.locator('#cr-mi-region').selectOption('suburban'); await p.waitForTimeout(150);
+      T.ok(await p.locator('#cr-chart .cr-point').count() <= 9 && await p.locator('#cr-chart .cr-rural').count() === 0, `${width}: the Suburban filter shows only suburban counties`);
+      await p.locator('#cr-mi-region').selectOption('all');
+      T.ok(await p.locator('#cr-level-note').isVisible() && /model estimates/.test(await p.locator('#cr-level-note').textContent()), `${width}: the Michigan view explains county averages and model estimates`);
+      await p.locator('#cr-view').selectOption('race'); await p.waitForTimeout(100);
+      T.ok(await p.locator('#cr-level-note').isHidden(), `${width}: the note is not shown on views that do not average places by income`);
+      // Reload: answers persist and the report lists them.
+      await p.reload(); await p.waitForTimeout(500);
+      T.ok(/2 of 16 overall/.test(await p.locator('#cr-detective-count').textContent()), `${width}: answers are saved after a reload`);
+      T.ok(await p.evaluate(() => JSON.stringify(JSON.parse(Object.entries(localStorage).find(([k]) => /cancer-rates/i.test(k))?.[1] || '{}').casework?.mammogram)) === '"rising"',
+        `${width}: the Exhibit G answer is saved`);
+      T.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${width}: no sideways scroll`);
+      T.ok(errs.length === 0, `${width}: no page errors (${errs.join('; ')})`);
+      await c.close();
+    }
+  } finally { await browser.close(); server.close(); }
+  T.done('openscied-b3-cancer-rates-trends');
+})().catch(e => { console.error(e); process.exit(1); });

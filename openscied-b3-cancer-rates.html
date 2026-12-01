@@ -83,7 +83,7 @@
       <section class="cr-exhibit" id="cr-lesson1-diagnoses" aria-labelledby="cr-lesson1-diagnoses-title" hidden>
         <p class="cr-exhibit-tag">EXHIBIT A · LESSON 1</p>
         <h2 id="cr-lesson1-diagnoses-title" tabindex="-1">Top 10 cancers by rate of new cases</h2>
-        <p class="cr-how">Each bar shows how many people were <strong>diagnosed</strong> with that cancer in one year, for every 100,000 people. A longer bar means the cancer was diagnosed more often.</p>
+        <p class="cr-how">Each bar shows how many people were <strong>diagnosed</strong> with that cancer in one year, for every 100,000 people. Cancers that affect only women or only men are per 100,000 women or per 100,000 men, as labeled. A longer bar means a higher diagnosis rate.</p>
         <figure class="cr-lesson-graph cr-income-figure">
           <figcaption>United States, 2021 · New cases per 100,000 people</figcaption>
           <ul class="cr-income-bars" aria-label="Exact values in printed figure order">
@@ -109,7 +109,7 @@
       <section class="cr-exhibit" id="cr-lesson1-deaths" aria-labelledby="cr-lesson1-deaths-title" hidden>
         <p class="cr-exhibit-tag">EXHIBIT B · LESSON 1</p>
         <h2 id="cr-lesson1-deaths-title" tabindex="-1">Top 10 cancers by rate of deaths</h2>
-        <p class="cr-how">Each bar shows how many people <strong>died</strong> of that cancer in one year, for every 100,000 people. Compare the order with Exhibit A: is the most common cancer also the deadliest?</p>
+        <p class="cr-how">Each bar shows how many people <strong>died</strong> of that cancer in one year, for every 100,000 people (or women or men, as labeled). Compare the order with Exhibit A: does the cancer with the highest diagnosis rate also have the highest death rate? These are separate rates for the whole population, so they do not show how many diagnosed people survived.</p>
         <figure class="cr-lesson-graph cr-income-figure">
           <figcaption>United States, 2021 · Deaths per 100,000 people</figcaption>
           <ul class="cr-income-bars" aria-label="Exact values in printed figure order">
@@ -273,13 +273,43 @@
           <div><button class="btn" id="cr-case-question-jump" type="button" disabled>Write my question →</button></div>
         </div>
       </section>
+      <section class="cr-exhibit" id="cr-income-mammogram" aria-labelledby="cr-income-mammogram-title" hidden>
+        <p class="cr-exhibit-tag">EXHIBIT G · OPTIONAL</p>
+        <h2 id="cr-income-mammogram-title" tabindex="-1">Who gets screened for breast cancer?</h2>
+        <p>A <strong>mammogram</strong> is an X-ray of the breast. It can find breast cancer early, often before a person notices any change. In a 2021 national health survey, women ages 50–74 said whether they had a mammogram in the past 2 years.</p>
+        <p class="cr-how">Each bar is one family-income group. A longer bar means a larger share of women in that group had a recent mammogram. Income is compared with the <strong>federal poverty level</strong> (FPL), the income the government uses to define poverty for a family of a given size. “200% of FPL” means twice that income; “400% of FPL” means four times it.</p>
+        <figure class="cr-income-figure">
+          <figcaption>Women ages 50–74 who had a mammogram in the past 2 years (%), by family income</figcaption>
+          <ul class="cr-income-bars" aria-label="Exact values by family income group">
+            <li class="cr-income-bar" data-value="67.7"><span>Below 200% of FPL</span><span class="cr-income-track" aria-hidden="true"><span style="--cr-extent:67.70%"></span></span> <strong>67.7%</strong></li>
+            <li class="cr-income-bar" data-value="74.3"><span>200% to under 400% of FPL</span><span class="cr-income-track" aria-hidden="true"><span style="--cr-extent:74.30%"></span></span> <strong>74.3%</strong></li>
+            <li class="cr-income-bar" data-value="81.5"><span>400% of FPL or more</span><span class="cr-income-track" aria-hidden="true"><span style="--cr-extent:81.50%"></span></span> <strong>81.5%</strong></li>
+          </ul>
+          <div class="cr-income-scale" aria-hidden="true"><span></span><div><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div></div>
+        </figure>
+        <p class="cr-source">All women ages 50–74: 76.0%. National Health Interview Survey, United States, 2021. These are survey answers from people, not medical records. <a id="cr-mammogram-source" href="https://www.cdc.gov/mmwr/volumes/72/wr/mm7207a6.htm">CDC MMWR QuickStats, February 17, 2023</a> (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9949844/">PMC copy</a>).</p>
+        <div class="cr-case-question">
+          <p class="cr-exhibit-tag">CASE NOTE</p>
+          <label for="cr-income-mammogram-answer">As family income goes up across the groups shown, what happens to the percentage?</label>
+          <div class="cr-case-controls">
+            <select id="cr-income-mammogram-answer">
+              <option value="">Choose the trend…</option>
+              <option value="rising">It generally goes up.</option>
+              <option value="falling">It generally goes down.</option>
+              <option value="flat">It stays about the same.</option>
+            </select>
+            <button class="btn btn--primary" id="cr-income-mammogram-check" type="button" disabled>Check my trend</button>
+          </div>
+          <p id="cr-income-mammogram-feedback" class="cr-case-feedback" hidden></p>
+        </div>
+      </section>
   </dialog>
   <nav class="cr-steps" aria-label="Investigation steps" aria-describedby="cr-step-hint">
     <button type="button" data-step="predict" aria-current="step"><span aria-hidden="true">01</span> Predict</button>
     <button type="button" data-step="explore" disabled><span aria-hidden="true">02</span> Explore More Data</button>
     <button type="button" data-step="explain" disabled><span aria-hidden="true">03</span> Explain</button>
   </nav>
-  <p id="cr-step-hint" class="cr-muted">Choose and save a prediction before opening the Evidence Folder.</p>
+  <p id="cr-step-hint" class="cr-muted">Save a prediction before you look at the evidence. It is a fairer test of your idea.</p>
   <button type="button" class="btn btn--sm" id="cr-next-required" hidden>Go to what’s next</button>
   <noscript><p>This activity needs JavaScript for its charts and to save your work.</p></noscript>
   <section id="predict" class="cr-card cr-start" aria-labelledby="cr-predict-title">
@@ -302,7 +332,7 @@
       </aside>
     </div>
   </section>
-  <details id="cr-income-cards" class="cr-case" hidden>
+  <details id="cr-income-cards" class="cr-case">
     <summary class="cr-case-cover">
       <span class="cr-case-file" aria-hidden="true">B3-01 / EVIDENCE FOLDER</span>
       <strong>Evidence Cards: Who Gets Cancer and Why?</strong>
@@ -311,7 +341,7 @@
     <div class="cr-case-content">
       <div class="cr-case-briefing">
         <p class="cr-case-index">Evidence log <span>A–F</span></p>
-        <p class="cr-case-intro"><strong>All six exhibits are required.</strong> Record an observation in each of A–C, then answer the checks in D–F correctly. Write your follow-up question to unlock Explore More Data.</p>
+        <p class="cr-case-intro"><strong>All six exhibits are needed to finish.</strong> Record an observation in each of A–C, then answer the checks in D–F correctly. You can open them in any order, and you can explore the data at any time.</p>
       </div>
       <div id="cr-income-tabs" class="cr-case-tabs" role="group" aria-label="Choose an exhibit">
         <button id="cr-lesson1-diagnoses-tab" class="cr-dossier cr-dossier--cases" type="button" aria-haspopup="dialog" aria-controls="cr-case-dialog">
@@ -350,6 +380,12 @@
           <span class="cr-dossier-name">The cost of getting tested</span><span class="cr-dossier-meta">Insurance costs · Time to care</span>
           <span class="cr-dossier-link">Open exhibit <span aria-hidden="true">↗</span></span>
         </button>
+        <button id="cr-income-mammogram-tab" class="cr-dossier cr-dossier--mammogram cr-dossier--optional" type="button" aria-haspopup="dialog" aria-controls="cr-case-dialog">
+          <span class="cr-dossier-code">Exhibit G · Optional</span>
+          <span class="cr-dossier-illustration" aria-hidden="true"><svg viewBox="0 0 60 40" focusable="false"><path d="M14 31V19m10 12V15m10 16V11"/><path d="M40 12h10M45 7v10"/></svg></span>
+          <span class="cr-dossier-name">Who gets screened?</span><span class="cr-dossier-meta">Family income · Mammograms</span>
+          <span class="cr-dossier-link">Optional exhibit <span aria-hidden="true">↗</span></span>
+        </button>
       </div>
       <p id="cr-income-progress">0 of 6 exhibits complete. Still needed: A, B, C, D, E, F.</p>
       <form id="cr-income-followup" class="cr-case-debrief" hidden>
@@ -359,7 +395,7 @@
         <label for="cr-income-question">Write one question you could explore with the cancer data.</label>
         <p id="cr-income-question-help">Try: “How does ___ compare across ___?” or “Do places with higher ___ also tend to have higher ___?”</p>
         <textarea id="cr-income-question" rows="2" maxlength="500" required aria-describedby="cr-income-question-help"></textarea>
-        <p id="cr-question-unlock" class="cr-muted">Write a follow-up question to open Explore More Data.</p>
+        <p id="cr-question-unlock" class="cr-muted">Write a follow-up question to save it and go to Explore More Data.</p>
         <button id="cr-income-explore" class="btn btn--primary" aria-describedby="cr-question-unlock" disabled type="submit">Explore More Data</button>
         <button id="cr-restore-question" class="btn" hidden type="button">Keep my saved question</button>
       </form>
@@ -376,7 +412,7 @@
       <label for="cr-measure"><span id="cr-measure-label">Graph and rank by</span><select id="cr-measure"></select></label>
       <label id="cr-socio-control" for="cr-socio" hidden>Scatterplot x-axis<select id="cr-socio"><option value="poverty">Poverty rate</option><option value="income">Median household income</option></select></label>
       <label id="cr-mi-x-label" for="cr-mi-x" hidden>Scatterplot x-axis<select id="cr-mi-x"><option value="screening">Mammography use</option><option value="income">Median household income</option></select></label>
-      <label id="cr-mi-region-label" for="cr-mi-region" hidden>County type<select id="cr-mi-region"><option value="all">All counties</option><option value="urban">Urban</option><option value="rural">Rural</option></select></label>
+      <label id="cr-mi-region-label" for="cr-mi-region" hidden>County type<select id="cr-mi-region"><option value="all">All counties</option><option value="urban">Urban</option><option value="suburban">Suburban</option><option value="rural">Rural</option></select></label>
       <label for="cr-search">Find rows<input id="cr-search" type="search" placeholder="Type a name…" autocomplete="off" maxlength="80"></label>
     </div>
     <p class="cr-source" id="cr-view-source"></p>
@@ -397,6 +433,11 @@
         <p>Record what you find and what you still need to know. Distance, referral, appointment availability, cost, staff, equipment and supplies can all matter. <a href="https://www.cancer.gov/types/breast/screening">Breast ultrasound can be used for follow-up or as a supplement, not as a replacement for routine mammography.</a></p>
       </details>
     </div>
+    <section class="cr-detective" id="cr-detective" aria-labelledby="cr-detective-title">
+      <div class="cr-detective-head"><h3 id="cr-detective-title"><span aria-hidden="true">🔎</span> Trend detective</h3><p class="cr-detective-count" id="cr-detective-count"></p></div>
+      <p class="cr-detective-intro">There is a lot of data here. These questions point you to the main patterns. Use <strong>Show me where to look</strong> to set up the chart, read it, then choose an answer.</p>
+      <div id="cr-clue"></div>
+    </section>
     <div class="cr-explore-grid">
       <figure class="cr-figure" aria-labelledby="cr-chart-title">
         <div class="cr-heading"><div><p class="eyebrow">Interactive chart</p><h3 id="cr-chart-title">Explore the rates</h3></div><span class="cr-chip cr-chart-unit" id="cr-chart-unit"></span><button type="button" class="btn btn--sm" id="cr-enlarge" aria-haspopup="dialog">Enlarge chart</button></div>
@@ -410,7 +451,7 @@
           <label><input id="cr-pair-only" type="checkbox"> Only A &amp; B</label>
           <label><input id="cr-trend" type="checkbox"> Trend line</label>
         </div>
-        <div class="cr-plot-scroll" id="cr-plot-scroll" aria-label="Chart viewport"><div id="cr-chart"></div></div><p id="cr-trend-words" class="cr-trend-words" hidden></p><p id="cr-inspect" class="cr-chart-hint"></p>
+        <div class="cr-plot-scroll" id="cr-plot-scroll" aria-label="Chart viewport"><div id="cr-chart"></div></div><p id="cr-trend-words" class="cr-trend-words" hidden></p><p id="cr-level-note" class="cr-level-note" hidden></p><p id="cr-inspect" class="cr-chart-hint"></p>
         <figcaption id="cr-chart-key"></figcaption>
       </figure>
       <aside class="cr-comparison" aria-labelledby="cr-pair-title">
@@ -421,8 +462,8 @@
         <label for="cr-compare-b">B<select id="cr-compare-b"></select></label>
         <div id="cr-pair-values"></div>
         <button type="button" class="btn btn--primary" id="cr-pin">Pin this comparison</button>
-        <p id="cr-explain-unlock" class="cr-muted">Pin one comparison to open Explain.</p>
-        <button type="button" class="btn" id="cr-to-explain" aria-describedby="cr-explain-unlock" disabled>Use my evidence →</button>
+        <p id="cr-explain-unlock" class="cr-muted">Pin at least one comparison to use as evidence in Explain.</p>
+        <button type="button" class="btn" id="cr-to-explain" aria-describedby="cr-explain-unlock">Use my evidence →</button>
       </aside>
     </div>
     <div class="cr-table-panel">
@@ -443,7 +484,7 @@
         <p id="cr-limits-help" class="cr-muted">Correlation means two measures tend to vary together. It does not prove that one caused the other.</p>
         <textarea id="cr-limits" rows="3" maxlength="1600" placeholder="These group statistics don’t show…" aria-describedby="cr-limits-help"></textarea>
         <label class="cr-evidence-confirm" id="cr-evidence-review" for="cr-evidence-confirm"><input type="checkbox" id="cr-evidence-confirm"> I compared the two values I pinned and explained what they can and cannot tell me about my question.</label>
-        <p id="cr-finish-hint" class="cr-muted">Write both responses to unlock Finish investigation.</p>
+        <p id="cr-finish-hint" class="cr-muted">Write both responses to finish.</p>
         <button class="btn btn--primary" type="button" id="cr-finish" aria-describedby="cr-finish-hint" disabled>Finish investigation</button>
         <div data-ose-report-final></div>
       </div>
