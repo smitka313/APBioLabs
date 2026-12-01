@@ -53,6 +53,7 @@ for (const [name, spec] of Object.entries(cases)) {
       $,
       D:{types:sourceLink,states:sourceLink,poverty:{...sourceLink,incomeSource:sourceLink},race:{incidence:sourceLink,mortality:sourceLink}},
       predictions:{}, isComplete:()=>false, lessonNotes:[], str:x=>String(x??''),
+      clues:[], solved:()=>false,   // Cancer Rates Trend detective (none answered in this sandbox)
       STEPS:['intro'], LESSON:{intro:{title:'Introduction'}}, model:()=>({slots:[]}),
       save(){}, MAKING_SENSE_ROWS:[], MAKING_SENSE_PROMPTS:[], roundEvidence:()=>[],
       cardResult:()=>({}), parseVal:()=>'', CHECK_ROWS:[], RESPONSE_IDS:[], optionalWriting:()=>[],
