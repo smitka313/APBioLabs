@@ -273,6 +273,36 @@
           <div><button class="btn" id="cr-case-question-jump" type="button" disabled>Write my question →</button></div>
         </div>
       </section>
+      <section class="cr-exhibit" id="cr-income-mammogram" aria-labelledby="cr-income-mammogram-title" hidden>
+        <p class="cr-exhibit-tag">EXHIBIT G · OPTIONAL</p>
+        <h2 id="cr-income-mammogram-title" tabindex="-1">Who gets screened for breast cancer?</h2>
+        <p>A <strong>mammogram</strong> is an X-ray of the breast. It can find breast cancer early, often before a person notices any change. In a 2021 national health survey, women ages 50–74 said whether they had a mammogram in the past 2 years.</p>
+        <p class="cr-how">Each bar is one family-income group. A longer bar means a larger share of women in that group had a recent mammogram. Income is compared with the <strong>federal poverty level</strong> (FPL), the income the government uses to define poverty for a family of a given size. “200% of FPL” means twice that income; “400% of FPL” means four times it.</p>
+        <figure class="cr-income-figure">
+          <figcaption>Women ages 50–74 who had a mammogram in the past 2 years (%), by family income</figcaption>
+          <ul class="cr-income-bars" aria-label="Exact values by family income group">
+            <li class="cr-income-bar" data-value="67.7"><span>Below 200% of FPL</span><span class="cr-income-track" aria-hidden="true"><span style="--cr-extent:67.70%"></span></span> <strong>67.7%</strong></li>
+            <li class="cr-income-bar" data-value="74.3"><span>200% to under 400% of FPL</span><span class="cr-income-track" aria-hidden="true"><span style="--cr-extent:74.30%"></span></span> <strong>74.3%</strong></li>
+            <li class="cr-income-bar" data-value="81.5"><span>400% of FPL or more</span><span class="cr-income-track" aria-hidden="true"><span style="--cr-extent:81.50%"></span></span> <strong>81.5%</strong></li>
+          </ul>
+          <div class="cr-income-scale" aria-hidden="true"><span></span><div><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div></div>
+        </figure>
+        <p class="cr-source">All women ages 50–74: 76.0%. National Health Interview Survey, United States, 2021. These are survey answers from people, not medical records. <a id="cr-mammogram-source" href="https://www.cdc.gov/mmwr/volumes/72/wr/mm7207a6.htm">CDC MMWR QuickStats, February 17, 2023</a> (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9949844/">PMC copy</a>).</p>
+        <div class="cr-case-question">
+          <p class="cr-exhibit-tag">CASE NOTE</p>
+          <label for="cr-income-mammogram-answer">As family income goes up across the groups shown, what happens to the percentage?</label>
+          <div class="cr-case-controls">
+            <select id="cr-income-mammogram-answer">
+              <option value="">Choose the trend…</option>
+              <option value="rising">It generally goes up.</option>
+              <option value="falling">It generally goes down.</option>
+              <option value="flat">It stays about the same.</option>
+            </select>
+            <button class="btn btn--primary" id="cr-income-mammogram-check" type="button" disabled>Check my trend</button>
+          </div>
+          <p id="cr-income-mammogram-feedback" class="cr-case-feedback" hidden></p>
+        </div>
+      </section>
   </dialog>
   <nav class="cr-steps" aria-label="Investigation steps" aria-describedby="cr-step-hint">
     <button type="button" data-step="predict" aria-current="step"><span aria-hidden="true">01</span> Predict</button>
@@ -349,6 +379,12 @@
           <span class="cr-dossier-illustration" aria-hidden="true"><svg viewBox="0 0 60 40" focusable="false"><path d="M17 7h26v26H17zM22 13h15m-15 6h11m-11 6h13"/><circle cx="39" cy="25" r="2"/></svg></span>
           <span class="cr-dossier-name">The cost of getting tested</span><span class="cr-dossier-meta">Insurance costs · Time to care</span>
           <span class="cr-dossier-link">Open exhibit <span aria-hidden="true">↗</span></span>
+        </button>
+        <button id="cr-income-mammogram-tab" class="cr-dossier cr-dossier--mammogram cr-dossier--optional" type="button" aria-haspopup="dialog" aria-controls="cr-case-dialog">
+          <span class="cr-dossier-code">Exhibit G · Optional</span>
+          <span class="cr-dossier-illustration" aria-hidden="true"><svg viewBox="0 0 60 40" focusable="false"><path d="M14 31V19m10 12V15m10 16V11"/><path d="M40 12h10M45 7v10"/></svg></span>
+          <span class="cr-dossier-name">Who gets screened?</span><span class="cr-dossier-meta">Family income · Mammograms</span>
+          <span class="cr-dossier-link">Optional exhibit <span aria-hidden="true">↗</span></span>
         </button>
       </div>
       <p id="cr-income-progress">0 of 6 exhibits complete. Still needed: A, B, C, D, E, F.</p>

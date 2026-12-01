@@ -68,7 +68,9 @@
   const designItems={access:'Access evidence',cost:'Prototype cost ($)',visible:'Trials with visible target',trials:'Total trials',quality:'Image quality',durability:'Durability',recommendation:'Design recommendation and remaining evidence'};
   const lessonNotes=['diagnoses','deaths','map'];
   const exhibits=['access','diagnosis','test-cost'];
-  const exhibitValues=Object.fromEntries(exhibits.map(k=>[k,[...$('income-'+k).querySelectorAll('.cr-income-bar')].map(row=>Number(row.dataset.value))]));
+  // Exhibit G (mammogram use by family income) is optional: it is saved and reported but does not count toward the six required exhibits.
+  const optionalExhibits=['mammogram'], checkable=[...exhibits,...optionalExhibits];
+  const exhibitValues=Object.fromEntries(checkable.map(k=>[k,[...$('income-'+k).querySelectorAll('.cr-income-bar')].map(row=>Number(row.dataset.value))]));
   const testCostRows=[...$('income-test-cost').querySelectorAll('.cr-income-bar')].map(row=>({
     group:row.dataset.group,label:row.querySelector('.cr-group-name').textContent,value:Number(row.dataset.value)
   }));
@@ -76,9 +78,10 @@
   const directions={
     access:L.exhibitTrend(exhibitValues.access),
     diagnosis:L.exhibitTrend(exhibitValues.diagnosis),
+    mammogram:L.exhibitTrend(exhibitValues.mammogram),
     'test-cost':testCostRows.every(row=>row.value>0)?'longer':'shorter'
   };
-  const fresh=()=>({casework:{notes:{diagnoses:'',deaths:'',map:''},access:'',diagnosis:'','test-cost':'',question:'',questionDraft:null,opened:false},design:Object.fromEntries(Object.keys(designItems).map(k=>[k,''])),step:'predict',view:'types',slot:'a',socio:'poverty',prediction:{choice:'',reason:'',locked:false},evidence:[],claim:'',limits:'',completed:false,person:{name:'',period:''},layer:{...defaults},settings:Object.fromEntries(views.map(v=>[v,newSetting(v)])),clues:{},lastVisitedAt:0});
+  const fresh=()=>({casework:{notes:{diagnoses:'',deaths:'',map:''},access:'',diagnosis:'','test-cost':'',mammogram:'',question:'',questionDraft:null,opened:false},design:Object.fromEntries(Object.keys(designItems).map(k=>[k,''])),step:'predict',view:'types',slot:'a',socio:'poverty',prediction:{choice:'',reason:'',locked:false},evidence:[],claim:'',limits:'',completed:false,person:{name:'',period:''},layer:{...defaults},settings:Object.fromEntries(views.map(v=>[v,newSetting(v)])),clues:{},lastVisitedAt:0});
   let state=fresh(), invalid=false, blocked=false;
   function clean(raw){
     if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid record');
@@ -90,7 +93,7 @@
     if(Object.hasOwn(predictions,pr?.choice)){next.prediction.choice=pr.choice;next.prediction.locked=pr.locked===true;}
     next.prediction.reason=str(pr?.reason,1200);
     for(const k of lessonNotes)next.casework.notes[k]=str(raw.casework?.notes?.[k],500).trim();
-    for(const k of exhibits)if(directions[k]&&raw.casework?.[k]===directions[k])next.casework[k]=directions[k];
+    for(const k of checkable)if(directions[k]&&raw.casework?.[k]===directions[k])next.casework[k]=directions[k];
     next.casework.question=str(raw.casework?.question,500);
     next.casework.questionDraft=typeof raw.casework?.questionDraft==='string'?str(raw.casework.questionDraft,500):null;
     next.casework.opened=raw.casework?.opened===true&&!!next.casework.question.trim();
@@ -638,7 +641,7 @@
     renderSteps();
   }
   function checkedCaseNotes(){
-    return [['access','D','Delayed care by household income'],['diagnosis','E','Stage at diagnosis by neighborhood'],['test-cost','F','The cost of getting tested']].flatMap(([key,letter,title])=>{
+    return [['access','D','Delayed care by household income'],['diagnosis','E','Stage at diagnosis by neighborhood'],['test-cost','F','The cost of getting tested'],['mammogram','G','Mammogram use by family income (optional)']].flatMap(([key,letter,title])=>{
       const selected=state.casework[key];
       if(!selected)return [];
       const panel=$('income-'+key),select=$('income-'+key+'-answer');
@@ -755,6 +758,7 @@
   const mapWindow=$('lesson1-map-scroll'), mapZoom=$('lesson1-map-zoom');
   let caseOpener=null, focusQuestion=false;
   const caseTabs=['lesson1-diagnoses','lesson1-deaths','lesson1-map',...exhibits.map(k=>'income-'+k)];
+  const allTabs=[...caseTabs,...optionalExhibits.map(k=>'income-'+k)];
   const mayWriteQuestion=()=>state.prediction.locked&&caseMarks(state).every(Boolean);
   function nextRequiredTask(){
     if(!state.prediction.locked)return state.prediction.choice?
@@ -797,6 +801,11 @@
       cover.dataset.resume=String(count>0&&!checked&&!caseReady(state));
       cover.querySelector('.cr-dossier-link').textContent=checked?'✓ Complete · reopen':'Open required exhibit ↗';
     });
+    for(const k of optionalExhibits){
+      const cover=$('income-'+k+'-tab'),checked=!!state.casework[k];
+      cover.dataset.checked=String(checked);cover.dataset.resume='false';
+      cover.querySelector('.cr-dossier-link').textContent=checked?'✓ Complete · reopen':'Optional exhibit ↗';
+    }
   }
   function setMapZoom(zoomed){
     mapWindow.dataset.zoomed=String(zoomed);
@@ -806,11 +815,11 @@
     else{mapWindow.removeAttribute('tabindex');mapWindow.scrollLeft=0;}
   }
   function showExhibit(k,opener){
-    if(!state.prediction.locked||!caseTabs.includes(k))return;
-    for(const id of caseTabs)$(id).hidden=id!==k;
+    if(!state.prediction.locked||!allTabs.includes(k))return;
+    for(const id of allTabs)$(id).hidden=id!==k;
     const title=$(k+'-title');
     caseDialog.setAttribute('aria-labelledby',title.id);
-    text('case-position','Exhibit '+(caseTabs.indexOf(k)+1)+' of '+caseTabs.length);
+    text('case-position',caseTabs.includes(k)?'Exhibit '+(caseTabs.indexOf(k)+1)+' of '+caseTabs.length:'Optional exhibit');
     text('case-live','');
     setMapZoom(false);
     if(!caseDialog.open){
@@ -849,7 +858,8 @@
       return right?'That matches the graph. '+reason:'Not quite. Compare the two labeled percentages. '+reason+' Try again.';
     }
     const movement=direction==='rising'?'rises':direction==='falling'?'falls':'stays level';
-    const reason='From the lowest to the highest income group shown, the percentage '+movement+' from '+from+' to '+to+'.';
+    const reason='From the lowest to the highest income group shown, the percentage '+movement+' from '+from+' to '+to+'.'+
+      (k==='mammogram'?' Women in higher-income families were more likely to have a recent mammogram, the test that can find breast cancer early. Compare with Exhibit E: cancer was found early less often in neighborhoods with persistent poverty.':'');
     return right?'That matches the graph. '+reason:'Not quite. Compare the first and last bars. '+reason+' Try again.';
   }
   function syncCasefile(){
@@ -859,7 +869,7 @@
       $('lesson1-'+k+'-save').disabled=true;
       $('lesson1-'+k+'-save').textContent=state.casework.notes[k]?'Observation saved':'Save observation';
     }
-    for(const k of exhibits){
+    for(const k of checkable){
       const id='income-'+k,fb=$(id+'-feedback'),correct=!!state.casework[k];
       $(id+'-answer').value=state.casework[k];$(id+'-answer').disabled=correct;$(id+'-check').disabled=true;
       fb.hidden=!correct;fb.textContent=correct?feedbackFor(k,true):'';
@@ -880,7 +890,7 @@
     });
     input.addEventListener('input',()=>{button.textContent='Save observation';});
   }
-  for(const id of caseTabs)$(id+'-tab').addEventListener('click',event=>showExhibit(id,event.currentTarget));
+  for(const id of allTabs)$(id+'-tab').addEventListener('click',event=>showExhibit(id,event.currentTarget));
   for(const b of all('[data-case-next]'))b.addEventListener('click',()=>{
     const i=caseTabs.indexOf(b.dataset.caseNext)-1;
     if(caseMarks(state)[i])showExhibit(b.dataset.caseNext);
@@ -908,7 +918,7 @@
     state.casework.question=next;state.casework.questionDraft=null;state.casework.opened=true;
     casefile.open=false;goto('explore');
   });
-  for(const k of exhibits){
+  for(const k of checkable){
     const id='income-'+k, answer=$(id+'-answer'), check=$(id+'-check'), feedback=$(id+'-feedback');
     answer.addEventListener('change',()=>{
       feedback.hidden=true;feedback.textContent='';check.disabled=!answer.value||!directions[k];
@@ -930,7 +940,7 @@
   const hash=location.hash.slice(1);
   if(state.prediction.locked&&(hash==='cr-income-cards'||!caseReady(state)))casefile.open=true;
   const exhibitHash=hash==='cr-income-screening'?'income-diagnosis':['cr-income-race-stage','cr-income-rural-stage'].includes(hash)?'income-test-cost':hash.startsWith('cr-')?hash.slice(3):'';
-  if(state.prediction.locked&&caseTabs.includes(exhibitHash)){casefile.open=true;showExhibit(exhibitHash);}
+  if(state.prediction.locked&&allTabs.includes(exhibitHash)){casefile.open=true;showExhibit(exhibitHash);}
   if(steps.includes(hash)&&available(hash))state.step=hash;
   if(blocked)text('save','Browser storage is unavailable. Download your work before leaving.');
   if(invalid)text('save','A previous record was preserved. Download this investigation before leaving.');

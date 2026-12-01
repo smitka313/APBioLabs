@@ -144,6 +144,8 @@
 .cr-dossier--access{--cr-dossier-tint:#e3eefb;--cr-dossier-stamp:#294d78}
 .cr-dossier--stage{--cr-dossier-tint:#dbf2ed;--cr-dossier-stamp:#175549}
 .cr-dossier--test-cost{--cr-dossier-tint:#ece6fa;--cr-dossier-stamp:#50407b}
+.cr-dossier--mammogram{--cr-dossier-tint:#fbe6ef;--cr-dossier-stamp:#7a2d50}
+.cr-dossier--optional{border-style:dashed}
 .cr-dossier:hover,.cr-dossier:focus-visible{border-color:var(--accent)}
 .cr-dossier-code{font:750 .68rem/1.15 var(--f-mono);letter-spacing:.055em;text-transform:uppercase;color:var(--cr-cover-meta)}
 .cr-dossier-illustration{display:grid;place-items:center;min-height:43px;border-radius:5px;background:var(--cr-dossier-tint);color:var(--cr-dossier-stamp)}

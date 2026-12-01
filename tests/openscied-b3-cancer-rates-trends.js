@@ -1,4 +1,5 @@
-/* Cancer Rates Data Dive: Trend detective questions lead students to the main pattern in each view.
+/* Cancer Rates Data Dive: Trend detective questions lead students to the main pattern in each view,
+   and optional Exhibit G (NHIS 2021 mammogram use by family income) does not change the six required exhibits.
    - Logic: every answer is checked against independent calculations from the data file.
    - Browser: "Show me where to look" sets up the chart; a wrong answer gives a hint, a right one states the trend;
      answers survive a reload.
@@ -67,6 +68,20 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       const close = async () => { await p.locator('#cr-case-close').click(); await p.locator('#cr-case-dialog').waitFor({ state: 'hidden' }); };
       for (const [id, note] of [['diagnoses', 'Breast is highest.'], ['deaths', 'Lung leads deaths.'], ['map', 'Kentucky is darker.']]) { await open('cr-lesson1-' + id); await p.fill(`#cr-lesson1-${id}-observation`, note); await p.locator(`#cr-lesson1-${id}-save`).click(); await close(); }
       for (const [id, ans] of [['access', 'falling'], ['diagnosis', 'rising'], ['test-cost', 'longer']]) { await open('cr-income-' + id); await p.locator('#cr-income-' + id + '-answer').selectOption(ans); await p.locator('#cr-income-' + id + '-check').click(); await close(); }
+      // Optional Exhibit G: the six required exhibits are enough to go on; G can be checked and is reported.
+      T.ok(/^6 of 6 exhibits complete/.test(await p.locator('#cr-income-progress').textContent()) && await p.locator('#cr-income-followup').isVisible() &&
+        /Optional exhibit/.test(await p.locator('#cr-income-mammogram-tab .cr-dossier-link').textContent()), `${width}: Exhibit G is optional; the follow-up question opens after the six required exhibits`);
+      await open('cr-income-mammogram');
+      const gBars = await p.locator('#cr-income-mammogram .cr-income-bar').evaluateAll(rows => rows.map(r => Number(r.dataset.value)));
+      T.ok(JSON.stringify(gBars) === '[67.7,74.3,81.5]' && /Optional exhibit/.test(await p.locator('#cr-case-position').textContent()) &&
+        /federal poverty level/.test(await p.locator('#cr-income-mammogram .cr-how').textContent()), `${width}: Exhibit G shows the NHIS 2021 values (67.7, 74.3, 81.5) and explains FPL`);
+      await p.locator('#cr-income-mammogram-answer').selectOption('falling'); await p.locator('#cr-income-mammogram-check').click();
+      T.ok(/Not quite/.test(await p.locator('#cr-income-mammogram-feedback').textContent()) && await p.locator('#cr-income-mammogram-answer').isEnabled(), `${width}: a wrong trend can be retried`);
+      await p.locator('#cr-income-mammogram-answer').selectOption('rising'); await p.locator('#cr-income-mammogram-check').click();
+      T.ok(/rises from 67\.7% to 81\.5%.*Exhibit E/.test(await p.locator('#cr-income-mammogram-feedback').textContent()), `${width}: the right trend states the numbers and links to Exhibit E`);
+      await close();
+      T.ok(/✓ Complete/.test(await p.locator('#cr-income-mammogram-tab .cr-dossier-link').textContent()) && /^6 of 6 exhibits complete/.test(await p.locator('#cr-income-progress').textContent()),
+        `${width}: Exhibit G shows complete and the required count stays 6 of 6`);
       await p.fill('#cr-income-question', 'Why is lung cancer the deadliest even though breast cancer is diagnosed more?'); await p.locator('#cr-income-explore').click(); await p.waitForTimeout(300);
 
       await p.locator('#cr-view').selectOption('types'); await p.waitForTimeout(150);
@@ -98,6 +113,8 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       // Reload: answers persist and the report lists them.
       await p.reload(); await p.waitForTimeout(500);
       T.ok(/2 of 15 overall/.test(await p.locator('#cr-detective-count').textContent()), `${width}: answers are saved after a reload`);
+      T.ok(await p.evaluate(() => JSON.stringify(JSON.parse(Object.entries(localStorage).find(([k]) => /cancer-rates/i.test(k))?.[1] || '{}').casework?.mammogram)) === '"rising"',
+        `${width}: the Exhibit G answer is saved`);
       T.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${width}: no sideways scroll`);
       T.ok(errs.length === 0, `${width}: no page errors (${errs.join('; ')})`);
       await c.close();

@@ -236,9 +236,11 @@ async function inspectIncomeCards(page,size,label) {
   const addons=['cr-income-access','cr-income-diagnosis','cr-income-test-cost'];
   const exhibitOrder=[...lesson,...addons];
   const tabOrder=await tabs.locator('button[id$="-tab"]').evaluateAll(buttons=>buttons.map(button=>button.id.replace(/-tab$/,'')));
-  check(JSON.stringify(tabOrder)===JSON.stringify(exhibitOrder),
-    label+' exactly six exhibits open in the expected sequence');
-  check((await tabs.locator('.cr-dossier-link').allTextContents()).every(t=>/required/i.test(t)),label+' every new exhibit is explicitly labeled required');
+  // Six required exhibits in order, then the optional Exhibit G (mammogram use by family income).
+  check(JSON.stringify(tabOrder)===JSON.stringify([...exhibitOrder,'cr-income-mammogram']),
+    label+' six required exhibits open in the expected sequence, followed by optional Exhibit G');
+  const links=await tabs.locator('.cr-dossier-link').allTextContents();
+  check(links.slice(0,6).every(t=>/required/i.test(t))&&/optional/i.test(links[6])&&links.length===7,label+' every required exhibit is labeled required, and Exhibit G is labeled optional');
   const dialog=view(page,'cr-case-dialog');
   check(await dialog.isHidden(),label+' opening the cover does not open a modal');
   check((await tabs.locator('button[id$="-tab"]').evaluateAll(buttons=>buttons.map(button=>button.getAttribute('aria-haspopup')))).every(value=>value==='dialog'),
