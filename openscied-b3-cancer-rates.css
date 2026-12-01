@@ -343,3 +343,25 @@ body:has(.cr-case-modal[open]){overflow:hidden}
 .cr-detective-intro{font-size:.95rem}
 .cr-clue legend{font-size:1rem}
 @media(max-width:760px){.cr-explore-grid{grid-template-areas:"chart" "clue" "compare"}}
+
+/* Michigan scatter: three county types by color and shape, drawn lightly so overlapping counties stay readable. */
+:is(.cr-scatter,.cr-legend-shape) .cr-point.cr-urban:not(.is-a,.is-b){fill:color-mix(in srgb,#209a86 70%,transparent);stroke:#11665a;stroke-width:1}
+:is(.cr-scatter,.cr-legend-shape) .cr-point.cr-suburban:not(.is-a,.is-b){fill:color-mix(in srgb,var(--cr-amber) 70%,transparent);stroke:color-mix(in srgb,var(--cr-amber) 60%,var(--ink));stroke-width:1}
+:is(.cr-scatter,.cr-legend-shape) .cr-point.cr-rural:not(.is-a,.is-b){fill:color-mix(in srgb,var(--cr-b) 55%,transparent);stroke:color-mix(in srgb,var(--cr-b) 70%,var(--ink));stroke-width:1}
+.cr-scatter .cr-point.is-faded:not(.is-a,.is-b){opacity:.5}
+.cr-scatter .cr-point.is-faded:not(.is-a,.is-b):hover{opacity:1}
+.cr-scatter .cr-typical{stroke:var(--ink);stroke-width:3;pointer-events:visible}
+.cr-scatter .cr-typical--urban{fill:#209a86}
+.cr-scatter .cr-typical--suburban{fill:var(--cr-amber)}
+.cr-scatter .cr-typical--rural{fill:var(--cr-b)}
+.cr-scatter .cr-typical-letter{font:900 13px var(--f-body);fill:#fff;pointer-events:none}
+:root[data-theme="dark"] .cr-scatter .cr-typical-letter{fill:#10201c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .cr-scatter .cr-typical-letter{fill:#10201c}}
+.cr-legend-shape .is-legend{opacity:1}
+.cr-scatter-how{margin:.3rem 0 .2rem;font-size:.92rem}
+.cr-scatter-legend{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin:.2rem 0;padding:0;list-style:none;font-size:.9rem;font-weight:700}
+.cr-scatter-legend li{display:flex;align-items:center;gap:.3rem}
+.cr-legend-shape{width:18px;height:18px;flex:none;overflow:visible}
+.cr-legend-shape .cr-typical--legend{fill:var(--surface);stroke:var(--ink);stroke-width:3}
+.cr-typical-values{margin:.15rem 0 .2rem;font-size:.9rem;font-weight:600}
+.cr-slot-next{margin:.1rem 0 .2rem;font-size:.85rem;font-weight:700;color:var(--ink)}
