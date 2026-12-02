@@ -40,7 +40,8 @@ main.bench-portal{padding-block-start:0}
   .bench-welcome-brand .bench-logo{flex:0 1 190px;min-width:0;width:190px}
   .bench-welcome-brand .welcome-for-teachers{flex:none;padding-inline:.55rem;font-size:.8rem;white-space:nowrap}
   .bench-welcome-brand .bench-portal-theme{display:none}
-  .bench-mobile-theme{display:block;flex:none;min-height:44px;padding-inline:.32rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.8rem}
+  /* Shared form styles set selects to width:100%; this one must size to its options. */
+  .bench-mobile-theme{display:block;flex:none;width:auto;max-width:8rem;min-height:44px;padding-inline:.32rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.8rem}
 }
 /* Keep both course links visible before the illustration cards on every screen. */
 .bench-quick-choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}

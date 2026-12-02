@@ -34,7 +34,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
         return selectors.map(s=>header.querySelector(s).getBoundingClientRect().toJSON());
       });
       assert(row[2].height>=44 && row[2].right<=width && row[1].right<=row[2].left && row[0].right<=row[1].left,
-        'compact mobile header keeps all three targets in one row without overlap');
+        'compact mobile header keeps all three targets in one row without overlap: '+JSON.stringify(row));
       assert(Math.abs((row[0].top+row[0].bottom)-(row[2].top+row[2].bottom))<3,'mobile theme aligns with the wordmark');
     }
     await chooseWelcomeTheme('Auto');
