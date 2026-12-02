@@ -456,7 +456,8 @@
   let gameDirectionsAuto=true;
   function syncGameDirections(running){
     const box=document.getElementById('cc-dir-cell-game');
-    if(box&&gameDirectionsAuto)box.open=!(running&&window.innerWidth>=1100);
+    // A box the student closed or reopened (remembered by openscied-directions.js) is left as they set it.
+    if(box&&gameDirectionsAuto&&!box.dataset.studentPref)box.open=!(running&&window.innerWidth>=1100);
   }
   document.getElementById('cc-dir-cell-game')?.querySelector('summary')?.addEventListener('click',function(){gameDirectionsAuto=false;});
   document.getElementById('cc-dir-cell-game')?.addEventListener('toggle',function(){fitGameViewport();});
