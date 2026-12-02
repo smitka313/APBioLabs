@@ -46,3 +46,20 @@
     height: calc(100dvh - 3.35rem);
   }
 }
+
+/* Step-by-step directions sit above the game. On a phone the play screen is one
+   fixed-height panel, so open directions scroll together with the game inside
+   #play: read them, then scroll to a full-height board and Roll button. Closed,
+   only the summary line stays and the game fits the screen as before. */
+.journey-page>.ose-directions{margin:0 0 12px}
+@media screen and (min-width:851px){
+  #play:has(>#journey-directions) .journey-game{height:min(800px,calc(100dvh - 165px - 3.6rem))}
+}
+@media screen and (max-width:850px){
+  .journey-playing #play{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+  /* The #play address can focus this scroll box on load; its controls keep their own focus rings. */
+  .journey-playing #play:focus{outline:none}
+  .journey-playing #journey-directions{flex-shrink:0;margin:0 0 7px}
+  .journey-playing #play .journey-game{flex:1 0 100%;min-height:0;height:auto}
+  .journey-playing #play:has(>#journey-directions:not([open])) .journey-game{flex:1 1 auto}
+}
