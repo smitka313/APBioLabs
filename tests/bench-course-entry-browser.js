@@ -19,7 +19,25 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     await p.goto(site.url+'index.html');await p.evaluate(()=>localStorage.removeItem('aplab:pref:theme'));await p.reload();
     assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'dark',
       'fresh visitor starts in Dark even with a light OS');
-    await p.getByRole('button',{name:'Auto',exact:true}).click();
+    const mobileTheme=p.getByRole('combobox',{name:'Theme',exact:true});
+    const chooseWelcomeTheme=async name=>{
+      if(width<=650)await mobileTheme.selectOption(name.toLowerCase());
+      else await p.getByRole('button',{name,exact:true}).click();
+    };
+    assert.equal(await mobileTheme.isVisible(),width<=650);
+    assert.equal(await p.getByRole('group',{name:'Color theme',exact:true}).isVisible(),width>650);
+    if(width<=650){
+      assert.deepEqual(await mobileTheme.locator('option').evaluateAll(options=>options.map(o=>o.value)),['light','dark','auto']);
+      assert.equal(await mobileTheme.inputValue(),'dark');
+      const row=await p.locator('.bench-welcome-brand').evaluate(header=>{
+        const selectors=['.bench-logo','.welcome-for-teachers','.bench-mobile-theme'];
+        return selectors.map(s=>header.querySelector(s).getBoundingClientRect().toJSON());
+      });
+      assert(row[2].height>=44 && row[2].right<=width && row[1].right<=row[2].left && row[0].right<=row[1].left,
+        'compact mobile header keeps all three targets in one row without overlap: '+JSON.stringify(row));
+      assert(Math.abs((row[0].top+row[0].bottom)-(row[2].top+row[2].bottom))<3,'mobile theme aligns with the wordmark');
+    }
+    await chooseWelcomeTheme('Auto');
     await p.reload();
     assert.deepEqual(await p.evaluate(()=>[document.documentElement.getAttribute('data-theme'),localStorage.getItem('aplab:pref:theme')]),[null,'auto']);
     if(width===1366){
@@ -35,7 +53,8 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
         'direct first visit to OpenSciEd also starts in Dark');
       await p.goto(site.url+'index.html');
     }
-    await p.getByRole('button',{name:dark?'Dark':'Light',exact:true}).click();
+    if(width<=650)assert.equal(await mobileTheme.inputValue(),'auto','the mobile selector follows the saved setting');
+    await chooseWelcomeTheme(dark?'Dark':'Light');
     const verifyFooter=async (darkExpected)=>{
      const mark=p.getByRole('link',{name:'Return to the Biology Lab Bench welcome page',exact:true});
      await mark.waitFor();
@@ -55,7 +74,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
      assert(await logo.evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
      const brand=await logo.boundingBox();
      const heading=await p.getByRole('heading',{level:1}).boundingBox();
-     const min=k==='welcome'?(width>=1366?270:195):(width>=1366?235:160);
+     const min=k==='welcome'?(width>=1366?270:width<=650?145:195):(width>=1366?235:160);
      assert(brand.width>=min && brand.y+brand.height<=heading.y,
        width+' '+k+' logo and wordmark lead the page');
      if(shots)await p.screenshot({path:path.join(shots,width+'-'+k+'.png'),fullPage:k==='welcome',animations:'disabled'});
@@ -122,6 +141,17 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     if(shots)await p.screenshot({path:path.join(shots,width+'-welcome-first-screen.png'),animations:'disabled'});
     await p.setViewportSize({width,height:950});
     await verifyFooter(dark);await layout('welcome');
+    const map=why.locator('.bench-why-overview img');
+    await map.scrollIntoViewIfNeeded();
+    assert(await map.evaluate(img=>img.decode().then(()=>img.naturalWidth===1000 && img.naturalHeight===660)));
+    assert.equal(await why.getByRole('link',{name:'Try the migration map'}).getAttribute('href'),'openscied-b1-migration.html');
+    const report=why.locator('.bench-why-report');
+    assert.equal(await report.getByRole('table',{name:'Average water lost in two hours'}).count(),1);
+    assert.deepEqual(await report.locator('td').allTextContents(),['4.3 g','1.1 g']);
+    assert.match(await report.locator('blockquote').innerText(),/slows net evaporation/);
+    const reportPanels=await report.locator('.bench-report-columns > div').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
+    if(width>=1366)assert(reportPanels[0].right<reportPanels[1].left,'the results and reasoning sit side by side on desktop');
+    if(width<=390)assert(reportPanels[0].bottom<reportPanels[1].top,'the report stacks for readable phone text');
     const showcase=await why.evaluate(el=>{
       const box=sel=>el.querySelector(sel).getBoundingClientRect().toJSON();
       return {copy:box('.bench-why-copy'),report:box('.bench-why-report'),
@@ -161,7 +191,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
       }
     }
     const theme=dark?'Light':'Dark';
-    await p.getByRole('button',{name:theme,exact:true}).click();
+    await chooseWelcomeTheme(theme);
     assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme.toLowerCase());
     await p.keyboard.press('Tab');
     const ap=quick.getByRole('link',{name:'AP Biology',exact:true});await ap.focus();await ap.press('Enter');
