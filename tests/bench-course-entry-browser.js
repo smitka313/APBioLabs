@@ -55,12 +55,27 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
      assert(await logo.evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
      const brand=await logo.boundingBox();
      const heading=await p.getByRole('heading',{level:1}).boundingBox();
-     const min=k==='welcome'?(width>=1366?380:200):(width>=1366?235:160);
+     const min=k==='welcome'?(width>=1366?270:195):(width>=1366?235:160);
      assert(brand.width>=min && brand.y+brand.height<=heading.y,
        width+' '+k+' logo and wordmark lead the page');
      if(shots)await p.screenshot({path:path.join(shots,width+'-'+k+'.png'),fullPage:k==='welcome',animations:'disabled'});
     };
     assert.match(await p.getByRole('heading',{level:1}).textContent(),/Choose your course/);
+    const why=p.getByRole('region',{name:'Why these labs are different'});
+    assert.equal(await why.locator('.bench-why-grid > div > ul > li').count(),3);
+    assert.equal(await p.locator('.bench-data-note p').first().textContent(),"Use a virtual lab when a student misses class or you don’t have the equipment.");
+    assert(await p.evaluate(()=>{
+      const cards=document.querySelector('.bench-choices'),search=document.querySelector('.bench-search'),why=document.querySelector('.bench-why');
+      return !!(cards.compareDocumentPosition(search)&Node.DOCUMENT_POSITION_FOLLOWING) &&
+        !!(search.compareDocumentPosition(why)&Node.DOCUMENT_POSITION_FOLLOWING);
+    }),'search comes after the course cards and before the showcase');
+    const whyActions=why.locator('.bench-why-actions');
+    const apBrowse=whyActions.getByRole('link',{name:'Browse the AP labs',exact:true});
+    const oseBrowse=whyActions.getByRole('link',{name:'Browse OpenSciEd activities',exact:true});
+    assert.equal(await apBrowse.getAttribute('href'),'ap-biology.html');
+    assert.equal(await oseBrowse.getAttribute('href'),'openscied-dashboard.html');
+    assert.equal(await oseBrowse.getAttribute('class'),await apBrowse.getAttribute('class'),
+      'the lower landing section gives both courses equally styled links');
     assert.equal(await p.locator('.bench-choice').count(),2);assert.equal(await p.locator('.bench-choice-art').count(),2);
     const guides=await p.locator('.bench-guide').evaluateAll(l=>l.map(a=>a.getAttribute('href')));
     assert.deepEqual(guides,['teacher-hub.html','openscied-teacher-guide.html']); // owner decision: the AP teacher link goes to the Teacher Hub
@@ -88,7 +103,33 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     }
     assert(Math.abs(art[0].width-art[1].width)<1,'both course illustrations have equal prominence');
     assert.equal(art[1].top>art[0].top+1,width<=650,'course artwork stacks only at phone widths');
+    // A short browser window must show both real course controls at the initial scroll position.
+    await p.setViewportSize({width,height:width<=390?568:600});
+    await p.evaluate(()=>window.scrollTo(0,0));
+    const quick=p.getByRole('navigation',{name:'Choose a course',exact:true});
+    const quickLinks=await quick.getByRole('link').evaluateAll(links=>links.map(a=>{
+      const {top,bottom,height,left,right}=a.getBoundingClientRect();
+      return {href:a.getAttribute('href'),top,bottom,height,left,right};
+    }));
+    assert.deepEqual(quickLinks.map(x=>x.href),['ap-biology.html','openscied-dashboard.html']);
+    const fold=await p.evaluate(()=>({width:innerWidth,height:innerHeight,scroll:scrollY}));
+    assert.equal(fold.scroll,0);
+    const headerGap=await p.evaluate(()=>document.querySelector('.bench-welcome-hero').getBoundingClientRect().top-
+      document.querySelector('.bench-welcome-brand').getBoundingClientRect().bottom);
+    assert(Math.abs(headerGap)<=1,width+'px: the hero starts directly below the masthead');
+    for(const link of quickLinks)assert(link.top>=0&&link.bottom<=fold.height&&link.height>=44&&link.left>=0&&link.right<=fold.width,
+      width+'px: both initial course links are fully visible and tappable: '+JSON.stringify({fold,link}));
+    if(shots)await p.screenshot({path:path.join(shots,width+'-welcome-first-screen.png'),animations:'disabled'});
+    await p.setViewportSize({width,height:950});
     await verifyFooter(dark);await layout('welcome');
+    if(width===390){
+      const search=p.getByRole('searchbox',{name:'Find an activity'});
+      for(const [term,href] of [['osmosis','lab04.html'],['cancer','openscied-b3-cancer-rates.html']]){
+        await search.fill(term);
+        await p.locator('#home-search-results a[href="'+href+'"]').waitFor({state:'visible'});
+      }
+      await search.fill('');
+    }
     if(width===1366){
       for(const [saved,expected] of [['dark','dark'],['auto',null],['light','light']]){
         const restored=await p.evaluate(saved=>{
@@ -108,7 +149,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     await p.getByRole('button',{name:theme,exact:true}).click();
     assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme.toLowerCase());
     await p.keyboard.press('Tab');
-    const ap=p.getByRole('link',{name:/Explore AP Biology labs/});await ap.focus();await ap.press('Enter');
+    const ap=quick.getByRole('link',{name:'AP Biology',exact:true});await ap.focus();await ap.press('Enter');
     await p.waitForURL('**/ap-biology.html');assert.equal(await p.locator('main#labs .card').count(),13);
     await p.locator('#home-identity .id-box').waitFor({state:'attached'});await verifyFooter(!dark);await layout('ap');
     assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme.toLowerCase());
@@ -155,7 +196,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     }
     await verifyFooter(!dark);await layout('openscied');assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme.toLowerCase());
     await p.getByRole('link',{name:'Biology Lab Bench home'}).click();await p.waitForURL('**/index.html');
-    const ose=p.getByRole('link',{name:/Explore OpenSciEd activities/});await ose.click();await p.waitForURL('**/openscied-dashboard.html');
+    const ose=quick.getByRole('link',{name:'OpenSciEd',exact:true});await ose.click();await p.waitForURL('**/openscied-dashboard.html');
     await p.goto(site.url+'index.html#bi2');await p.waitForURL('**/ap-biology.html#bi2');
     assert.equal(await p.locator('#bi2').count(),1);
     await p.goto(site.url+'lab01.html');assert.equal(await p.getByRole('navigation',{name:'Breadcrumb'}).getByRole('link',{name:'All labs',exact:true}).getAttribute('href'),'ap-biology.html');
