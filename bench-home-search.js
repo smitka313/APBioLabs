@@ -58,6 +58,6 @@
     if (!value.trim()) { show(''); return; }
     status.textContent = 'Searching…';
     load().then(() => { if (mine === seq) show(value); })
-      .catch(() => { if (mine === seq) status.textContent = 'Search could not load. Use the course pages below to browse.'; });
+      .catch(() => { if (mine === seq) status.textContent = 'Search could not load. Use the course buttons above to browse.'; });
   });
 })();

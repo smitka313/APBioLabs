@@ -61,7 +61,15 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
      if(shots)await p.screenshot({path:path.join(shots,width+'-'+k+'.png'),fullPage:k==='welcome',animations:'disabled'});
     };
     assert.match(await p.getByRole('heading',{level:1}).textContent(),/Choose your course/);
-    const whyActions=p.getByRole('region',{name:'Why these labs are different'}).locator('.bench-why-actions');
+    const why=p.getByRole('region',{name:'Why these labs are different'});
+    assert.equal(await why.locator('.bench-why-grid > div > ul > li').count(),3);
+    assert.equal(await p.locator('.bench-data-note p').first().textContent(),"Use a virtual lab when a student misses class or you don’t have the equipment.");
+    assert(await p.evaluate(()=>{
+      const cards=document.querySelector('.bench-choices'),search=document.querySelector('.bench-search'),why=document.querySelector('.bench-why');
+      return !!(cards.compareDocumentPosition(search)&Node.DOCUMENT_POSITION_FOLLOWING) &&
+        !!(search.compareDocumentPosition(why)&Node.DOCUMENT_POSITION_FOLLOWING);
+    }),'search comes after the course cards and before the showcase');
+    const whyActions=why.locator('.bench-why-actions');
     const apBrowse=whyActions.getByRole('link',{name:'Browse the AP labs',exact:true});
     const oseBrowse=whyActions.getByRole('link',{name:'Browse OpenSciEd activities',exact:true});
     assert.equal(await apBrowse.getAttribute('href'),'ap-biology.html');
@@ -114,6 +122,14 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     if(shots)await p.screenshot({path:path.join(shots,width+'-welcome-first-screen.png'),animations:'disabled'});
     await p.setViewportSize({width,height:950});
     await verifyFooter(dark);await layout('welcome');
+    if(width===390){
+      const search=p.getByRole('searchbox',{name:'Find an activity'});
+      for(const [term,href] of [['osmosis','lab04.html'],['cancer','openscied-b3-cancer-rates.html']]){
+        await search.fill(term);
+        await p.locator('#home-search-results a[href="'+href+'"]').waitFor({state:'visible'});
+      }
+      await search.fill('');
+    }
     if(width===1366){
       for(const [saved,expected] of [['dark','dark'],['auto',null],['light','light']]){
         const restored=await p.evaluate(saved=>{
