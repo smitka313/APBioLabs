@@ -214,7 +214,101 @@
           found:`${more.name}: ${fmt(more['early-share'])}% vs. ${less.name}: ${fmt(less['early-share'])}%. That is about ${gap} more people out of every 100 whose cancer was found early. Cancer found early is usually easier to treat.`});
       }
     }
-    return out;
+    // Warm-ups for students new to graphs (Curcio's levels): first read one value, then compare two, then find the trend.
+    // Numeric choices include realistic misreads (e.g. the diagnosis rate when the death rate was asked) and are
+    // sorted by size so position gives nothing away.
+    const warm=[], row=(v,id)=>D[v]?.rows.find(r=>r.id===id);
+    const num=(vals,unit)=>[...new Set(vals.filter(finite).map(v=>fmt(v)))].sort((a,b)=>parseFloat(a.replace(/,/g,''))-parseFloat(b.replace(/,/g,''))).map(v=>opt(v,v+unit));
+    const per100k=' per 100,000';
+    {
+      const rows=D.types.rows, inc=top(rows,'incidence'), md=top(rows,'mortality')[0], mi=inc[0];
+      if(md&&mi&&finite(md.incidence)){
+        warm.push({id:'types-read',view:'types',level:'read',q:`Find ${md.name}. What is its death rate (the striped bar)?`,show:{measure:'mortality',a:md.id,b:mi.id},
+          hint:'Striped bars are deaths; solid bars are new diagnoses. Read the small number on the striped bar.',
+          options:num([md.mortality,md.incidence,mi.mortality],per100k),answer:fmt(md.mortality),
+          found:`${fmt(md.mortality)} deaths per 100,000 ${pop(md)}. The solid bar, ${fmt(md.incidence)}, is the diagnosis rate.`});
+      }
+      if(inc.length>2){
+        const [p,q]=[inc[1],inc[2]];
+        warm.push({id:'types-compare',view:'types',level:'compare',q:`Which has the higher diagnosis rate: ${p.name} or ${q.name}?`,show:{measure:'incidence',a:p.id,b:q.id},
+          hint:'Compare the solid bars for A and B. The longer bar is the higher rate.',
+          options:[opt(p.id,p.name),opt(q.id,q.name)].sort((a,b)=>a.text.localeCompare(b.text)),answer:p.incidence>q.incidence?p.id:q.id,
+          found:`${p.name}: ${fmt(p.incidence)} per 100,000 ${pop(p)}. ${q.name}: ${fmt(q.incidence)} per 100,000 ${pop(q)}.`});
+      }
+    }
+    {
+      const m=row('states','MI'), us=D.states.national?.incidence, hi=top(D.states.rows,'incidence')[0];
+      if(m&&finite(us)&&hi){
+        warm.push({id:'states-read',view:'states',level:'read',q:'Find Michigan. What is its cancer diagnosis rate?',show:{measure:'incidence',a:'MI',b:hi.id},
+          hint:'Michigan is marked A. Read the number at the end of its bar.',
+          options:num([m.incidence,us,hi.incidence],per100k),answer:fmt(m.incidence),
+          found:`Michigan: ${fmt(m.incidence)} new diagnoses per 100,000 people each year.`});
+        const d=m.incidence-us;
+        warm.push({id:'states-compare',view:'states',level:'compare',q:'Is Michigan’s rate above or below the U.S. rate (the dashed line)?',show:{measure:'incidence',a:'MI',b:hi.id},
+          hint:'Does Michigan’s bar end to the right of the dashed line (above) or to the left (below)?',
+          options:[opt('above','Above the U.S. rate'),opt('below','Below the U.S. rate')],answer:d>0?'above':'below',
+          found:`${d>0?'Just above':'Below'}: Michigan ${fmt(m.incidence)} vs. U.S. ${fmt(us)}, a difference of ${fmt(Math.abs(d))} per 100,000.`});
+      }
+    }
+    {
+      const rows=D.race.rows.filter(r=>finite(r.incidence)&&finite(r.mortality)), h=row('race','hispanic'), lo=top(rows,'incidence').at(-1), short=r=>r.name.replace(/\s*\(.*\)\s*$/,'');
+      if(h&&lo&&rows.length>2){
+        const other=rows.find(r=>r.id!==h.id&&r.id!==lo.id);
+        warm.push({id:'race-read',view:'race',level:'read',q:`What is the death rate for ${short(h)} people?`,show:{measure:'mortality',a:h.id,b:other.id},
+          hint:'Find the striped bar (deaths) in the Hispanic / Latino row and read its number.',
+          options:num([h.mortality,h.incidence,other.mortality],per100k),answer:fmt(h.mortality),
+          found:`${fmt(h.mortality)} deaths per 100,000. The solid bar, ${fmt(h.incidence)}, is the diagnosis rate.`});
+        const pickTwo=rows.filter(r=>r.id!==lo.id).slice(0,2);
+        warm.push({id:'race-compare',view:'race',level:'compare',q:'Which group has the lowest diagnosis rate?',show:{measure:'incidence',a:lo.id,b:pickTwo[0].id},
+          hint:'Find the shortest solid bar.',
+          options:[lo,...pickTwo].map(r=>opt(r.id,short(r))).sort((a,b)=>a.text.localeCompare(b.text)),answer:lo.id,
+          found:`${short(lo)}: ${fmt(lo.incidence)} new diagnoses per 100,000, the lowest of these groups.`});
+      }
+    }
+    {
+      const rows=D.poverty.rows.filter(r=>finite(r.poverty)&&finite(r.incidence)), m=row('poverty','MI'), byP=sortRows(rows,'poverty'), hiP=byP[0], loP=byP.at(-1);
+      if(m&&hiP&&loP){
+        warm.push({id:'poverty-read',view:'poverty',level:'read',q:'Find Michigan’s dot. What percent of Michigan’s people live below the poverty line?',show:{socio:'poverty',a:'MI',b:hiP.id},
+          hint:'Michigan is the A marker. Read straight down from it to the bottom axis.',
+          options:num([m.poverty,hiP.poverty,loP.poverty],'%'),answer:fmt(m.poverty),
+          found:`${fmt(m.poverty)}% of people in Michigan live below the poverty line.`});
+        warm.push({id:'poverty-compare',view:'poverty',level:'compare',q:'Which state is farthest to the right on the chart (the most poverty)?',show:{socio:'poverty',a:'MI',b:hiP.id},
+          hint:'Farther right means a higher poverty rate. Find the dot farthest right.',
+          options:[hiP,m,loP].map(r=>opt(r.id,r.name)).sort((a,b)=>a.text.localeCompare(b.text)),answer:hiP.id,
+          found:`${hiP.name}: ${fmt(hiP.poverty)}% of people below the poverty line, the most of any state.`});
+      }
+    }
+    {
+      const w=row('michigan','26163'), o=row('michigan','26125'), scr=D.michigan.rows.map(r=>r.screening).filter(finite).sort((a,b)=>a-b);
+      if(w&&o&&finite(w.screening)&&finite(o.screening)&&scr.length){
+        const midScr=(scr[(scr.length-1)>>1]+scr[scr.length>>1])/2;
+        warm.push({id:'mi-read',view:'michigan',level:'read',q:'Find Wayne County (the B marker). What percent of its women ages 50–74 had a recent mammogram?',show:{measure:'late-rate',x:'screening',a:o.id,b:w.id},
+          hint:'Mammography use runs across the bottom. Read straight down from the B marker.',
+          options:num([w.screening,o.screening,midScr],'%'),answer:fmt(w.screening),
+          found:`${fmt(w.screening)}% of women ages 50–74 in Wayne County had a mammogram in the past 2 years.`});
+        warm.push({id:'mi-compare',view:'michigan',level:'compare',q:'Which county has more mammogram use: Oakland or Wayne?',show:{measure:'late-rate',x:'screening',a:o.id,b:w.id},
+          hint:'Farther right means more mammogram use. Which marker, A or B, is farther right?',
+          options:[opt(o.id,'Oakland County'),opt(w.id,'Wayne County')],answer:o.screening>w.screening?o.id:w.id,
+          found:`Oakland ${fmt(o.screening)}% vs. Wayne ${fmt(w.screening)}%.`});
+      }
+    }
+    {
+      const [a,b]=['persistent','other'].map(id=>row('stage',id));
+      if(a&&b&&finite(a['early-share'])&&finite(b['early-share'])){
+        warm.push({id:'stage-read',view:'stage',level:'read',q:`What percent of patients in ${b.name.toLowerCase()} were diagnosed at an early stage?`,show:{measure:'early-share',a:a.id,b:b.id},
+          hint:'Read the number at the end of the Other neighborhoods bar.',
+          options:num([b['early-share'],a['early-share'],100-b['early-share']],'%'),answer:fmt(b['early-share']),
+          found:`${fmt(b['early-share'])}% of patients in ${b.name.toLowerCase()} were diagnosed at an early stage.`});
+        const gap=Math.abs(b['early-share']-a['early-share']), g=Math.round(gap);
+        warm.push({id:'stage-compare',view:'stage',level:'compare',q:'About how many percentage points apart are the two bars?',show:{measure:'early-share',a:a.id,b:b.id},
+          hint:'Subtract the smaller percent from the larger one.',
+          options:[...new Set([Math.max(1,Math.round(g/2)),g,g*2])].sort((x,y)=>x-y).map(v=>opt(String(v),'About '+v+' points')),answer:String(g),
+          found:`${fmt(b['early-share'])}% − ${fmt(a['early-share'])}% = ${fmt(gap)}, about ${g} percentage points.`});
+      }
+    }
+    // Each view: warm-ups first, then the trend questions.
+    for(const c of out)c.level=c.level||'trend';
+    return [...new Set([...warm,...out].map(c=>c.view))].flatMap(v=>[...warm.filter(c=>c.view===v),...out.filter(c=>c.view===v)]);
   }
   const api={sortRows,rankRows,fitLine,comparison,isNumericComparison,hasPendingQuestion,exhibitTrend,pearson,trendClues};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.CancerRatesLogic=api;

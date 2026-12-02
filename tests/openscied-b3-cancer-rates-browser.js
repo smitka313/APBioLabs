@@ -162,6 +162,7 @@ async function inspectPoverty(page, label) {
     label+' changes the scatter x-axis and table to the published median household income');
   await search.clear();
   const marks = view(page,'cr-marks');
+  if(!await page.locator('#cr-more-tools').evaluate(d=>d.open)) await page.locator('#cr-more-tools > summary').click(); // Data marks lives under More chart tools
   await marks.uncheck();
   check(await page.locator('[data-point]').count()===0 && await fit.count()===1,
     label+' can hide data marks without losing the independently selected trend layer');

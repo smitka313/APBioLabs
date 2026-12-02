@@ -186,7 +186,11 @@
   }
   function caseReady(record){return record.casework.opened&&caseMarks(record).every(Boolean);}
   function qualifyingPins(record=state){return record.evidence.filter(pin=>L.isNumericComparison(L.comparison(D,pin)));}
-  function hasFinalResponses(record){return qualifyingPins(record).length>0&&!!record.claim.trim()&&!!record.limits.trim();}
+  // A response counts only when it has text and no sentence-starter blank (___) is left in it.
+  // Declared as functions (hoisted): clean() calls hasFinalResponses while restoring saved work, before this line runs.
+  function hasBlank(t){return /_{3,}/.test(t||'');}
+  function written(t){return !!(t||'').trim()&&!hasBlank(t);}
+  function hasFinalResponses(record){return qualifyingPins(record).length>0&&written(record.claim)&&written(record.limits);}
   // Owner decision: no locked sections. Students can open any step, exhibit or question in any order.
   // Finishing still requires the full investigation (see canFinish), and the report lists anything missing.
   function available(step){return steps.includes(step);}
@@ -258,7 +262,7 @@
     renderSelect($('measure'),allowed.map(k=>[k,labels[k]]),s.measure);
     const opts=L.sortRows(rows,'name','asc').map(r=>[r.id,r.name]);
     renderSelect($('compare-a'),opts,s.a);renderSelect($('compare-b'),opts,s.b);
-    $('verdict').hidden=!state.prediction.locked;if(state.prediction.locked)text('verdict',predictions[state.prediction.choice]+' '+firstResult());text('view-source',spec[v].caption+(isMI()?' '+D.michigan.period:''));
+    $('verdict').hidden=!state.prediction.locked;if(state.prediction.locked)text('verdict',predictions[state.prediction.choice]+' '+firstResult());text('view-source',spec[v].caption+(isMI()?' '+D.michigan.period:''));if(/age-adjusted/i.test(spec[v].caption))$('view-source').append(' ',termButton('age','What is age-adjusted?'));
     const n=qualifyingPins().length, reference=state.evidence.length-n;
     text('pin-count',n+' comparison'+(n===1?'':'s')+' pinned'+(reference?' · '+reference+' older reference '+(reference===1?'pin':'pins'):''));
     const suggested=suggestedDataset(state.casework.question);
@@ -274,11 +278,12 @@
     $('level-note').hidden=!levelNote;text('level-note',levelNote||'');
     text('look',v==='states'&&s.measure==='count'?'Look for: big states have more cases mostly because they have more people. Switch to “Diagnosis rate” to compare states fairly.':lookFor[v]);
     $('both').parentElement.hidden=!['types','race'].includes(v);
+    $('more-tools').hidden=['labels','marks','benchmark','pair-only'].every(k=>$(k).parentElement.hidden);
     $('typical').parentElement.hidden=!isMI()||s.measure===(miMeasures().includes('income')?s.x:'screening');
     $('all').parentElement.hidden=scatterView()||D[v].rows.length<=15;
     $('benchmark').parentElement.hidden=isMI()||v==='types'||v==='stage'||(v==='states'&&s.measure==='count');
     text('chart-key','● A and ◆ B are your picks. '+(v==='poverty'?'Use the table for exact values. A trend line summarizes the visible dots, not a cause.':'Bars start at zero. Your picks stay visible while you search.'+(D[v].rows.length>15&&!state.layer.all?' The chart shows the highest and lowest rows; use “All rows” or the table for the rest.':'')));
-    renderChart();renderPair();renderTable();renderDetective();
+    renderChart();renderPair();renderTable();renderDetective();if(!$('worked-steps').children.length)renderWorked();
     $('to-explain').disabled=false;
     $('explain-unlock').hidden=state.evidence.length>0;
     if(!state.evidence.length)$('to-explain').setAttribute('aria-describedby','cr-explain-unlock');
@@ -287,10 +292,12 @@
   // Trend detective: one clue at a time for the current view. Answers are checked against values computed from the
   // data; "Show me where to look" sets up the chart (measure, A and B, axis, trend line) but does not answer.
   const viewClues=()=>clues.filter(c=>c.view===state.view);
+  // Warm-ups (read a value, compare two) build skills; only the trend questions are reported as findings.
+  function trendClues(){return clues.filter(c=>(c.level||'trend')==='trend');}
   const solved=c=>state.clues[c.id]===c.answer;
   // The card has its own Data view menu so students can switch views without scrolling back to the top.
   const detectiveView=$('detective-view');
-  detectiveView.replaceChildren(...[...$('view').options].map(o=>option(o.value,o.textContent)));
+  detectiveView.replaceChildren(...[...$('view').children].map(n=>n.cloneNode(true)));   // keeps the Start here / Challenge groups
   detectiveView.addEventListener('change',()=>{state.view=detectiveView.value;save();renderExplore();announce('Now showing '+spec[state.view].title+'.');detectiveView.focus({preventScroll:true});});
   function renderDetective(){
     const list=viewClues(), host=$('clue');
@@ -298,11 +305,13 @@
     $('detective').hidden=!list.length;
     if(!list.length)return;
     if(!(state.view in clueAt)){const i=list.findIndex(c=>!solved(c));clueAt[state.view]=i<0?0:i;}
-    const i=Math.min(clueAt[state.view],list.length-1), c=list[i], done=list.filter(solved).length, total=clues.filter(solved).length;
-    text('detective-count',`${done} of ${list.length} found in this view · ${total} of ${clues.length} overall`);
+    const i=Math.min(clueAt[state.view],list.length-1), c=list[i], done=list.filter(solved).length, trendsFound=trendClues().filter(solved).length;
+    text('detective-count',`${done} of ${list.length} answered in this view · ${trendsFound} of ${trendClues().length} trends found overall`);
     host.replaceChildren();
     const fs=node('fieldset',undefined,'cr-clue');
-    fs.append(node('legend',`Question ${i+1} of ${list.length}: ${c.q}`));
+    // Level tag: read one value, compare two, then find the trend.
+    const lv={read:'Warm-up: read the chart',compare:'Warm-up: compare',trend:'Find the trend'}[c.level]||'Find the trend';
+    const lg=node('legend');lg.append(node('span',lv,'cr-clue-level cr-clue-level--'+(c.level||'trend')),document.createTextNode(` Question ${i+1} of ${list.length}: ${c.q}`));fs.append(lg);
     const show=node('button','Show me where to look','btn btn--sm cr-clue-show');show.type='button';
     show.addEventListener('click',()=>showClue(c));
     fs.append(show);
@@ -507,10 +516,46 @@
     }
     box.replaceChildren(...parts,chart);
     trendWords(matched,key,yKey);
+    $('trend-words').append(' ',termButton('r','What is r?'));
+    if(typicalLine)typicalLine.append(' ',termButton('median','What is a median?'));
     const baseText=finite(base)?'Dashed amber: U.S. diagnosis-rate reference ('+value(base,'incidence')+'). ':'';
     const fitText=fit?'Dashed purple: straight-line fit for '+fit.n+(mi?' visible counties (':' visible states or D.C. (')+(Math.abs(fit.slope)<1e-12?'flat':fit.slope>0?'slopes up':'slopes down')+').':(showFit?'Trend line needs at least three visible locations with different x values.':'');
     text('chart-key','● A and ◆ B are your picks. '+baseText+fitText+(mi?' Circles are urban, triangles are suburban and squares are rural (except the A and B markers).'+(state.layer.typical?' Large outlined marks show the typical (median) county of each type.':''):'')+' A fitted line summarizes the points; it does not prove a cause.');
   }
+
+  // Tap-to-define vocabulary. Plain definitions for words students meet in the charts.
+  const glossary={
+    rate:['Rate per 100,000','How many cases for every 100,000 people. It lets you compare places or groups of different sizes. Example: 20 cases among 200,000 people is 10 per 100,000.'],
+    diagnosis:['Diagnosis rate','New cancer cases found in one year, per 100,000 people. It counts cancers that were found, so more testing can make it go up.'],
+    death:['Death rate','People who died of that cancer in one year, per 100,000 people. It is a separate count from diagnoses and does not follow the same patients.'],
+    age:['Age-adjusted','The rate is recalculated as if every place had the same mix of ages, so a place with many older people is compared fairly.'],
+    median:['Median','The middle value when all the values are put in order. Half are above it and half are below it.'],
+    r:['r (correlation)','A number from −1 to 1 that shows how closely two measures move together in a straight line. Close to 0 means no clear pattern. It does not show a cause.'],
+    trend:['Trend line','A straight line that best fits the dots. It shows the overall direction of the points, not a cause.'],
+    stage:['Early and late stage','Early stage: the cancer had not spread beyond where it started, so it is usually easier to treat. Late stage: it had spread to other parts of the body when it was found.']
+  };
+  // An inline term button that opens its own definition right after it.
+  function termButton(key,label){
+    const wrap=node('span',undefined,'cr-term-wrap'),b=node('button',label,'cr-term'),def=node('span',glossary[key][0]+': '+glossary[key][1],'cr-term-def');
+    b.type='button';b.setAttribute('aria-expanded','false');def.hidden=true;
+    b.addEventListener('click',()=>{const open=def.hidden;def.hidden=!open;b.setAttribute('aria-expanded',String(open));});
+    b.addEventListener('keydown',e=>{if(e.key==='Escape'){def.hidden=true;b.setAttribute('aria-expanded','false');}});
+    wrap.append(b,def);return wrap;
+  }
+  (function keywords(){
+    const host=$('keywords'),out=$('keyword-def');let current=null;
+    for(const key of ['rate','diagnosis','death','age','median','r','trend','stage']){
+      const b=node('button',glossary[key][0],'cr-term');b.type='button';b.dataset.term=key;b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','cr-keyword-def');
+      b.addEventListener('click',()=>{
+        const same=current===key;current=same?null:key;
+        for(const x of host.querySelectorAll('button'))x.setAttribute('aria-expanded',String(!same&&x===b));
+        out.hidden=same;out.textContent=same?'':glossary[key][0]+': '+glossary[key][1];
+      });
+      host.append(b);
+    }
+  })();
+  // Inline definitions where the words first appear in the exhibits.
+  for(const slot of all('[data-term-slot]'))slot.replaceWith(termButton(slot.dataset.termSlot,slot.textContent));
   // Describe the pattern in the visible points in plain words (Pearson r), so students can name a trend and its strength.
   const plain={poverty:'the poverty rate',income:'median household income',incidence:'the cancer diagnosis rate',screening:'mammogram use','late-rate':'the late-stage cancer rate','late-share':'the share of cancers found late'};
   function trendWords(points,xKey,yKey){
@@ -651,7 +696,60 @@
     return spec[p.view].title+' ('+period+') · '+pairStr(pair.a)+' | '+pairStr(pair.b)+extra+noPair;
   }
   const testCostEvidence=row=>row.label+': +'+row.value+' months';
+
+  // Worked example for students new to graphs: four steps a scientist uses on any chart, shown on the cancer types chart.
+  // Every number comes from the data; "Show on chart" sets up the chart and highlights the rows each step talks about.
+  function renderWorked(){
+    const rows=D.types.rows, inc=L.sortRows(rows.filter(r=>finite(r.incidence)),'incidence'), hi=inc[0], lo=inc.at(-1);
+    const md=L.sortRows(rows.filter(r=>finite(r.mortality)),'mortality')[0], pop=r=>r.group==='female'?'women':r.group==='male'?'men':'people';
+    if(!hi||!lo||!md)return;
+    const steps=[
+      {t:'Read the title and the units.',d:'This chart shows cancer rates per 100,000 people (or per 100,000 women or men, as labeled). The solid bar is new diagnoses; the striped bar is deaths.',spot:[],legend:true},
+      {t:'Find the biggest and the smallest.',d:`${hi.name} has the highest diagnosis rate shown (${number(hi.incidence,1)} per 100,000 ${pop(hi)}). ${lo.name} has the lowest (${number(lo.incidence,1)}).`,spot:[hi.id,lo.id]},
+      {t:'Compare two.',d:`${md.name}: ${number(md.incidence,1)} diagnosed and ${number(md.mortality,1)} died, per 100,000 ${pop(md)}. ${hi.name}: ${number(hi.incidence,1)} diagnosed and ${number(hi.mortality,1)} died, per 100,000 ${pop(hi)}.`,spot:[md.id,hi.id],a:hi.id,b:md.id},
+      {t:'Ask what is surprising, and why.',d:`${md.name} has a lower diagnosis rate than ${hi.name} but a higher death rate. A scientist asks: why might that be? Exhibit E (stage at diagnosis) is one place to look.`,spot:[md.id]}
+    ];
+    const ol=$('worked-steps');ol.replaceChildren();
+    steps.forEach((st,i)=>{
+      const li=node('li'),b=node('button','Show on chart','btn btn--sm');b.type='button';
+      b.setAttribute('aria-label','Show step '+(i+1)+' on the chart');
+      b.addEventListener('click',()=>{
+        state.view='types';const s=current();s.measure='incidence';s.sort='incidence';s.dir='desc';s.query='';
+        if(st.a){s.a=st.a;s.b=st.b;}
+        state.layer.both=true;state.layer['pair-only']=false;save();renderExplore();
+        const fig=$('chart').closest('figure');
+        fig.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+        const targets=[...st.spot.map(id=>$('chart').querySelector('[data-chart-row="'+id+'"]')),...(st.legend?[$('chart').querySelector('.cr-legend'),$('chart-unit')]:[])].filter(Boolean);
+        for(const t of targets){t.classList.remove('is-spotlight');void t.offsetWidth;t.classList.add('is-spotlight');setTimeout(()=>t.classList.remove('is-spotlight'),3200);}
+        announce('Step '+(i+1)+': '+st.t+' '+st.d);
+      });
+      li.append(node('strong',st.t),document.createTextNode(' '+st.d+' '),b);
+      if(i===0)li.append(' ',termButton('rate','What does “per 100,000” mean?'));
+      ol.append(li);
+    });
+  }
+  // Sentence starters in Explain, filled from the student's first pinned comparison with two reported values.
+  function renderFrames(){
+    const host=$('frames');host.replaceChildren();
+    const p=qualifyingPins()[0], pair=p&&L.comparison(D,p);
+    host.append(node('p','Sentence starters','cr-frames-title'));
+    if(!pair){host.append(node('p','Pin a comparison in Explore More Data to get sentence starters with your numbers.','cr-muted'));return;}
+    // Sentence-ready values: name the population in words (per 100,000 women) instead of the chart tag.
+    const rate=r=>p.view==='types'&&finite(r[p.measure])?full(r[p.measure],p.measure).replace('per 100,000','per 100,000 '+(r.group==='female'?'women':r.group==='male'?'men':'people')):formatPair(r,p.measure,p.view);
+    const m=labels[p.measure].toLowerCase(), part=r=>r.name+' had a '+m+' of '+rate(r);
+    const frames=[
+      ['claim','Claim','In the “'+spec[p.view].title+'” data, '+part(pair.a)+', and '+part(pair.b)+'. This difference suggests ___ because ___.'],
+      ['limits','Limit','This data can’t tell us ___ because it shows rates for whole groups, not individual people. To know more, I would want ___.']
+    ];
+    for(const [k,label,text] of frames){
+      const box=node('div',undefined,'cr-frame'),b=node('button','Use this starter','btn btn--sm');b.type='button';
+      b.setAttribute('aria-label','Use the '+label.toLowerCase()+' starter');
+      b.addEventListener('click',()=>{const t=$(k);t.value=t.value.trim()?t.value.trimEnd()+'\n'+text:text;t.dispatchEvent(new Event('input'));t.focus();const blank=t.value.indexOf('___');if(blank>=0)t.setSelectionRange(blank,blank+3);});
+      box.append(node('p',label+': '+text),b);host.append(box);
+    }
+  }
   function renderExplain(){
+    renderFrames();
     const observations=lessonNotes.map((key,i)=>state.casework.notes[key]?'Exhibit '+'ABC'[i]+': '+state.casework.notes[key]:'').filter(Boolean);
     $('lesson-observations').hidden=!observations.length;
     $('lesson-observation-list').replaceChildren(...observations.map(line=>node('li',line)));
@@ -678,7 +776,14 @@
     renderCompletion();
   }
   function renderCompletion(){
-    const finished=isComplete(), claim=!!state.claim.trim(), limits=!!state.limits.trim();
+    const finished=isComplete(), claim=!!state.claim.trim(), limits=!!state.limits.trim(), claimBlank=hasBlank(state.claim), limitsBlank=hasBlank(state.limits);
+    // Say which response still has a starter blank, beside the box and in the Finish hint.
+    $('claim-blank').hidden=!claimBlank;$('limits-blank').hidden=!limitsBlank;
+    for(const [k,bad,base] of [['claim',claimBlank,''],['limits',limitsBlank,'cr-limits-help']]){
+      if(bad)$(k).setAttribute('aria-invalid','true');else $(k).removeAttribute('aria-invalid');
+      const ids=[base,bad?'cr-'+k+'-blank':''].filter(Boolean).join(' ');
+      if(ids)$(k).setAttribute('aria-describedby',ids);else $(k).removeAttribute('aria-describedby');
+    }
     $('finish').disabled=finished||!canFinish()||!reviewReady();
     $('evidence-confirm').disabled=finished;
     $('evidence-review').hidden=finished;
@@ -688,7 +793,9 @@
       caseMarks(state).some(m=>!m)?'To finish, complete the six exhibits in the Evidence Folder.':
       !state.casework.opened?'To finish, write and save a follow-up question in the Evidence Folder.':
       L.hasPendingQuestion(state.casework)?'Save your revised question or restore your saved question before finishing.':
-      !qualifyingPins().length?'Return to Explore and pin a comparison with two reported values.':!claim&&!limits?'Write both responses to finish.':!claim?'Add a claim to finish.':!limits?'Add a limit to finish.':!reviewReady()?'Check that your comparison answers your question and that you cited both values.':'Select Finish investigation to mark your work complete.');
+      !qualifyingPins().length?'Return to Explore and pin a comparison with two reported values.':!claim&&!limits?'Write both responses to finish.':!claim?'Add a claim to finish.':!limits?'Add a limit to finish.':
+      claimBlank&&limitsBlank?'Replace every ___ in your claim and your limit with your own words to finish.':
+      claimBlank?'Replace every ___ in your claim with your own words to finish.':limitsBlank?'Replace every ___ in your limit with your own words to finish.':!reviewReady()?'Check that your comparison answers your question and that you cited both values.':'Select Finish investigation to mark your work complete.');
     renderSteps();
   }
   function checkedCaseNotes(){
@@ -716,7 +823,7 @@
       'Estimated extra months after a switch to higher deductibles versus matched women staying on lower-deductible plans; higher-poverty U.S. neighborhoods, 2004–2014.',
       ...testCostRows.map(testCostEvidence),
       'Source: '+$('test-cost-source').href
-    ]:[]),...(clues.some(solved)?['','TRENDS I FOUND (Trend detective)',...clues.filter(solved).map(c=>c.q+' '+c.found)]:[]),'','PINNED EVIDENCE',...state.evidence.map((p,i)=>(i+1)+'. '+evidenceText(p)),'','CLAIM',state.claim,'','LIMITS AND NEXT EVIDENCE',state.limits,'',...(state.evidence.some(p=>p.view==='michigan')?['ULTRASOUND DESIGN REVIEW (classroom testing, not clinical validation)',...Object.entries(designItems).filter(([k])=>state.design[k].trim()).map(([k,title])=>title+': '+state.design[k]),'','MICHIGAN EVIDENCE SOURCES',...Object.entries(D.michigan.sources).map(([k,url])=>k+': '+url),'']:[]),'SOURCES','Type rankings: '+D.types.source+' (printed p. 65)','States: '+D.states.source,'Census poverty: '+D.poverty.source,'Census household income: '+D.poverty.incomeSource.source,'Race and ethnicity diagnosis rates: '+D.race.incidence.url,'Race and ethnicity death rates: '+D.race.mortality.url,'','Population averages are not individual predictions or explanations of cause.'];
+    ]:[]),...(trendClues().some(solved)?['','TRENDS I FOUND (Trend detective)',...trendClues().filter(solved).map(c=>c.q+' '+c.found)]:[]),'','PINNED EVIDENCE',...state.evidence.map((p,i)=>(i+1)+'. '+evidenceText(p)),'','CLAIM',state.claim,'','LIMITS AND NEXT EVIDENCE',state.limits,'',...(state.evidence.some(p=>p.view==='michigan')?['ULTRASOUND DESIGN REVIEW (classroom testing, not clinical validation)',...Object.entries(designItems).filter(([k])=>state.design[k].trim()).map(([k,title])=>title+': '+state.design[k]),'','MICHIGAN EVIDENCE SOURCES',...Object.entries(D.michigan.sources).map(([k,url])=>k+': '+url),'']:[]),'SOURCES','Type rankings: '+D.types.source+' (printed p. 65)','States: '+D.states.source,'Census poverty: '+D.poverty.source,'Census household income: '+D.poverty.incomeSource.source,'Race and ethnicity diagnosis rates: '+D.race.incidence.url,'Race and ethnicity death rates: '+D.race.mortality.url,'','Population averages are not individual predictions or explanations of cause.'];
     return lines.join('\n')+'\n';
   }
   function displayIdentity(){
@@ -1004,7 +1111,9 @@
     if (!qualifyingPins().length) missing.push('Pin at least one comparison with two reported values.');
     if (L.hasPendingQuestion(state.casework) && state.casework.opened) missing.push('Save the revised question or restore the original.');
     if (!state.claim.trim()) missing.push('Write your claim.');
+    else if (hasBlank(state.claim)) missing.push('Fill in the blanks (___) in your claim.');
     if (!state.limits.trim()) missing.push('Write a limitation or suggest further evidence.');
+    else if (hasBlank(state.limits)) missing.push('Fill in the blanks (___) in your limit.');
     if (canFinish() && !isComplete()) missing.push('Check your pinned evidence and select Finish investigation.');
     const person = displayIdentity();
     const answer = (prompt, x) => ({type:'answer',prompt,value:x || ''});
@@ -1035,7 +1144,7 @@
           {type:'text',text:'Higher-poverty U.S. neighborhoods, 2004–2014. Higher-deductible plans versus matched lower-deductible plans. Source: ' + $('test-cost-source').href}] : []),
         ...pins
       ]},
-      ...(clues.some(solved)?[{title:'Trends I found',items:clues.filter(solved).map(c=>answer(c.q,c.found))}]:[]),
+      ...(trendClues().some(solved)?[{title:'Trends I found',items:trendClues().filter(solved).map(c=>answer(c.q,c.found))}]:[]),
       {title:'My explanation',items:[answer('Claim',state.claim),answer('Limitations or evidence I still need',state.limits)]}
     ];
     if (state.evidence.some(p => p.view === 'michigan') && Object.keys(designItems).some(k => state.design[k].trim())) {
@@ -1055,7 +1164,7 @@
       student:person.name || person.period ? person : null,keyResults:[
         {label:'Evidence exhibits completed',value:cases + ' of 6'},
         {label:'Comparisons with reported values',value:qualifyingPins().length},
-        {label:'Trend detective questions found',value:clues.filter(solved).length + ' of ' + clues.length}
+        {label:'Trend detective trends found',value:trendClues().filter(solved).length + ' of ' + trendClues().length}
       ],sections};
   }
 
