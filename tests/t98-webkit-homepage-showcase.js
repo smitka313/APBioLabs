@@ -27,7 +27,7 @@ const playwright = require('playwright');
   const width = await p.evaluate(() => ({ content: document.documentElement.scrollWidth, viewport: innerWidth }));
   T.ok(rows.length === 2, 'the Serengeti map and AP walkthrough are on the page');
   T.ok(await p.locator('.bench-report-excerpt table').isVisible(), 'report data remain readable HTML on a phone');
-  T.ok(await p.getByRole('combobox', { name: 'Theme', exact: true }).isVisible(), 'the phone header has one theme picker');
+  T.ok(await p.locator('footer').getByRole('combobox', { name: 'Theme', exact: true }).isVisible(), 'the phone has one theme picker in the footer');
   T.ok(bad.length === 0, 'every screenshot and the video is drawn at its true proportions (' + (bad.length ? JSON.stringify(bad) : 'all within 3%') + ')');
   T.ok(width.content <= width.viewport + 1, 'no sideways scroll on the iPhone-sized screen (' + JSON.stringify(width) + ')');
   T.ok(errs.length === 0, 'no page errors (' + errs.join('; ') + ')');

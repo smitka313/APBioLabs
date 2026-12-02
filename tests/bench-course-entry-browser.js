@@ -19,23 +19,23 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     await p.goto(site.url+'index.html');await p.evaluate(()=>localStorage.removeItem('aplab:pref:theme'));await p.reload();
     assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'dark',
       'fresh visitor starts in Dark even with a light OS');
-    const mobileTheme=p.getByRole('combobox',{name:'Theme',exact:true});
+    const homeTheme=p.getByRole('combobox',{name:'Theme',exact:true});
     const chooseWelcomeTheme=async name=>{
-      if(width<=650)await mobileTheme.selectOption(name.toLowerCase());
-      else await p.getByRole('button',{name,exact:true}).click();
+      await homeTheme.selectOption(name.toLowerCase());
+      await p.evaluate(()=>window.scrollTo(0,0));
     };
-    assert.equal(await mobileTheme.isVisible(),width<=650);
-    assert.equal(await p.getByRole('group',{name:'Color theme',exact:true}).isVisible(),width>650);
+    assert.equal(await homeTheme.count(),1);
+    assert.equal(await homeTheme.locator('xpath=ancestor::footer').count(),1);
+    assert.equal(await p.locator('.bench-welcome-brand [data-bench-theme], .bench-welcome-brand select').count(),0);
+    assert.deepEqual(await homeTheme.locator('option').evaluateAll(options=>options.map(o=>o.value)),['light','dark','auto']);
+    assert.equal(await homeTheme.inputValue(),'dark');
+    assert((await homeTheme.boundingBox()).height>=44,'the footer theme control is easy to tap');
     if(width<=650){
-      assert.deepEqual(await mobileTheme.locator('option').evaluateAll(options=>options.map(o=>o.value)),['light','dark','auto']);
-      assert.equal(await mobileTheme.inputValue(),'dark');
-      const row=await p.locator('.bench-welcome-brand').evaluate(header=>{
-        const selectors=['.bench-logo','.welcome-for-teachers','.bench-mobile-theme'];
-        return selectors.map(s=>header.querySelector(s).getBoundingClientRect().toJSON());
-      });
-      assert(row[2].height>=44 && row[2].right<=width && row[1].right<=row[2].left && row[0].right<=row[1].left,
-        'compact mobile header keeps all three targets in one row without overlap: '+JSON.stringify(row));
-      assert(Math.abs((row[0].top+row[0].bottom)-(row[2].top+row[2].bottom))<3,'mobile theme aligns with the wordmark');
+      const row=await p.locator('.bench-welcome-brand').evaluate(header=>
+        ['.bench-logo','.welcome-for-teachers'].map(s=>header.querySelector(s).getBoundingClientRect().toJSON()));
+      assert(row[0].width>=190 && row[0].right<row[1].left && row[1].right<=width &&
+        Math.abs((row[0].top+row[0].bottom)-(row[1].top+row[1].bottom))<3,
+        'mobile header gives the wordmark and teacher link their own space: '+JSON.stringify(row));
     }
     await chooseWelcomeTheme('Auto');
     await p.reload();
@@ -53,7 +53,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
         'direct first visit to OpenSciEd also starts in Dark');
       await p.goto(site.url+'index.html');
     }
-    if(width<=650)assert.equal(await mobileTheme.inputValue(),'auto','the mobile selector follows the saved setting');
+    assert.equal(await homeTheme.inputValue(),'auto','the footer selector follows the saved setting');
     await chooseWelcomeTheme(dark?'Dark':'Light');
     const verifyFooter=async (darkExpected)=>{
      const mark=p.getByRole('link',{name:'Return to the Biology Lab Bench welcome page',exact:true});
@@ -74,7 +74,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
      assert(await logo.evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
      const brand=await logo.boundingBox();
      const heading=await p.getByRole('heading',{level:1}).boundingBox();
-     const min=k==='welcome'?(width>=1366?270:width<=650?145:195):(width>=1366?235:160);
+     const min=k==='welcome'?(width>=1366?270:width<=650?190:195):(width>=1366?235:160);
      assert(brand.width>=min && brand.y+brand.height<=heading.y,
        width+' '+k+' logo and wordmark lead the page');
      if(shots)await p.screenshot({path:path.join(shots,width+'-'+k+'.png'),fullPage:k==='welcome',animations:'disabled'});
@@ -183,7 +183,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
           localStorage.setItem('aplab:pref:theme',saved);
           window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
           return {previous,mode:document.documentElement.getAttribute('data-theme'),
-            selected:document.querySelector('[data-bench-theme][aria-pressed="true"]')?.dataset.benchTheme};
+            selected:document.querySelector('.bench-home-theme')?.value};
         },saved);
         assert.notEqual(restored.previous,expected);
         assert.equal(restored.mode,expected,'the cached welcome page picks up the course theme on Back');

@@ -7,22 +7,18 @@
     return;
   }
   const key = 'aplab:pref:theme', root = document.documentElement;
-  const buttons = [...document.querySelectorAll('[data-bench-theme]')];
-  const mobileTheme = document.querySelector('.bench-mobile-theme');
+  const theme = document.querySelector('.bench-home-theme');
   const apply = (value) => {
     if (value === 'light' || value === 'dark') root.dataset.theme = value;
     else delete root.dataset.theme;
-    const selected = root.dataset.theme || 'auto';
-    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.benchTheme === selected)));
-    if (mobileTheme) mobileTheme.value = selected;
+    if (theme) theme.value = root.dataset.theme || 'auto';
   };
   apply(root.dataset.theme);
   const choose = next => {
     try { localStorage.setItem(key, next); } catch (_) {}
     apply(next);
   };
-  for (const button of buttons) button.addEventListener('click', () => choose(button.dataset.benchTheme));
-  mobileTheme?.addEventListener('change', () => choose(mobileTheme.value));
+  theme?.addEventListener('change', () => choose(theme.value));
   window.addEventListener('storage', event => { if (event.key === key) apply(event.newValue ?? 'dark'); });
   // A page restored by the Back button may have missed a preference change while frozen.
   window.addEventListener('pageshow', event => {
