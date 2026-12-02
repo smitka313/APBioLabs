@@ -27,6 +27,8 @@ function axePath() {
       await p.click('#meiosis-scene [data-step="5"]'); await p.click('#meiosis-scene .ms-switch'); await p.click('#meiosis-scene >> text=Make 10 gametes');
       await p.click('#meiosis-scene [data-pick="AC"]'); await p.click('#meiosis-scene >> text=Check');
       (await run()).forEach(r => found.push('meiosis used ' + r));
+      const clear=await p.getByRole('button',{name:'Clear tally',exact:true}).boundingBox();
+      T.ok(clear&&clear.width>=44&&clear.height>=44, 'Clear tally remains at least 44×44 px after a run');
       T.ok(await p.locator('#meiosis-scene svg[role="img"][aria-label]').count() === 1, 'meiosis drawing has role and label');
       await p.evaluate(() => { location.hash = 'skindata'; });
       await p.waitForSelector('#skin-data-scene[data-sk]');

@@ -162,7 +162,8 @@
 .ms-caption { margin: 0; padding: 10px 14px; border-left: 4px solid var(--accent); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: var(--accent-soft); min-height: 4.6em; }
 .ms-caption b { display: block; font-size: .8rem; font-family: var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 .ms-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.ms-row .btn, .ms-chip { min-height: 32px; min-width: 32px; }
+.ms-chip { min-height: 32px; min-width: 32px; }
+#meiosis-scene .ms-row .btn { min-height: 44px; min-width: 44px; }
 .ms-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ms-chip { font: inherit; font-weight: 600; font-size: .88rem; padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 .ms-chip:hover { border-color: var(--accent); }

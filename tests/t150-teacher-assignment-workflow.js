@@ -59,7 +59,7 @@ async function contract(root) {
       const status={textContent:''}, title={textContent:''};
       const field = () => ({value:'', selected:false, focus(){}, select(){this.selected=true;}});
       const urlField=field(), textField=field(), urlLabel={}, textLabel={};
-      const dialog={addEventListener(type,fn){assert.equal(type,'close');fallbackOnClose=fn;},showModal(){open=true;}};
+      const dialog={addEventListener(type,fn){assert.equal(type,'close');fallbackOnClose=fn;},showModal(){open=true;},contains(){return false;}};
       const ct={
         '[data-assignment]':{getAttribute(){return copyTargets[i];}},
         'h4':text(titleText), '.assign-meta span':text(timing), '.assign-turnin':text('Turn in: ' + turnIn),
@@ -73,7 +73,8 @@ async function contract(root) {
         '#assign-copy-title':title, '#assign-copy-url':urlField, '#assign-copy-url-label':urlLabel,
         '#assign-copy-text':textField, '#assign-copy-text-label':textLabel,
       };
-      vm.runInNewContext(js,{document:{querySelector(s){return els[s];}},
+      const doc={querySelector(s){return els[s];},activeElement:null};
+      vm.runInNewContext(js,{document:doc,
         navigator:{clipboard:{writeText:async value=>{if(!clipboard) throw new Error('clipboard denied'); copied=value;}}},
         URL,setTimeout(){return 1;},clearTimeout(){}});
       assert.equal(button.hidden,false);
@@ -101,6 +102,12 @@ async function contract(root) {
         assert.equal(urlLabel.hidden,full); assert.equal(textLabel.hidden,!full);
         fallbackOnClose();
         assert.equal(focused,true); assert.equal(usedField.value,'');
+        await handler();
+        focused=false;
+        doc.activeElement={}; // The teacher moved focus before the queued close event.
+        fallbackOnClose();
+        assert.equal(focused,false,'a delayed close does not take focus back from another control');
+        assert.equal(usedField.value,'');
       }
     }
   }
