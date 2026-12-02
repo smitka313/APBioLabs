@@ -161,8 +161,8 @@ async function page(browser, server, file, { width = 1366, height = 900, theme =
             const h1 = document.querySelector('h1');
             return { h1: getComputedStyle(h1).fontSize, want: probe('var(--type-display)') };
           });
-          // The home title keeps its own larger size (owner request); other public titles use the shared display token.
-          if (file === 'index.html') T.ok(parseFloat(m.h1) >= 48 && parseFloat(m.h1) >= (width >= 1200 ? 78 : 40), `${file} ${width} px: home h1 stays large (${m.h1})`);
+          // The landing title is intentionally compact so course links fit above the fold.
+          if (file === 'index.html') T.ok(parseFloat(m.h1) >= (width >= 1200 ? 48 : 32) && parseFloat(m.h1) <= (width >= 1200 ? 64 : 44), `${file} ${width} px: home h1 stays readable and compact (${m.h1})`);
           else T.ok(m.h1 === m.want && m.want !== '16px', `${file} ${width} px: h1 uses the display token (${m.h1}, token ${m.want})`);
         } finally { await ctx.close(); }
       }
@@ -174,7 +174,7 @@ async function page(browser, server, file, { width = 1366, height = 900, theme =
       const { ctx, p } = await page(browser, server, 'index.html', { width: 1366, height: 768 });
       try {
         const m = await p.evaluate(() => ({
-          intro: document.querySelector('.bench-intro').textContent.replace(/\s+/g, ' ').trim().length,
+          intro: document.querySelector('.bench-intro-copy').textContent.replace(/\s+/g, ' ').trim().length,
           choiceTop: Math.round(document.querySelector('.bench-choice').getBoundingClientRect().top)
         }));
         T.ok(m.intro <= 160, `index.html: intro copy above the course choices is short (${m.intro} characters, was 183)`);
