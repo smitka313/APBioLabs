@@ -41,10 +41,11 @@ main.bench-portal{padding-block-start:0}
   .bench-quick-choose{max-width:26rem}
 }
 
-/* "Why these labs are different" (homepage): a short checklist beside two screenshots. */
+/* Balance the tall report under the introduction with the two landscape previews beside it. */
 .bench-why{padding-block:clamp(2.5rem,6vw,4rem);border-top:1px solid var(--line)}
-.bench-why-grid{display:grid;gap:2rem;align-items:start}
-@media(min-width:900px){.bench-why-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:3rem}}
+.bench-why-grid,.bench-why-column{display:grid;gap:clamp(1.1rem,2.4vw,1.8rem);align-items:start}
+.bench-why-column{min-width:0}
+@media(min-width:900px){.bench-why-grid{grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);gap:clamp(1.5rem,3vw,2.5rem)}}
 .bench-why h2{margin-block:.25rem .6rem}
 .bench-why ul{list-style:none;padding:0;margin:1.25rem 0 0;display:grid;gap:.85rem}
 .bench-why li{position:relative;padding-inline-start:1.7rem;line-height:1.5}
@@ -52,9 +53,8 @@ main.bench-portal{padding-block-start:0}
 .bench-why-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.5rem}
 .bench-why-figure{margin:0;display:grid;gap:.5rem}
 .bench-why-figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.bench-why-figure figcaption{font-size:.9rem;color:var(--muted);margin-bottom:.75rem}
+.bench-why-figure figcaption{font-size:.9rem;color:var(--muted);margin:0}
 .bench-why-figure video{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#000}
-.bench-tour-note{font-size:.9rem;color:var(--muted);margin:.5rem 0 0}
 .bench-shot{margin:0}
 .bench-shot img,.bench-shot video{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 /* Homepage search: one box, a status line that announces the count, and result rows at least 44 px tall. */
