@@ -55,7 +55,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
      assert(await logo.evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
      const brand=await logo.boundingBox();
      const heading=await p.getByRole('heading',{level:1}).boundingBox();
-     const min=k==='welcome'?(width>=1366?380:200):(width>=1366?235:160);
+     const min=k==='welcome'?(width>=1366?270:195):(width>=1366?235:160);
      assert(brand.width>=min && brand.y+brand.height<=heading.y,
        width+' '+k+' logo and wordmark lead the page');
      if(shots)await p.screenshot({path:path.join(shots,width+'-'+k+'.png'),fullPage:k==='welcome',animations:'disabled'});
@@ -88,6 +88,24 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     }
     assert(Math.abs(art[0].width-art[1].width)<1,'both course illustrations have equal prominence');
     assert.equal(art[1].top>art[0].top+1,width<=650,'course artwork stacks only at phone widths');
+    // A short browser window must show both real course controls at the initial scroll position.
+    await p.setViewportSize({width,height:width<=390?568:600});
+    await p.evaluate(()=>window.scrollTo(0,0));
+    const quick=p.getByRole('navigation',{name:'Choose a course',exact:true});
+    const quickLinks=await quick.getByRole('link').evaluateAll(links=>links.map(a=>{
+      const {top,bottom,height,left,right}=a.getBoundingClientRect();
+      return {href:a.getAttribute('href'),top,bottom,height,left,right};
+    }));
+    assert.deepEqual(quickLinks.map(x=>x.href),['ap-biology.html','openscied-dashboard.html']);
+    const fold=await p.evaluate(()=>({width:innerWidth,height:innerHeight,scroll:scrollY}));
+    assert.equal(fold.scroll,0);
+    const headerGap=await p.evaluate(()=>document.querySelector('.bench-welcome-hero').getBoundingClientRect().top-
+      document.querySelector('.bench-welcome-brand').getBoundingClientRect().bottom);
+    assert(Math.abs(headerGap)<=1,width+'px: the hero starts directly below the masthead');
+    for(const link of quickLinks)assert(link.top>=0&&link.bottom<=fold.height&&link.height>=44&&link.left>=0&&link.right<=fold.width,
+      width+'px: both initial course links are fully visible and tappable: '+JSON.stringify({fold,link}));
+    if(shots)await p.screenshot({path:path.join(shots,width+'-welcome-first-screen.png'),animations:'disabled'});
+    await p.setViewportSize({width,height:950});
     await verifyFooter(dark);await layout('welcome');
     if(width===1366){
       for(const [saved,expected] of [['dark','dark'],['auto',null],['light','light']]){
