@@ -18,7 +18,9 @@ const checks = [
   ['Fires shows the caveat next to the yeast model even when details are closed', () => {
     const page = read('openscied-b2-fires.html'), scene = page.match(/<section[^>]*\bid="yeast"[^>]*>([\s\S]*?)<\/section>/)[1];
     const index = scene.indexOf('id="yeast-model-limit"');
-    assert.ok(index > 0 && index < scene.indexOf('id="decomp-scene"') && index < scene.indexOf('<details'));
+    // The step's open Directions box is a <details> too; the caveat must come before any other (closed) details.
+    const firstClosedDetails = scene.replace(/<details class="ose-directions"[\s\S]*?<\/details>/g, m => ' '.repeat(m.length)).indexOf('<details');
+    assert.ok(index > 0 && index < scene.indexOf('id="decomp-scene"') && (firstClosedDetails < 0 || index < firstClosedDetails));
     assert.match(scene, /doesn’t mean 43 °C is best for all yeast/);
     assert.match(scene, /how long it stays warm/);
   }],
