@@ -5,6 +5,7 @@ on:
       - 'openscied-b4-junco*'
       - 'assets/junco-preview.svg'
       - 'tests/openscied-b4-junco*'
+      - 'tests/openscied-b4-directions.js'
       - '.github/workflows/openscied-junco.yml'
   workflow_dispatch:
 permissions:
@@ -24,6 +25,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node tests/openscied-b4-junco-browser.js
+      - run: node tests/openscied-b4-directions.js junco
       - uses: actions/upload-artifact@v4
         if: always()
         with:

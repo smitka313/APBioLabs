@@ -7,6 +7,7 @@ on:
       - 'openscied-b4-rat-burrow.js'
       - 'assets/*rat-generations*'
       - 'tests/openscied-b4-rat-generations*'
+      - 'tests/openscied-b4-directions.js'
       - '.github/workflows/openscied-rat-generations.yml'
   workflow_dispatch:
 permissions:
@@ -25,6 +26,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node tests/openscied-b4-rat-generations-browser.js
+      - run: node tests/openscied-b4-directions.js rat-generations
       - uses: actions/upload-artifact@v4
         if: always()
         with:
