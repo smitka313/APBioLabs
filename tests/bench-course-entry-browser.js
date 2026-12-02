@@ -66,17 +66,24 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     assert.deepEqual(guides,['teacher-hub.html','openscied-teacher-guide.html']); // owner decision: the AP teacher link goes to the Teacher Hub
     const art=await p.locator('.bench-choice-art').evaluateAll(list=>Promise.all(list.map(async img=>{
       await img.decode();
-      const box=img.getBoundingClientRect();
+      // Width-descriptor srcsets expose density-corrected, rounded natural dimensions.
+      // Decode the selected file without srcset to measure its actual pixel dimensions.
+      const asset=new Image();
+      asset.src=img.currentSrc;
+      await asset.decode();
+      const box=img.getBoundingClientRect(), css=getComputedStyle(img);
+      const contentHeight=box.height-parseFloat(css.borderTopWidth)-parseFloat(css.borderBottomWidth);
       return {src:img.getAttribute('src'),current:new URL(img.currentSrc).pathname,
-        intrinsic:img.naturalWidth/img.naturalHeight, rendered:box.width/box.height,
-        width:box.width, top:box.top, alt:img.getAttribute('alt')};
+        intrinsic:asset.naturalWidth/asset.naturalHeight, rendered:box.width/contentHeight,
+        width:box.width, top:box.top, fit:css.objectFit, alt:img.getAttribute('alt')};
     })));
     for(const [i,course] of ['ap','cell'].entries()){
       const stem='assets/bench-welcome-'+course+'-illustration';
       assert.equal(art[i].src,stem+'.webp');
       assert([stem+'.webp',stem+'-small.webp'].includes(art[i].current.slice(1)));
       assert(Math.abs(art[i].intrinsic-960/364)<0.01 && Math.abs(art[i].rendered-960/364)<0.04,
-        width+'px '+course+' artwork preserves its full panoramic composition');
+        width+'px '+course+' artwork preserves its full panoramic composition: '+JSON.stringify(art[i]));
+      assert.equal(art[i].fit,'contain','the artwork must not crop at narrow widths');
       assert.equal(art[i].alt,'','course title already identifies the decorative artwork');
     }
     assert(Math.abs(art[0].width-art[1].width)<1,'both course illustrations have equal prominence');
