@@ -126,7 +126,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     await p.getByRole('button',{name:theme,exact:true}).click();
     assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme.toLowerCase());
     await p.keyboard.press('Tab');
-    const ap=p.getByRole('link',{name:/Explore AP Biology labs/});await ap.focus();await ap.press('Enter');
+    const ap=quick.getByRole('link',{name:'AP Biology',exact:true});await ap.focus();await ap.press('Enter');
     await p.waitForURL('**/ap-biology.html');assert.equal(await p.locator('main#labs .card').count(),13);
     await p.locator('#home-identity .id-box').waitFor({state:'attached'});await verifyFooter(!dark);await layout('ap');
     assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme.toLowerCase());
@@ -173,7 +173,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     }
     await verifyFooter(!dark);await layout('openscied');assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),theme.toLowerCase());
     await p.getByRole('link',{name:'Biology Lab Bench home'}).click();await p.waitForURL('**/index.html');
-    const ose=p.getByRole('link',{name:/Explore OpenSciEd activities/});await ose.click();await p.waitForURL('**/openscied-dashboard.html');
+    const ose=quick.getByRole('link',{name:'OpenSciEd',exact:true});await ose.click();await p.waitForURL('**/openscied-dashboard.html');
     await p.goto(site.url+'index.html#bi2');await p.waitForURL('**/ap-biology.html#bi2');
     assert.equal(await p.locator('#bi2').count(),1);
     await p.goto(site.url+'lab01.html');assert.equal(await p.getByRole('navigation',{name:'Breadcrumb'}).getByRole('link',{name:'All labs',exact:true}).getAttribute('href'),'ap-biology.html');
