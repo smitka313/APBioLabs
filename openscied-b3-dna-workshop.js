@@ -26,6 +26,46 @@
     chain:{title:'Build a Chain (Translation)',task:'Translation means reading RNA to build an amino acid chain. Read each group of three bases (a codon). Use the codon wheel to choose an amino acid or Stop.',prompt:'Which codon tells the ribosome to stop? Is an amino acid added there?',note:'The ribosome reads the message from its marked 5′ end toward 3′.',hint:'Read the RNA letters above this spot from left to right. Look up that codon in the wheel.'},
     sort:{title:'Match products to processes',task:'Match a product to each process. Copying DNA prepares for cell division. Making RNA and reading it are two different steps that can build a chain.',prompt:'A classmate says, “Copying DNA makes a chain.” Use two products from your workshop to correct them.',ready:'Workshop complete. You matched each process with what it makes.',hint:'Compare this step with the product you made earlier. Your completed evidence is beside the board.'}
   };
+  // Student directions shown at the top of each step. Wording only: the model and checks are unchanged.
+  // Control names in <strong> must match the on-screen labels (tests/openscied-b3-directions.js checks them).
+  // The last item of steps 1-5 names the real Next button, read from #dw-next after controls() runs.
+  const WRITE='Optional: answer the question under <strong>Record what you notice (optional)</strong>.';
+  const DIRECTIONS={
+    nucleotide:['Look at the three pieces in the tray: a phosphate, a DNA sugar and the base A.',
+      'Drag each piece to the space with its name, or tap the piece and then the space.',
+      'Put the sugar in the middle. The phosphate and the base both attach to it.',WRITE],
+    build:['Use the base-pairing key: A pairs with T, and C pairs with G.',
+      'For each empty space, look at the base directly across from it on the other strand.',
+      'Drag or tap the matching nucleotide into the space. A piece that does not fit is turned away, so try another one.',
+      'Fill every empty space. The counter above the workbench shows how many are placed. Made a slip? Select <strong>Undo last placement</strong>.',WRITE],
+    copy:['The two original strands have pulled apart. Each one is a template for a new strand.',
+      'For each empty space, place the DNA nucleotide that pairs with the base across from it: A with T, C with G.',
+      'Fill the spaces in both daughter molecules.',
+      'Look at the result: each copy has one original strand and one new strand.',WRITE],
+    rna:['Read the DNA template strand and use the DNA → RNA pairing key.',
+      'Place the RNA piece that pairs with each template base. RNA uses U instead of T, so an A in the DNA pairs with U.',
+      'Fill every empty RNA space.',WRITE],
+    chain:['Read the RNA in groups of three letters (codons), from left to right.',
+      'AUG starts the chain and adds Met (methionine). Place that tile under the first AUG.',
+      'Look up each other codon in the codon wheel. Open <strong>Explore the full RNA codon wheel</strong> for a bigger view.',
+      'Place the amino acid for each codon. A stop codon gets Stop, which adds no amino acid.',WRITE],
+    sort:['Read the input and the product on each tile.',
+      'Drag or tap each product to the process that makes it: Copy DNA, Make RNA, or Build a chain.',WRITE,
+      'Your work saves by itself in this browser on this device. Under <strong>Save or share your record</strong>, select <strong>Preview report</strong>, check your name and class period, then download or print your report to hand in.',
+      'Optional: select <strong>Continue to DNA Copying, p53 &amp; Gene Expression</strong> to start the next activity.']
+  };
+  function renderDirections(step){
+    const list=E('directions-list');
+    if(!list)return;
+    const items=DIRECTIONS[step].map(html=>{const li=document.createElement('li');li.innerHTML=html;return li;});
+    if(!E('next').hidden){
+      const li=document.createElement('li'),label=document.createElement('strong');
+      label.textContent=E('next').textContent;
+      li.append('Select ',label,'. It turns on when every space in this step is filled.');
+      items.push(li);
+    }
+    list.replaceChildren(...items);
+  }
   const DISCIPLINE={build:'DNA letter',copy:'DNA letter',rna:'RNA letter',chain:'RNA codon',sort:'Process'};
   const node=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};
   function announce(message,tone='') {const el=E('feedback');el.textContent=message;el.dataset.tone=tone;}
@@ -403,7 +443,7 @@
     E('model-note').hidden=!lesson.note;E('model-note').textContent=lesson.note||'';
     E('response-label').textContent=lesson.prompt;
     E('response').value=state.answers[state.step]||'';
-    renderBoard(state.step);renderEvidence();controls();
+    renderBoard(state.step);renderEvidence();controls();renderDirections(state.step);
   }
   function goto(step,{focus=true,persist=true}={}){
     if(!available(step))return false;

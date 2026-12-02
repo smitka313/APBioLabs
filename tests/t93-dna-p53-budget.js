@@ -1,5 +1,6 @@
 /* DNA Copying, p53 and Gene Expression companion: keeps the page light.
-   Budget (counted in the browser, one section at a time, excluding the two scenes, the "Your data" boxes, the report and the footer):
+   Budget (counted in the browser, one section at a time, excluding the two scenes, the "Your data" boxes, the report, the footer
+   and the step-by-step "Directions" boxes, which are how-to help rather than reading content):
      - words a student sees by default (not inside a closed "Show more" / "Write more" disclosure) <= 1500 on the whole page, <= 300 per section
      - words including closed disclosures <= 2400
      - free-text boxes a student sees by default <= 8, all free-text boxes (with "Write more") <= 12
@@ -26,7 +27,7 @@ const stub = pg => pg.route(/gc\.zgo\.at|fonts\.(googleapis|gstatic)\.com/, r =>
       await p.evaluate(x => { location.hash = x; }, id);
       await p.waitForFunction(x => document.querySelector('#' + x + '.is-current'), id);
       const m = await p.evaluate(id => {
-        const sec = document.getElementById(id), EX = '.scene-host,.your-data,.attribution,#investigation-report,.pager,.submit-card';
+        const sec = document.getElementById(id), EX = '.scene-host,.your-data,.attribution,#investigation-report,.pager,.submit-card,.ose-directions';
         let vis = 0, all = 0;
         const tw = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
         for (let n; (n = tw.nextNode());) {
