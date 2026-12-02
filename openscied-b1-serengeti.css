@@ -499,3 +499,4 @@
 .sg-top{width:min(100% - 2.4rem,100rem);margin-inline:auto;background:var(--sg-paper);color:var(--sg-ink)}
 .sg-top a,.sg-top button{color:var(--sg-ink)}
 .sg-top button:hover{background:var(--sg-accent-soft);color:var(--sg-accent-text)}
+.sg-body .ose-directions-note{margin-top:.45rem}

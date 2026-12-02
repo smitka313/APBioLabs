@@ -131,12 +131,15 @@ async function auditNotesAndRain(browser,base){
   for(const [width,height,dark] of [[390,844,true],[768,1024,false],[1366,768,false],[1920,1080,false],[683,768,true]]){
     await p.setViewportSize({width,height});await p.emulateMedia({colorScheme:dark?'dark':'light'});await p.goto(server.url+'openscied-b1-migration.html');await p.evaluate(d=>document.documentElement.dataset.theme=d?'dark':'light',dark);
     if(width===390||(width===1366&&height===768)){
-      await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      // The open step directions sit above the explorer, so measure the first screen that starts
+      // right below them (a student who has read them, or collapsed them, sees this view).
+      await p.evaluate(()=>{const d=document.getElementById('mx-explore-directions');window.scrollTo({top:d?Math.floor(d.getBoundingClientRect().bottom+scrollY):0,behavior:'instant'});});
       const firstFold=await p.evaluate(()=>{
         const rect=id=>document.getElementById(id).getBoundingClientRect();
         const map=rect('migration-map');
         const controlRects=Object.fromEntries(['previous','play','month-slider','next'].map(id=>[id,rect(id).toJSON()]));
-        return {fit:window.scrollY===0 && map.bottom<=innerHeight+1 && Object.values(controlRects).every(b=>
+        const directions=document.getElementById('mx-explore-directions');
+        return {fit:Boolean(directions) && directions.getBoundingClientRect().bottom<=map.top && map.bottom<=innerHeight+1 && Object.values(controlRects).every(b=>
           b.width>0 && b.height>0 && b.top>=0 && b.bottom<=map.top+1),
           scroll:window.scrollY,map:map.toJSON(),controls:controlRects};
       });

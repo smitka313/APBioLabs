@@ -149,3 +149,4 @@
    it keeps the same width and side padding that the header used to give it. */
 .mx > .mx-top{max-width:1640px;margin-inline:auto;padding-inline:clamp(14px,3vw,48px)}
 @media(max-width:480px){.mx > .mx-top{padding-inline:12px}}
+.mx .ose-directions-note{margin:.45rem 0 0}

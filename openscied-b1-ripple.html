@@ -49,7 +49,14 @@
 <noscript>JavaScript is needed for the model and to save your work.</noscript>
 <section id="build" class="rp-panel" aria-labelledby="build-title">
   <h2 id="build-title" tabindex="-1">Build the web</h2>
-  <p>Drag one part of the ecosystem onto another, or tap the two parts in order. With a keyboard, use Tab and Enter or Space to select the start and end of the arrow. Press Esc to cancel.</p>
+  <details class="ose-directions" id="rp-build-directions" open><summary>Directions: what to do in this step</summary><ol>
+   <li>Find six cause-and-effect arrows between the parts of this patch. Start with the herd: where does the dung on this patch come from?</li>
+   <li>To draw an arrow, drag one part onto another, or tap the starting part and then the ending part. With a keyboard, use Tab and Enter or Space. Press Esc to cancel.</li>
+   <li>Choose <strong>↑ Increases</strong> or <strong>↓ Decreases</strong> to say what the first part does to the second. If it is wrong, read the reason and try the other one. <strong>Cancel</strong> stops this arrow.</li>
+   <li>Stuck? Select <strong>Get a hint</strong>.</li>
+   <li>Watch the connection counter. Open <strong>Review your connections and why they work</strong> to read why each arrow works.</li>
+   <li>When all six arrows are placed, select <strong>Continue to your prediction</strong>.</li>
+  </ol><p class="ose-directions-note">Your web saves in this browser on this device as you go.</p></details>
   <div class="rp-coach">
     <div><strong id="rp-count">0 of 6 connections</strong><p id="rp-next" role="status">Find six arrows to finish your web.</p></div>
     <button type="button" class="btn" id="rp-hint" aria-expanded="false" aria-controls="rp-clue">Get a hint</button>
@@ -72,6 +79,14 @@
 </section>
 <section id="compare" class="rp-panel" aria-labelledby="compare-title" hidden>
   <h2 id="compare-title" tabindex="-1">Predict and compare</h2>
+  <details class="ose-directions" id="rp-compare-directions" open><summary>Directions: what to do in this step</summary><ol>
+   <li>Read the question about dung beetle activity. Choose an answer in <strong>My prediction</strong>.</li>
+   <li>Explain your thinking in the box under <q>Why do you think so?</q>, then select <strong>Save prediction</strong>.</li>
+   <li>Move half the herd: drag two wildebeest groups to the <strong>Neighboring patch</strong>, or select a group and then select <strong>Neighboring patch</strong>. Do this twice.</li>
+   <li>Watch the ripple move. Drag the <strong>Model step</strong> slider to go step by step, or select <strong>Replay ripple</strong> to watch again.</li>
+   <li>Compare each part at the same step: usual visit → fewer visitors. Check the results table below.</li>
+   <li>Select <strong>Explain the ripple</strong>.</li>
+  </ol></details>
 <p class="ose-model-limit"><strong>Model limit:</strong> A value of 100 is the starting point, not a field count. An encounter means predators had a chance to find prey; it does not count predators.</p>
   <form id="rp-form" class="rp-box">
     <p>What happens to <strong>dung beetle activity</strong> if half as many wildebeest visit this patch?</p>
@@ -82,7 +97,7 @@
   </form>
   <div id="rp-experiment" hidden>
     <h3>Move half the herd</h3>
-    <p>Drag two wildebeest groups to the neighboring patch, or select each group and then the destination. Use Tab and Enter or Space to do this with a keyboard. Only the study patch is measured.</p>
+    <p>Use Tab and Enter or Space to move a group with a keyboard. Only the study patch is measured.</p>
     <div class="rp-pasture" id="rp-pasture">
       <div class="rp-plot"><strong>Study patch</strong><div class="rp-herds" id="rp-stay"></div></div>
       <div class="rp-plot"><button type="button" class="btn rp-refuge" id="rp-refuge" aria-describedby="rp-herd-note">Neighboring patch</button><div class="rp-herds" id="rp-away"></div></div>
@@ -101,6 +116,13 @@
 </section>
 <section id="explain" class="rp-panel" aria-labelledby="explain-title" hidden>
   <h2 id="explain-title" tabindex="-1">Explain the ripple</h2>
+  <details class="ose-directions" id="rp-explain-directions" open><summary>Directions: what to do in this step</summary><ol>
+   <li>Read <q>Direct or indirect?</q> below. Then look at the results table: compare the same part at the same model step in both runs.</li>
+   <li>In <q>Trace a ripple</q>, name at least two links from your web. Use two values for the same part and step to compare the usual visit with fewer visitors.</li>
+   <li>In <q>Name a limit</q>, write one thing that could change in the real Serengeti that this model left out or kept the same.</li>
+   <li>Select <strong>Finish investigation</strong>. It unlocks when both answers are written.</li>
+   <li>To hand in, select <strong>Preview report</strong> to check your name, class period, and what is still to do. Then choose <strong>Download Word (.docx)</strong> or <strong>Print or save as PDF</strong>, and turn in that file where your teacher says.</li>
+  </ol><p class="ose-directions-note">Your work saves automatically in this browser on this device. Come back on the same device and browser to keep working. Downloading a report does not submit it.</p></details>
   <p><strong>Direct or indirect?</strong> Wildebeest add dung directly. To affect the beetles, they first have to change the dung supply. That’s an indirect effect: it takes more than one arrow.</p>
   <div class="rp-build">
     <div id="rp-evidence" class="rp-box"></div>
