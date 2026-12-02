@@ -2,6 +2,7 @@ name: Bear Thermoregulation Lab
 on:
   pull_request:
     paths:
+      - 'tests/openscied-b5-directions.js'
       - 'openscied-b5-thermoregulation*'
       - 'assets/openscied-bear-thermoregulation.svg'
       - 'assets/openscied-bear-profile-*.svg'
@@ -24,3 +25,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node tests/openscied-b5-thermoregulation-browser.js
+      - run: node tests/openscied-b5-directions.js thermoregulation

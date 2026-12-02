@@ -2,6 +2,7 @@ name: Arctic Bear Futures and Hybridization
 on:
   pull_request:
     paths:
+      - 'tests/openscied-b5-directions.js'
       - 'openscied-b5-hybrid*'
       - 'assets/openscied-hybrid-*.svg'
       - 'assets/openscied-atlas-b5-hybrid.svg'
@@ -26,6 +27,7 @@ jobs:
       - run: node tests/openscied-b5-hybrid-data.js
       - run: python3 tools/build-seo.py --check
       - run: HYBRID_SCREENSHOTS=/tmp/hybrid-screenshots node tests/openscied-b5-hybrid-browser.js
+      - run: node tests/openscied-b5-directions.js hybrid
       - uses: actions/upload-artifact@v4
         if: always()
         with:

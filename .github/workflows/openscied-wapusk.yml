@@ -2,6 +2,7 @@ name: Three Bears in Wapusk
 on:
   pull_request:
     paths:
+      - 'tests/openscied-b5-directions.js'
       - 'openscied-b5-wapusk*'
       - 'assets/openscied-wapusk.svg'
       - 'assets/wapusk-*.webp'
@@ -23,6 +24,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node tests/openscied-b5-wapusk-browser.js
+      - run: node tests/openscied-b5-directions.js wapusk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
