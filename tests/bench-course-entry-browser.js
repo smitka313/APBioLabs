@@ -61,6 +61,13 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
      if(shots)await p.screenshot({path:path.join(shots,width+'-'+k+'.png'),fullPage:k==='welcome',animations:'disabled'});
     };
     assert.match(await p.getByRole('heading',{level:1}).textContent(),/Choose your course/);
+    const whyActions=p.getByRole('region',{name:'Why these labs are different'}).locator('.bench-why-actions');
+    const apBrowse=whyActions.getByRole('link',{name:'Browse the AP labs',exact:true});
+    const oseBrowse=whyActions.getByRole('link',{name:'Browse OpenSciEd activities',exact:true});
+    assert.equal(await apBrowse.getAttribute('href'),'ap-biology.html');
+    assert.equal(await oseBrowse.getAttribute('href'),'openscied-dashboard.html');
+    assert.equal(await oseBrowse.getAttribute('class'),await apBrowse.getAttribute('class'),
+      'the lower landing section gives both courses equally styled links');
     assert.equal(await p.locator('.bench-choice').count(),2);assert.equal(await p.locator('.bench-choice-art').count(),2);
     const guides=await p.locator('.bench-guide').evaluateAll(l=>l.map(a=>a.getAttribute('href')));
     assert.deepEqual(guides,['teacher-hub.html','openscied-teacher-guide.html']); // owner decision: the AP teacher link goes to the Teacher Hub
