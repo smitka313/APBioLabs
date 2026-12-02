@@ -3,7 +3,7 @@
    and every button or control it names in <strong> exists on the page with an accessible name
    that contains that visible text. The last step of each activity says how work is saved and how to
    hand it in. No sideways scroll at 390 px with every step shown.
-   Run: NODE_PATH=$(npm root -g) node tests/openscied-b4-directions.js */
+   Run: NODE_PATH=$(npm root -g) node tests/openscied-b4-directions.js [hawksbeard|junco|rat-generations|wildlife-corridor] */
 const fs = require('fs');
 const path = require('path');
 const { ok, done, launch, ctxFor, serve, ROOT } = require('./_h');
@@ -25,6 +25,10 @@ const ACTIVITIES = [
   { file: 'openscied-b4-wildlife-corridor.html', sections: 'section[data-wc-step]', steps: [
     ['wc-predict', 'wc-dir-predict', 5], ['wc-model', 'wc-dir-model', 5], ['wc-explain', 'wc-dir-explain', 5]], later: {} },
 ];
+// Optional filter for CI, e.g. `node tests/openscied-b4-directions.js junco` checks only the junco activity.
+const ONLY = process.argv[2];
+const RUN = ONLY ? ACTIVITIES.filter(a => a.file.includes(ONLY)) : ACTIVITIES;
+if (ONLY && !RUN.length) { console.error('No B4 activity matches ' + ONLY); process.exit(1); }
 
 /* Show every step at once (as the student reaches them one by one). The shared report tray then moves into
    the final step, where it shows its download and print buttons. */
@@ -73,7 +77,7 @@ async function inspect(page, act) {
   try {
     const ctx = await ctxFor(b, { width: 1366, height: 900 });
     await ctx.route(/gc\.zgo\.at/, r => r.abort());
-    for (const act of ACTIVITIES) {
+    for (const act of RUN) {
       console.log('\n' + act.file);
       const page = await ctx.newPage();
       const errors = [];
@@ -107,7 +111,7 @@ async function inspect(page, act) {
 
     const phone = await ctxFor(b, { width: 390, height: 844, dark: true, touch: true });
     await phone.route(/gc\.zgo\.at/, r => r.abort());
-    for (const act of ACTIVITIES) {
+    for (const act of RUN) {
       const page = await phone.newPage();
       await page.goto(srv.url + act.file);
       await page.waitForTimeout(700);
