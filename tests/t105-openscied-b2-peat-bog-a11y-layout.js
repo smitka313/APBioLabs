@@ -97,6 +97,9 @@ async function fill(p) {   // put data in every box
       // the whole bog picture and the numbers are on screen together on a laptop
       if (w === 1366) {
         await go(p, 'bog'); await p.evaluate(() => B2Peat.setState({ tilt: 23.44, temp: 10, co2: 420, o2: 21, wet: 75, burn: 0 }));
+        // The step now opens with a Directions box; a student reads it, then scrolls to the picture. Measure from there.
+        await p.evaluate(() => { const s = document.getElementById('bog-svg'), h = document.querySelector('.site-header, header')?.getBoundingClientRect().height || 0; scrollTo(0, s.getBoundingClientRect().top + scrollY - h - 8); });
+        await p.waitForTimeout(150);
         const fit = await p.evaluate(() => { const s = document.getElementById('bog-svg').getBoundingClientRect(), m = document.getElementById('meters').getBoundingClientRect(); return { svgBottom: s.bottom, metersTop: m.top, h: innerHeight, svgTop: s.top }; });
         T.ok(fit.svgTop >= 0 && fit.metersTop < fit.h, 'at 1366x768 the bog picture and the number boxes are on screen together ' + JSON.stringify(fit));
       }

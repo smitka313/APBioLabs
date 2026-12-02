@@ -114,7 +114,7 @@ const ann = p => p.locator('#announcer').textContent();
     await p.evaluate(() => B2Peat.setState({ temp: -5, burn: 50 }));
     T.ok((await meters(p))[2] === 0 && /Frozen peat won.t burn/.test(await p.locator('#notes').innerText()), 'C3: -5 C with Burning 50%: burning meter 0 and the note says frozen peat won\'t burn: ' + await meters(p));
     await p.evaluate(() => { location.hash = 'graph'; }); await p.waitForFunction(() => document.querySelector('#graph.is-current'));
-    await p.selectOption('#xVar', 'temp'); await p.locator('#graph summary').click();
+    await p.selectOption('#xVar', 'temp'); await p.locator('#graph details.disclose > summary').click();
     T.ok(await p.locator('#explore-table tbody tr').first().locator('td').nth(2).innerText() === '0', 'C3: the section 3 table reads Burning 0 at -5 C');
 
     // ---------- C5: typed values that change are announced and shown ----------

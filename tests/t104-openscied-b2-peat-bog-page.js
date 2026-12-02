@@ -123,7 +123,7 @@ const setRange = async (p, id, v) => { await p.evaluate(([i, x]) => { const r = 
     T.ok(/Rate \(0–100, simulated\)/.test(await p.locator('#explore text.axis-title').allTextContents().then(a => a.join('|'))) && /Summer temperature \(°C\)/.test(await p.locator('#explore').evaluate(e => e.textContent)), 'axis titles with units');
     await p.selectOption('#xVar', 'wet');
     T.ok(/Water level in the bog \(%\)/.test(await p.locator('#explore').evaluate(e => e.textContent)), 'choosing a variable redraws the axis');
-    await p.locator('#graph summary').click();
+    await p.locator('#graph details.disclose > summary').click();
     T.ok(await p.locator('#explore-table tbody tr').count() === 13 && /Simulated rates/.test(await p.locator('#explore-table caption').innerText()), 'graph has a data table alternative (13 rows)');
     await go(p, 'zombie');
     await p.click('#zSetup');
