@@ -53,7 +53,9 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
         'direct first visit to OpenSciEd also starts in Dark');
       await p.goto(site.url+'index.html');
     }
-    assert.equal(await homeTheme.inputValue(),'auto','the footer selector follows the saved setting');
+    // The 1366px course-switch case above explicitly clears the saved preference.
+    assert.equal(await homeTheme.inputValue(),width===1366?'dark':'auto',
+      'the footer selector follows the saved setting, or Dark after the reset');
     await chooseWelcomeTheme(dark?'Dark':'Light');
     const verifyFooter=async (darkExpected)=>{
      const mark=p.getByRole('link',{name:'Return to the Biology Lab Bench welcome page',exact:true});
