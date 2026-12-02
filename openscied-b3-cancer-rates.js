@@ -712,7 +712,7 @@
     const ol=$('worked-steps');ol.replaceChildren();
     steps.forEach((st,i)=>{
       const li=node('li'),b=node('button','Show on chart','btn btn--sm');b.type='button';
-      b.setAttribute('aria-label','Show step '+(i+1)+' on the chart');
+      b.setAttribute('aria-label','Show on chart: step '+(i+1));
       b.addEventListener('click',()=>{
         state.view='types';const s=current();s.measure='incidence';s.sort='incidence';s.dir='desc';s.query='';
         if(st.a){s.a=st.a;s.b=st.b;}
@@ -743,7 +743,7 @@
     ];
     for(const [k,label,text] of frames){
       const box=node('div',undefined,'cr-frame'),b=node('button','Use this starter','btn btn--sm');b.type='button';
-      b.setAttribute('aria-label','Use the '+label.toLowerCase()+' starter');
+      b.setAttribute('aria-label','Use this starter for your '+label.toLowerCase());
       b.addEventListener('click',()=>{const t=$(k);t.value=t.value.trim()?t.value.trimEnd()+'\n'+text:text;t.dispatchEvent(new Event('input'));t.focus();const blank=t.value.indexOf('___');if(blank>=0)t.setSelectionRange(blank,blank+3);});
       box.append(node('p',label+': '+text),b);host.append(box);
     }

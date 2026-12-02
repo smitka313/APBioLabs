@@ -407,3 +407,11 @@ body:has(.cr-case-modal[open]){overflow:hidden}
 .cr-blank-note{margin:.15rem 0 .4rem;font-size:.88rem;font-weight:700;color:var(--cr-death)}
 .cr-blank-note::before{content:"! "}
 textarea[aria-invalid="true"]{border-color:var(--cr-death);border-width:2px}
+
+/* Step-by-step directions at the top of each tab */
+.cr-directions{margin:.5rem 0 .9rem;padding:.7rem .9rem;border:2px solid var(--cr-a);border-radius:var(--r,14px);background:var(--cr-a-bg);color:var(--ink)}
+.cr-directions>summary{cursor:pointer;font-weight:800;font-size:1.02rem;min-height:32px;display:list-item;padding-block:.15rem}
+.cr-directions ol{margin:.35rem 0 .1rem;padding-left:1.5rem;display:grid;gap:.35rem}
+.cr-directions li{line-height:1.45}
+.cr-directions-note{margin:.45rem 0 0;font-size:.92rem}
+.cr-directions--folder{margin:.2rem 0 .7rem}
