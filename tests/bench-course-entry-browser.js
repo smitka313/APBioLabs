@@ -62,7 +62,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     };
     assert.match(await p.getByRole('heading',{level:1}).textContent(),/Choose your course/);
     const why=p.getByRole('region',{name:'Why these labs are different'});
-    assert.equal(await why.locator('.bench-why-grid > div > ul > li').count(),3);
+    assert.equal(await why.locator('.bench-why-copy > ul > li').count(),3);
     assert.equal(await p.locator('.bench-data-note p').first().textContent(),"Use a virtual lab when a student misses class or you don’t have the equipment.");
     assert(await p.evaluate(()=>{
       const cards=document.querySelector('.bench-choices'),search=document.querySelector('.bench-search'),why=document.querySelector('.bench-why');
@@ -122,6 +122,21 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     if(shots)await p.screenshot({path:path.join(shots,width+'-welcome-first-screen.png'),animations:'disabled'});
     await p.setViewportSize({width,height:950});
     await verifyFooter(dark);await layout('welcome');
+    const showcase=await why.evaluate(el=>{
+      const box=sel=>el.querySelector(sel).getBoundingClientRect().toJSON();
+      return {copy:box('.bench-why-copy'),report:box('.bench-why-report'),
+        overview:box('.bench-why-overview'),video:box('.bench-why-walkthrough')};
+    });
+    assert(showcase.report.top>=showcase.copy.bottom,'report follows the introduction');
+    assert(showcase.video.top>=showcase.overview.bottom,'walkthrough follows the lab overview');
+    if(width>=900){
+      assert(Math.abs(showcase.report.left-showcase.copy.left)<1&&showcase.overview.left>showcase.report.right,
+        'the report fills the left column and the landscape previews sit to its right');
+      assert(Math.abs(showcase.copy.top-showcase.overview.top)<1,'both showcase columns start at the same height');
+    }else{
+      assert(showcase.overview.top>=showcase.report.bottom&&Math.abs(showcase.overview.left-showcase.copy.left)<1,
+        'the showcase reads in one column on narrow screens');
+    }
     if(width===390){
       const search=p.getByRole('searchbox',{name:'Find an activity'});
       for(const [term,href] of [['osmosis','lab04.html'],['cancer','openscied-b3-cancer-rates.html']]){
