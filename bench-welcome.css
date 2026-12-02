@@ -32,7 +32,16 @@ main.bench-portal{padding-block-start:0}
 .bench-portal-theme{display:flex;flex-wrap:wrap;gap:.15rem}
 .bench-portal-theme button{min-height:44px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font:inherit;font-size:.8rem;padding:.18rem .42rem}
 .bench-portal-theme button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);font-weight:750}
-@media(max-width:650px){.bench-choices{grid-template-columns:1fr}}
+/* A native picker preserves all three choices without a second masthead row. */
+.bench-mobile-theme{display:none}
+@media(max-width:650px){
+  .bench-choices{grid-template-columns:1fr}
+  .bench-welcome-brand .bench-brandbar-inner{flex-wrap:nowrap;gap:.4rem;justify-content:space-between}
+  .bench-welcome-brand .bench-logo{flex:0 1 190px;min-width:0;width:190px}
+  .bench-welcome-brand .welcome-for-teachers{flex:none;padding-inline:.55rem;font-size:.8rem;white-space:nowrap}
+  .bench-welcome-brand .bench-portal-theme{display:none}
+  .bench-mobile-theme{display:block;flex:none;min-height:44px;padding-inline:.32rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.8rem}
+}
 /* Keep both course links visible before the illustration cards on every screen. */
 .bench-quick-choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
 .bench-quick-choose a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-align:center;white-space:normal}
@@ -54,6 +63,18 @@ main.bench-portal{padding-block-start:0}
 .bench-why-figure{margin:0;display:grid;gap:.5rem}
 .bench-why-figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .bench-why-figure figcaption{font-size:.9rem;color:var(--muted);margin:0}
+.bench-why-figure a{text-underline-offset:3px}
+.bench-report-excerpt{padding:clamp(.85rem,2.2vw,1.25rem);border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+.bench-report-label{margin:0;color:var(--accent);font-size:.78rem;font-weight:750;letter-spacing:.06em;text-transform:uppercase}
+.bench-report-excerpt h3{margin:.2rem 0 .7rem;font-size:1.08rem;line-height:1.25}
+.bench-report-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.85rem 1rem}
+.bench-report-columns p{margin:0 0 .15rem;font-size:.9rem}
+.bench-report-columns table{width:100%;margin:0;font-size:.87rem;border-collapse:collapse}
+.bench-report-columns caption{text-align:left;color:var(--muted);font-size:.8rem;padding:0 0 .3rem}
+.bench-report-columns :is(th,td){padding:.32rem .4rem;border-bottom:1px solid var(--line)}
+.bench-report-columns th{text-align:left;font-weight:600}
+.bench-report-columns td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bench-report-columns blockquote{margin:0;padding-inline-start:.65rem;border-inline-start:2px solid var(--accent);color:var(--ink);font-size:.9rem;line-height:1.45}
 .bench-why-figure video{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#000}
 .bench-shot{margin:0}
 .bench-shot img,.bench-shot video{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}

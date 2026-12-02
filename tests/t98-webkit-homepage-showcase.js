@@ -1,4 +1,4 @@
-/* Homepage "Why these labs are different" screenshots and walkthrough on an iPhone-sized screen, in the engine picked by
+/* Homepage "Why these labs are different" map, report excerpt, and walkthrough on an iPhone-sized screen, in the engine picked by
    BROWSER=chromium|firefox|webkit (CI runs it on WebKit). Prints each media element's drawn size and ratio, and the
    ratio its file should have, so the CI log shows what Safari renders. Fails if any drawn ratio is more than 3% off.
    Run: BROWSER=webkit NODE_PATH=./node_modules node tests/t98-webkit-homepage-showcase.js */
@@ -25,7 +25,9 @@ const playwright = require('playwright');
   for (const r of rows) console.log(JSON.stringify(r));
   const bad = rows.filter(r => Math.abs(r.drawn[2] - r.declared) / r.declared > 0.03 || Math.abs(r.box[2] - r.declared) / r.declared > 0.03);
   const over = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
-  T.ok(rows.length === 3, 'three media elements (two screenshots and the walkthrough) are on the page');
+  T.ok(rows.length === 2, 'the Serengeti map and AP walkthrough are on the page');
+  T.ok(await p.locator('.bench-report-excerpt table').isVisible(), 'report data remain readable HTML on a phone');
+  T.ok(await p.getByRole('combobox', { name: 'Theme', exact: true }).isVisible(), 'the phone header has one theme picker');
   T.ok(bad.length === 0, 'every screenshot and the video is drawn at its true proportions (' + (bad.length ? JSON.stringify(bad) : 'all within 3%') + ')');
   T.ok(!over, 'no sideways scroll on the iPhone-sized screen');
   T.ok(errs.length === 0, 'no page errors (' + errs.join('; ') + ')');
