@@ -86,6 +86,20 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       const errs = []; p.on('pageerror', e => errs.push(e.message));
       await p.route(/gc\.zgo\.at|fonts\./, rt => rt.fulfill({ status: 200, body: '' }));
       await p.goto(server.url + 'openscied-b3-cancer-rates.html'); await p.waitForTimeout(500);
+      // Directions boxes: present, open, numbered, and every button they name exists on the page.
+      const directions = async (id, n, buttons) => {
+        const box = p.locator('#' + id), steps = await box.locator('ol > li').count();
+        const missing = [];
+        // Visible text, and (for buttons with an aria-label) an accessible name that contains the visible words.
+        for (const name of buttons) if (!(await p.evaluate(n => [...document.querySelectorAll('button')].some(el => el.textContent.includes(n) && (!el.hasAttribute('aria-label') || el.getAttribute('aria-label').includes(n))), name))) missing.push(name);
+        return { ok: await box.isVisible() && await box.evaluate(d => d.open) && steps === n && !missing.length, steps, missing };
+      };
+      { const d = await directions('cr-directions-predict', 5, ['Save prediction & open the Evidence Folder']);
+        T.ok(d.ok && /Directions: what to do on this page/.test(await p.locator('#cr-directions-predict summary').textContent()), `${width}: Predict starts with five numbered directions (${JSON.stringify(d)})`); }
+      await p.locator('#cr-income-cards > summary').click();
+      { const d = await directions('cr-directions-folder', 6, ['Save observation', 'Explore More Data']);
+        T.ok(d.ok, `${width}: the Evidence Folder starts with six numbered directions (${JSON.stringify(d)})`); }
+      await p.locator('#cr-income-cards > summary').click();
       await p.locator('#cr-prediction').selectOption('different'); await p.fill('#cr-reason', 'Some cancers are found often but treated well.'); await p.locator('#cr-lock').click();
       const open = async id => { await p.locator('#' + id + '-tab').click(); await p.locator('#' + id).waitFor({ state: 'visible' }); };
       const close = async () => { await p.locator('#cr-case-close').click(); await p.locator('#cr-case-dialog').waitFor({ state: 'hidden' }); };
@@ -116,6 +130,8 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
       await p.fill('#cr-income-question', 'Why is lung cancer the deadliest even though breast cancer is diagnosed more?'); await p.locator('#cr-income-explore').click(); await p.waitForTimeout(300);
 
       await p.locator('#cr-view').selectOption('types'); await p.waitForTimeout(150);
+      { const d = await directions('cr-directions-explore', 6, ['Show on chart', 'Show me where to look', 'Pin this comparison', 'Use my evidence']);
+        T.ok(d.ok && await p.locator('#cr-directions-explore').evaluate(b => b.compareDocumentPosition(document.getElementById('cr-worked')) & Node.DOCUMENT_POSITION_FOLLOWING), `${width}: Explore starts with six numbered directions, above the worked example (${JSON.stringify(d)})`); }
       T.ok(await p.locator('#cr-detective').isVisible() && /Warm-up: read the chart Question 1 of 5: Find Lung and Bronchus/.test(await p.locator('#cr-clue legend').textContent()) &&
         /0 of 5 answered in this view · 0 of 16 trends found overall/.test(await p.locator('#cr-detective-count').textContent()),
         `${width}: Trend detective starts with a read-the-chart warm-up and shows progress`);
@@ -239,6 +255,11 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
         `${width}: the claim starter fills in the pinned groups and values`);
       await p.locator('#cr-frames button', { hasText: 'Use this starter' }).first().click();
       T.ok(/^In the “Published U\.S\./.test(await p.locator('#cr-claim').inputValue()) && await p.evaluate(() => document.activeElement?.id === 'cr-claim'), `${width}: Use this starter puts the frame in the claim box`);
+      { const d = await directions('cr-directions-explain', 6, ['Use this starter', 'Finish investigation', 'Preview report']);
+        T.ok(d.ok, `${width}: Explain starts with six numbered directions (${JSON.stringify(d)})`); }
+      await p.locator('#cr-directions-explain > summary').click();
+      T.ok(!(await p.locator('#cr-directions-explain').evaluate(b => b.open)), `${width}: a directions box can be collapsed`);
+      await p.locator('#cr-directions-explain > summary').click();
       // Starter blanks are not answers: Finish stays off and names the response that still has a blank.
       await p.locator('#cr-frames button', { hasText: 'Use this starter' }).nth(1).click();
       await p.locator('#cr-evidence-confirm').check();
