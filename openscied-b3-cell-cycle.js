@@ -450,8 +450,19 @@
       card.querySelector('.phase-status').textContent=!st?'':(st.met?'✓ met':(isCur?'Now · ':'')+st.text);
     });
   }
+  // Directions for the game step start open. While a round is running on a wide screen, the board is sized to fit
+  // the window (fitGameViewport), so the box starts closed there unless the student has opened or closed it.
+  // Students can still open it with one click.
+  let gameDirectionsAuto=true;
+  function syncGameDirections(running){
+    const box=document.getElementById('cc-dir-cell-game');
+    if(box&&gameDirectionsAuto)box.open=!(running&&window.innerWidth>=1100);
+  }
+  document.getElementById('cc-dir-cell-game')?.querySelector('summary')?.addEventListener('click',function(){gameDirectionsAuto=false;});
+  document.getElementById('cc-dir-cell-game')?.addEventListener('toggle',function(){fitGameViewport();});
   function renderGame(){
     const g=state.game,setup=$('#game-setup'),panel=$('#game-panel');
+    syncGameDirections(!!g.round);
     $('#cell-game').classList.toggle('game-running',!!g.round);
     setup.hidden=!!g.round;panel.hidden=false;panel.classList.toggle('is-pregame',!g.round);
     $('#start-round1').hidden=!!g.round;
