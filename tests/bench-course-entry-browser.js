@@ -64,11 +64,23 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     assert.equal(await p.locator('.bench-choice').count(),2);assert.equal(await p.locator('.bench-choice-art').count(),2);
     const guides=await p.locator('.bench-guide').evaluateAll(l=>l.map(a=>a.getAttribute('href')));
     assert.deepEqual(guides,['teacher-hub.html','openscied-teacher-guide.html']); // owner decision: the AP teacher link goes to the Teacher Hub
-    await p.locator('.bench-choice-art').evaluateAll(list=>Promise.all(list.map(i=>i.decode())));
-    const cellCard=p.locator('.bench-os-art');
-    assert.equal(await cellCard.getAttribute('src'),'assets/bench-welcome-cell.svg');
-    assert(await cellCard.evaluate(img=>img.naturalWidth===960&&img.naturalHeight===364),
-      'welcome card has its own cell close-up at the same aspect ratio as the AP card');
+    const art=await p.locator('.bench-choice-art').evaluateAll(list=>Promise.all(list.map(async img=>{
+      await img.decode();
+      const box=img.getBoundingClientRect();
+      return {src:img.getAttribute('src'),current:new URL(img.currentSrc).pathname,
+        intrinsic:img.naturalWidth/img.naturalHeight, rendered:box.width/box.height,
+        width:box.width, top:box.top, alt:img.getAttribute('alt')};
+    })));
+    for(const [i,course] of ['ap','cell'].entries()){
+      const stem='assets/bench-welcome-'+course+'-illustration';
+      assert.equal(art[i].src,stem+'.webp');
+      assert([stem+'.webp',stem+'-small.webp'].includes(art[i].current.slice(1)));
+      assert(Math.abs(art[i].intrinsic-960/364)<0.01 && Math.abs(art[i].rendered-960/364)<0.04,
+        width+'px '+course+' artwork preserves its full panoramic composition');
+      assert.equal(art[i].alt,'','course title already identifies the decorative artwork');
+    }
+    assert(Math.abs(art[0].width-art[1].width)<1,'both course illustrations have equal prominence');
+    assert.equal(art[1].top>art[0].top+1,width<=650,'course artwork stacks only at phone widths');
     await verifyFooter(dark);await layout('welcome');
     if(width===1366){
       for(const [saved,expected] of [['dark','dark'],['auto',null],['light','light']]){
