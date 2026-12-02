@@ -135,7 +135,9 @@ const server=http.createServer((req,res)=>{
     await dpage.close();
     await p.getByRole('button',{name:'Close report'}).click();
    }
-   await at('reset').click();assert(await at('erase').isDisabled());await at('confirm').fill('ERASE');await at('erase').click();
+   await at('reset').click();assert(await at('erase').isDisabled());await at('confirm').fill('ERASE');
+   // Erasing reloads the page. Wait for the reload to finish: #cycles is visible in the HTML before the script gates the tabs.
+   const reloaded=p.waitForEvent('load');await at('erase').click();await reloaded;
    await stage('cycles').waitFor();assert(await nav('fossils').isDisabled());assert.equal(await save(),null);
    assert.deepEqual(errors,[],width+' uncaught page errors');
    await c.close();
