@@ -105,3 +105,7 @@ p.teacher-guide-cue,.teacher-guide-cue>p{color:var(--muted)}
  .bench-guide-hero .ose-teacher-hero__art {display:none}
 }
 .teacher-guide-launch + .teacher-guide-launch{margin-left:.4rem}
+
+.teacher-guide-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .8rem;margin-block-start:.7rem}
+.teacher-guide-hero-actions .btn{display:inline-flex;align-items:center;min-height:44px;white-space:normal}
+.teacher-guide-hero-actions .teacher-guide-collect-jump{margin-block-start:0}

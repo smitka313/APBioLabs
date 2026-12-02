@@ -146,6 +146,27 @@ async function checkViews(browser,base,opt,routeLibs) {
     assert.equal(await page.locator('#ap .assign-card').count(),13);
     assert.equal(await page.locator('#openscied .assign-card').count(),25);
     await assertFits(page,HUB);
+    const resources=page.getByRole('complementary',{name:'Password-protected teacher resources'});
+    const lockedLinks=[
+      ['Open AP Biology teacher notes','teacher-notes.html'],
+      ['Open OpenSciEd teacher notes','openscied-teacher-notes.html']
+    ];
+    for(const [label,dest] of lockedLinks){
+      const link=resources.getByRole('link',{name:label,exact:true});
+      assert.equal(await link.getAttribute('href'),dest);
+      const box=await link.boundingBox();
+      assert(box.height>=44 && box.y>=0 && box.y+box.height<=opt.viewport.height,'protected notes visible and tappable near the top: '+label);
+      await go(dest);
+      assert(await page.locator('input[type="password"]').isVisible(),'direct URL still shows the password gate');
+      await go(HUB);
+    }
+    for(const [guide,dest] of [['teachers.html','teacher-notes.html'],['openscied-teacher-guide.html','openscied-teacher-notes.html']]){
+      await go(guide);
+      const entry=page.locator('header a[href="'+dest+'"]');
+      assert.equal(await entry.count(),1);
+      assert(await entry.isVisible(),'protected notes visible in the course guide header');
+    }
+    await go(HUB);
     const cardFor=dest=>page.locator('.assign-card').filter({has: page.locator('[data-assignment][href="'+dest+'"]')});
     const migrationCard=cardFor(MIGRATION), copy=migrationCard.locator('[data-copy]');
     await copy.click();
