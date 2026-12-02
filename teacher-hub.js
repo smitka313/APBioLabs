@@ -24,7 +24,10 @@
     if (dialog.open) return;
     urlField.value = '';
     textField.value = '';
-    if (opener) opener.focus();
+    // Native dialog close usually restores focus already. Do not steal it back
+    // from a control the teacher reached before this queued close event fired.
+    const active = document.activeElement;
+    if (opener && (!active || active === document.body || active === document.documentElement || dialog.contains(active))) opener.focus();
     opener = null;
   });
 
