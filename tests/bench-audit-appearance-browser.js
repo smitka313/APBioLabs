@@ -44,6 +44,7 @@ const screenshot=process.env.BENCH_AUDIT_SCREENSHOTS;
      const shell=p.locator('footer[data-bench-site-footer]');
      assert.equal(await shell.count(),1,page+' uses one shared site footer');
      const logo=footer.locator('.bench-footer-'+theme);
+     await logo.scrollIntoViewIfNeeded();
      await logo.evaluate(img=>img.decode());
      assert.ok(await logo.isVisible(),page+' footer uses the current theme’s logo');
      const text=await shell.innerText();
@@ -56,6 +57,8 @@ const screenshot=process.env.BENCH_AUDIT_SCREENSHOTS;
      assert.equal(paint,theme==='dark'?'rgb(22, 40, 33)':'rgb(245, 244, 235)',page+' uses the shared footer palette');
      if(page==='openscied-b1-migration.html')assert.ok(await shell.locator('a[href="https://creativecommons.org/licenses/by-nc/4.0/"]').isVisible(),'original OpenSciEd attribution remains');
      if(page==='index.html')assert.ok(await shell.getByLabel('Theme',{exact:true}).isVisible(),'home theme control remains in the footer');
+     if(screenshot)await shell.screenshot({path:path.join(screenshot,'footer-'+width+'-'+theme+'-'+page.replace('.html','.png'))});
+     await p.evaluate(()=>window.scrollTo(0,0));
      assert.equal(text.split(privacy).length-1,1,page+' has exactly one standard privacy line');
      assert.doesNotMatch(text,/GoatCounter/i,page+' has no vendor-facing footer wording');
      if(course){
