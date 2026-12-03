@@ -29,19 +29,12 @@ main.bench-portal{padding-block-start:0}
 .bench-welcome-brand .bench-brandbar-inner{padding-block:.55rem;gap:.4rem .9rem}
 .bench-welcome-brand .bench-logo{width:clamp(200px,25vw,292px)}
 .bench-welcome-brand .welcome-for-teachers{display:inline-flex;align-items:center;min-height:44px;border-radius:999px;font-weight:700}
-.bench-portal-theme{display:flex;flex-wrap:wrap;gap:.15rem}
-.bench-portal-theme button{min-height:44px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font:inherit;font-size:.8rem;padding:.18rem .42rem}
-.bench-portal-theme button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);font-weight:750}
-/* A native picker preserves all three choices without a second masthead row. */
-.bench-mobile-theme{display:none}
+.bench-welcome-brand .bench-brandbar-inner{flex-wrap:nowrap}
+.bench-home-theme{justify-self:start;width:auto;min-height:44px;padding-inline:.55rem;margin-block-end:.45rem}
 @media(max-width:650px){
   .bench-choices{grid-template-columns:1fr}
-  .bench-welcome-brand .bench-brandbar-inner{flex-wrap:nowrap;gap:.4rem;justify-content:space-between}
-  .bench-welcome-brand .bench-logo{flex:0 1 190px;min-width:0;width:190px}
-  .bench-welcome-brand .welcome-for-teachers{flex:none;padding-inline:.55rem;font-size:.8rem;white-space:nowrap}
-  .bench-welcome-brand .bench-portal-theme{display:none}
-  /* Shared form styles set selects to width:100%; this one must size to its options. */
-  .bench-mobile-theme{display:block;flex:none;width:auto;max-width:8rem;min-height:44px;padding-inline:.32rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.8rem}
+  .bench-welcome-brand .bench-logo{flex:0 1 auto;min-width:0;width:clamp(185px,54vw,230px)}
+  .bench-welcome-brand .welcome-for-teachers{flex:none;white-space:nowrap}
 }
 /* Keep both course links visible before the illustration cards on every screen. */
 .bench-quick-choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
