@@ -4,6 +4,10 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const T=require('./_h');
 const pages=[
+ ['index.html',null],
+ ['teacher-hub.html',null],
+ ['teacher-notes.html',null],
+ ['directions-lab01.html',null],
  ['lab02.html','AP Biology labs'],
  ['openscied-b1-serengeti.html','Unit 1'],
  ['openscied-b1-migration.html','Unit 1'],
@@ -37,7 +41,21 @@ const screenshot=process.env.BENCH_AUDIT_SCREENSHOTS;
      const footer=p.locator('.bench-footer-home');
      await footer.waitFor();
      assert.equal(await p.locator('script[data-goatcounter]').count(),1,'tracking tag remains on '+page);
-     const text=await footer.evaluate(a=>a.closest('footer').innerText);
+     const shell=p.locator('footer[data-bench-site-footer]');
+     assert.equal(await shell.count(),1,page+' uses one shared site footer');
+     const logo=footer.locator('.bench-footer-'+theme);
+     await logo.evaluate(img=>img.decode());
+     assert.ok(await logo.isVisible(),page+' footer uses the current theme’s logo');
+     const text=await shell.innerText();
+     assert.match(text.trim(),/^Created by Robert Smitka\./,page+' retains the owner credit first');
+     assert.equal(await shell.locator('a[href="https://creativecommons.org/licenses/by-nc-sa/4.0/"]').count(),1,page+' includes one site license');
+     const support=shell.locator('a[href$="privacy-help.html"], a[href$="/privacy-help"]');
+     assert.equal(await support.count(),1,page+' includes one main privacy and help link');
+     assert.ok(await support.isVisible(),page+' shows privacy and help');
+     const paint=await shell.evaluate(el=>getComputedStyle(el).backgroundColor);
+     assert.equal(paint,theme==='dark'?'rgb(22, 40, 33)':'rgb(245, 244, 235)',page+' uses the shared footer palette');
+     if(page==='openscied-b1-migration.html')assert.ok(await shell.locator('a[href="https://creativecommons.org/licenses/by-nc/4.0/"]').isVisible(),'original OpenSciEd attribution remains');
+     if(page==='index.html')assert.ok(await shell.getByLabel('Theme',{exact:true}).isVisible(),'home theme control remains in the footer');
      assert.equal(text.split(privacy).length-1,1,page+' has exactly one standard privacy line');
      assert.doesNotMatch(text,/GoatCounter/i,page+' has no vendor-facing footer wording');
      if(course){
@@ -85,6 +103,13 @@ const screenshot=process.env.BENCH_AUDIT_SCREENSHOTS;
      }
      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),page+' fits '+width);
      if(screenshot)await p.screenshot({path:path.join(screenshot,width+'-'+theme+'-'+page.replace('.html','.png'))});
+     if(page==='directions-lab01.html'&&width===1366){
+      await p.emulateMedia({media:'print'});
+      assert.ok(await footer.isHidden(),'printable directions omit the shared footer wordmark');
+      assert.ok(await support.isHidden(),'printable directions omit the new web-only support link');
+      assert.match(await shell.textContent(),/Created by Robert Smitka/,'printable attribution remains in markup');
+      await p.emulateMedia({media:'screen'});
+     }
      if(page==='lab02.html'&&width===1366){
       await p.emulateMedia({media:'print'});
       assert.ok(await bar.isHidden(),'activity masthead does not enter print output');
@@ -94,5 +119,5 @@ const screenshot=process.env.BENCH_AUDIT_SCREENSHOTS;
    }finally{await cx.close();}
   }
  }finally{await browser?.close();await site?.close();}
- console.log('Verified shared activity mastheads, step appearance, plain privacy copy, analytics tags and three dark-image treatments.');
+ console.log('Verified shared site footers, activity mastheads, step appearance, privacy, analytics tags and dark-image treatments.');
 })().catch(err=>{console.error(err);process.exitCode=1;});
