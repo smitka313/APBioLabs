@@ -1475,6 +1475,6 @@ html[data-openscied] nav:is(
 .ose-directions--compact>summary::before{content:"▸";text-decoration:none;display:inline-block}
 .ose-directions--compact[open]>summary::before{content:"▾"}
 .ose-directions--compact .ose-hide,.ose-directions--compact[open] .ose-show{display:none}
-.ose-directions--compact[open] .ose-hide{display:inline}
+.ose-directions--compact[open] .ose-hide[hidden]{display:inline!important}
 .ose-directions--compact[open]{padding:.1rem .75rem .6rem;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 @media print{.ose-now{display:none}}
