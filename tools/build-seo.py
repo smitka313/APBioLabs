@@ -305,8 +305,8 @@ def metadata(filename, title, description, label):
     canonical, image = url(filename), ORIGIN + '/img/og.png'
     alt = 'Biology Lab Bench: lab simulation thumbnails beside the site title'
     if filename == 'index.html':
-        image = ORIGIN + '/img/og-home.png'
-        alt = 'Biology Lab Bench microscope logo above illustrated AP Biology and OpenSciEd course cards.'
+        image = ORIGIN + '/img/og-home-course-art.png'
+        alt = 'Biology Lab Bench logo above a microscope for AP Biology and an illustrated cell for OpenSciEd High School Biology.'
     lines = ['<!-- seo:start -->', '<title>' + escape(title) + '</title>',
              '<meta name="description" content="' + escape(description, quote=True) + '">',
              '<link rel="canonical" href="' + canonical + '">',

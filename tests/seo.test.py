@@ -124,7 +124,7 @@ class SearchContracts(unittest.TestCase):
                 self.assertEqual(p.meta['og:description'], p.meta['description'])
                 self.assertEqual(p.meta['twitter:description'], p.meta['description'])
                 self.assertEqual(p.meta['twitter:image'], p.meta['og:image'])
-                image_path = '/img/og-home.png' if filename == 'index.html' else '/img/og.png'
+                image_path = '/img/og-home-course-art.png' if filename == 'index.html' else '/img/og.png'
                 self.assertEqual(p.meta['og:image'], [ORIGIN + image_path])
                 if filename == 'index.html':
                     png = (ROOT / image_path.lstrip('/')).read_bytes()
