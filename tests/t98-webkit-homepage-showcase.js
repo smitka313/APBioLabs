@@ -15,9 +15,30 @@ const playwright = require('playwright');
   p.on('pageerror', e => errs.push('pageerror: ' + e.message));
   await p.goto(srv.url + 'index.html', { waitUntil: 'load' }); await p.waitForTimeout(1200);
   console.log('UA: ' + await p.evaluate(() => navigator.userAgent));
-  for (const img of await p.locator('.bench-shot img').all()) {
+  // Scrolling into view starts a lazy load; the selected source can still
+  // change in Safari or Firefox. Wait for the actual image instead of decoding
+  // whichever request the browser has selected on the first animation frame.
+  for (const [selector, expectedWidth, expectedHeight] of [
+    ['.bench-why-report img', 1100, 1063],
+    ['.bench-shot img[src="assets/showcase-serengeti-migration.webp"]', 1000, 660],
+  ]) {
+    const img = p.locator(selector);
     await img.scrollIntoViewIfNeeded();
-    await img.evaluate(el => el.decode());
+    const imageState = el => ({
+      src: el.getAttribute('src'), currentSrc: el.currentSrc,
+      complete: el.complete, width: el.naturalWidth, height: el.naturalHeight,
+    });
+    try {
+      await p.waitForFunction(({ selector, expectedWidth, expectedHeight }) => {
+        const el = document.querySelector(selector);
+        return el?.complete && el.currentSrc === el.src &&
+          el.naturalWidth === expectedWidth && el.naturalHeight === expectedHeight;
+      }, { selector, expectedWidth, expectedHeight }, { timeout: 15000 });
+    } catch (error) {
+      console.error('Showcase image did not load at its expected dimensions:', await img.evaluate(imageState));
+      throw error;
+    }
+    console.log('Showcase image loaded: ' + JSON.stringify(await img.evaluate(imageState)));
   }
   const rows = await p.evaluate(() => [...document.querySelectorAll('.bench-shot')].map(box => {
     const media = box.querySelector('img, video'), m = media.getBoundingClientRect(), bx = box.getBoundingClientRect();
