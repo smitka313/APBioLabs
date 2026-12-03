@@ -95,10 +95,10 @@ const focusInfo = p => p.evaluate(() => {
   return { name: (e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : '')) + ' "' + (e.textContent || e.value || '').trim().slice(0, 20) + '"',
     visible, obscured: !!stickyNav && r.bottom <= nb + 1 && r.height > 0, fv: e.matches(':focus-visible') };
 });
-async function keyboard(b) {
+async function keyboard(b, srv) {
   for (const [lab, k] of Object.entries(KEYS)) {
     const ctx = await T.ctxFor(b); await ctx.route(/gc\.zgo\.at/, r => r.abort());
-    const p = await T.open(ctx, lab + '.html', k.part); await sleep(400);
+    const p = await T.open(ctx, lab + '.html', k.part, srv.url); await sleep(400);
     await k.pre(p); await goPart(p, k.part); await sleep(400);
 
     // Landmarks
@@ -116,6 +116,8 @@ async function keyboard(b) {
     await p.keyboard.press('Tab');
     T.ok(await p.evaluate(() => { const sec = document.querySelector('section.step.is-current'); return !!sec && sec.contains(document.activeElement); }), `${lab}: the next Tab stays in the current part`);
     await p.goto(p.url().split('#')[0] + '#' + k.part); await sleep(900); await goPart(p, k.part); await sleep(300);
+
+    if (lab === 'lab10') { await p.reload(); await goPart(p, k.part); }
 
     // Skip-link navigation was checked above. For long interactive sections,
     // start at the nearest preceding keyboard-focusable control in the same
@@ -153,10 +155,10 @@ async function keyboard(b) {
         return { ok: document.activeElement === controls[index - 1], index, total: controls.length };
       }, k.btn);
       T.ok(start.ok, `${lab}: preceding control is keyboard focusable (${JSON.stringify(start)})`);
-    } else if (lab === 'lab06' || lab === 'lab07') {
+    } else if (lab === 'lab06' || lab === 'lab07' || lab === 'lab10') {
       // Start at the simulation part’s heading, not an arbitrary retained focus
       // point from the previous part. Traverse the full local path by Tab.
-      const pred = lab === 'lab06' ? 'predict-microresp' : 'predict-roottips';
+      const pred = { lab06: 'predict-microresp', lab07: 'predict-roottips', lab10: 'p1-diagram' }[lab];
       const ready = await p.waitForFunction(({ part, selector, pred, text }) => {
         const button = document.querySelector(selector);
         const section = document.querySelector('section.step.is-current');
@@ -346,7 +348,7 @@ async function responsive(b) {
 (async () => {
   const b = await T.launch(), srv = await T.serve();
   if (want('axe')) await axeScan(b, srv);
-  if (want('keys')) await keyboard(b);
+  if (want('keys')) await keyboard(b, srv);
   if (want('resp')) await responsive(b);
   await b.close(); srv.close();
   T.done('t59-a11y');

@@ -14,8 +14,9 @@ async function changeTo(p, name, period) {
 }
 const rec = p => p.evaluate(l => JSON.parse(localStorage.getItem(`aplab:${l}:dataset`)), LAB);
 (async () => {
-  const b = await T.launch(), ctx = await T.ctxFor(b, { reduced: true });
-  const p = await T.open(ctx, LAB + '.html');
+  // Use the same real storage origin for the lab and teacher dashboard.
+  const srv = await T.serve(), b = await T.launch(), ctx = await T.ctxFor(b, { reduced: true });
+  const p = await T.open(ctx, LAB + '.html', '', srv.url);
   const id1 = await p.evaluate(() => Lab.identity.seed.datasetId);
 
   // Owner metadata is stored with the record.
@@ -27,6 +28,8 @@ const rec = p => p.evaluate(l => JSON.parse(localStorage.getItem(`aplab:${l}:dat
   // An old record without owner metadata is marked "owner not recorded" (Audit 5 #3), with no notice. More in t60-legacy-owner.js.
   const orig = await rec(p);
   await p.evaluate(l => { const v = JSON.parse(localStorage.getItem(`aplab:${l}:dataset`)); delete v.owner; delete v.created; localStorage.setItem(`aplab:${l}:dataset`, JSON.stringify(v)); }, LAB);
+  const fixture = await rec(p);
+  T.ok(fixture && fixture.datasetId === id1 && !('owner' in fixture) && !('created' in fixture), 'legacy fixture is ownerless before reloading');
   await p.reload(); await p.waitForTimeout(800);
   await p.waitForFunction(l => {
     try { const v = JSON.parse(localStorage.getItem('aplab:' + l + ':dataset')); return v?.owner === null && v.ownerUnverified === true; }
@@ -93,10 +96,10 @@ const rec = p => p.evaluate(l => JSON.parse(localStorage.getItem(`aplab:${l}:dat
   T.ok(await p.evaluate(() => Lab.identity.seed.datasetId) === id2, 'Dataset ID unchanged by the typo fix');
 
   // The class dashboard flags a file whose dataset was started by someone else.
-  const d = await T.open(ctx, 'teacher-dashboard.html');
+  const d = await T.open(ctx, 'teacher-dashboard.html', '', srv.url);
   const flags = await d.evaluate(async pl => { await Dash.addFiles([new File([JSON.stringify(pl)], 'jordan.json')]); return Dash.state.recs.map(r => r.flags).flat(); }, pay);
   T.ok(flags.some(f => /Dataset started by Test Student \(Period 3\)/.test(f)), 'dashboard flags "Dataset started by Test Student (Period 3)"');
 
   T.ok(p.errors.length === 0, 'no page errors ' + p.errors.join(' | '));
-  await b.close(); T.done('t58-dataset-owner');
+  await b.close(); srv.close(); T.done('t58-dataset-owner');
 })();

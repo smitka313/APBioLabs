@@ -2,8 +2,9 @@
    satellite test survive a reload; timed steps show a countdown + progress and keep running by the clock. */
 const T = require('./_h');
 (async () => {
-  const b = await T.launch(), ctx = await T.ctxFor(b);
-  let p = await T.open(ctx, 'lab08.html', 'transform');
+  // Exercise reload persistence on a normal web origin, not file://.
+  const srv = await T.serve(), b = await T.launch(), ctx = await T.ctxFor(b);
+  const p = await T.open(ctx, 'lab08.html', 'transform', srv.url);
   const state = () => p.evaluate(() => ({ btn: document.querySelector('#do-step').textContent.trim(), dis: document.querySelector('#do-step').disabled, st: document.querySelector('#ro-status').textContent, steps: [...document.querySelectorAll('#proto-list li.done,#proto-list li.skipped')].length, cur: (document.querySelector('#proto-list li.cur') || {}).textContent }));
   // steps 1-5 quickly (skip-able ones are done normally)
   for (let i = 0; i < 5; i++) { await p.click('#do-step'); await p.waitForFunction(() => !document.querySelector('#do-step').disabled, null, { timeout: 30000 }); }
@@ -42,8 +43,15 @@ const T = require('./_h');
   const box = await p.locator('#zoom').boundingBox();
   await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await p.waitForTimeout(200);
   await p.fill('#c-count', '33'); await p.fill('#c-mass', '0.05');
-  await p.reload(); await p.waitForTimeout(1200);
-  T.ok((await plates()) === pl, 'plates restored: ' + pl.replace(/\n/g, ' ').slice(0, 60));
+  const savedCalc = () => p.evaluate(() => Lab.store.get('calc-inputs'));
+  const saved = await savedCalc();
+  T.ok(saved?.['c-count'] === '33' && saved?.['c-mass'] === '0.05', 'calculator values are saved before reload');
+  await p.reload();
+  await p.waitForFunction(expected => document.querySelector('#plate-readouts')?.innerText === expected &&
+    document.querySelector('#c-count')?.value === '33' && document.querySelector('#c-mass')?.value === '0.05',
+  pl, { timeout: 5000 }).catch(() => {});
+  const restoredPlates = await plates();
+  T.ok(restoredPlates === pl, 'same plates restored; after reload: ' + restoredPlates.replace(/\n/g, ' ').slice(0, 60));
   T.ok(await p.evaluate(() => [...document.querySelectorAll('#pred-grid select')].every(s => s.value === 'none' && s.disabled)), 'predictions restored and locked');
   T.ok(await p.evaluate(() => document.querySelector('#c-count').value === '33' && document.querySelector('#c-mass').value === '0.05'), 'calculator inputs restored');
   T.ok(await p.evaluate(() => /Incubated/.test(document.querySelector('#ro-status').textContent)), 'status restored');
@@ -56,5 +64,5 @@ const T = require('./_h');
   await p.click('#calc-example'); await p.click('#calc-example-clear'); await p.waitForTimeout(200);
   T.ok(await p.evaluate(() => document.querySelector('#calc-banner').hidden && document.querySelector('#c-count').value === '33'), 'hide example preserves student inputs');
   T.ok(p.errors.length === 0, 'no page errors ' + p.errors.join(';'));
-  await b.close(); T.done('lab8 persist');
+  await b.close(); srv.close(); T.done('lab8 persist');
 })();
