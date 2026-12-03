@@ -158,3 +158,21 @@ body.paged #overview.step.is-current { min-height: 0; }
   .sentence {display:flex;flex-wrap:wrap;align-items:center;gap:.28rem .36rem;max-width:none;line-height:1.45;}
   .sentence select {flex:0 1 auto;margin:0;}
 }
+
+/* Pictures instead of paragraphs: roadmap drawings, the BTB color scale, handful-size bars */
+.part-card .rm-art{display:block;width:100%;max-width:150px;height:auto;margin:0 0 .4rem;color:var(--ink);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.part-card .rm-art circle,.part-card .rm-art rect{fill:var(--surface-2)}
+.part-card .rm-art .rm-ground{stroke:var(--line);stroke-width:1.2}
+.part-card .rm-art .rm-dome{fill:color-mix(in srgb,var(--accent) 14%,transparent);stroke:var(--accent)}
+.part-card .rm-art .rm-flame{fill:#e8812b;stroke:#8a3f08}
+.part-card .rm-art .rm-dish{fill:#4a86c9;stroke:currentColor}
+.btb-scale{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem;margin:.5rem 0 0;font-size:.85rem;color:var(--ink)}
+.btb-scale i{height:12px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(90deg,#2f6fbf,#4f9a6a 50%,#e3c21d)}
+.mass-chip{display:grid;gap:4px;margin:.35rem 0 0}
+.mass-chip strong{font-size:.95rem}
+.mass-bar{display:block;height:6px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.mass-bar i{display:block;height:100%;background:var(--accent)}
+/* roadmap cards: the drawing sits beside the text, so the cards stay short on a phone */
+.burn-overview-roadmap .part-card:has(.rm-art){display:grid;grid-template-columns:84px 1fr;column-gap:.8rem;align-items:center}
+.burn-overview-roadmap .part-card .rm-art{grid-column:1;grid-row:1 / span 2;max-width:84px;margin:0}
+.burn-overview-roadmap .part-card .part-tag,.burn-overview-roadmap .part-card p{grid-column:2}
