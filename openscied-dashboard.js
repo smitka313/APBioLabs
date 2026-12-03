@@ -225,7 +225,7 @@
   // Some activities choose their own landing step; their hashless links stay unlabeled.
   const RESUME_STEPS = {
     migration:[['explore','Explore the year'],['evidence','Investigate evidence'],['explain','Build an explanation']],
-    'b2-burn':[['overview','Overview'],['ideas','First ideas'],['fuels','The fuels'],['burn','Burn demonstration'],['sense','Make sense'],['sort','Matter and energy'],['peat','Why peat burns'],['wrapup','Wrap up']],
+    'b2-burn':[['overview','Start here'],['ideas','Notice peat'],['fuels','Predict'],['burn','Burn the fuels'],['sense','Explain results'],['sort','Sort matter & energy'],['peat','Why peat burns'],['wrapup','Finish & hand in']],
     'b2-fires':[['overview','Overview'],['ideas','First ideas'],['plan','Plan the yeast test'],['yeast','Run the yeast test'],['cards','Matter and energy'],['sense3','Make sense: decomposition'],['hypothesis','Hypothesis'],['tilt','Tilt test'],['sense5','Make sense: tilt'],['peat','Back to the peat'],['wrapup','Wrap up']],
     'peat-bog':[['overview','Overview'],['bog','The bog'],['graph','Test one variable'],['zombie','Zombie fires'],['warming','Global warming'],['trials','My trials'],['model','About this model']],
     'carbon-journey':[['play','Journey'],['evidence','Your evidence'],['sense','Make sense']],

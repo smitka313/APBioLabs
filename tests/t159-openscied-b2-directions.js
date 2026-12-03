@@ -13,7 +13,9 @@ const SAVED = /in this browser on this device/;
 
 // [section id, number of steps]; the hand-in step is marked with a third entry.
 const PAGES = [
-  { file: 'openscied-b2-burn-lab.html', kind: 'steps', steps: [['overview', 4], ['ideas', 4], ['fuels', 6], ['burn', 7], ['sense', 5], ['sort', 5], ['peat', 7], ['wrapup', 7, 'handin']] },
+  // Burning Fuels uses the compact form: a one-line "Now:" goal, with the numbered steps one click away (closed at first).
+  { file: 'openscied-b2-burn-lab.html', kind: 'steps', compact: true,
+    tabs: ['Start here', 'Notice peat', 'Predict', 'Burn the fuels', 'Explain results', 'Sort matter & energy', 'Why peat burns', 'Finish & hand in'], steps: [['overview', 4], ['ideas', 4], ['fuels', 6], ['burn', 7], ['sense', 5], ['sort', 5], ['peat', 7], ['wrapup', 7, 'handin']] },
   { file: 'openscied-b2-fires.html', kind: 'steps', steps: [['overview', 3], ['ideas', 4], ['plan', 5], ['yeast', 7], ['cards', 6], ['sense3', 6], ['hypothesis', 4], ['tilt', 7], ['sense5', 5], ['peat', 7], ['wrapup', 7, 'handin']] },
   { file: 'openscied-b2-peat-bog-lab.html', kind: 'steps', steps: [['overview', 5], ['bog', 6], ['graph', 5], ['zombie', 6], ['warming', 6], ['trials', 7, 'handin'], ['model', 4]] },
   { file: 'openscied-b2-carbon-journey.html', kind: 'tabs', steps: [['play', 7], ['evidence', 5], ['sense', 7, 'handin'], ['budget', 6, 'handin']] },
@@ -96,6 +98,8 @@ const WALK = {
         const work = host.querySelector('.panel, fieldset, .scene-host, .journey-game, select, textarea, input, #carbon-budget-host, .key-compare, .bog-lab, .chart-box, .zombie, .climate, .callout, .fuel-grid, #questions');
         return {
           id, count: all.length, open: box.open, tag: box.tagName,
+          now: (box.previousElementSibling?.matches('p.ose-now') ? box.previousElementSibling.textContent.replace(/\s+/g, ' ').trim() : ''),
+          shown: box.querySelector(':scope > summary .ose-show')?.textContent.trim(),
           summary: box.querySelector(':scope > summary')?.textContent.trim(),
           items: box.querySelectorAll(':scope > ol > li').length,
           longest: Math.max(...[...box.querySelectorAll(':scope > ol > li')].map(li => (li.textContent.match(/\S+/g) || []).length)),
@@ -104,6 +108,12 @@ const WALK = {
           first: !work || Boolean(box.compareDocumentPosition(work) & Node.DOCUMENT_POSITION_FOLLOWING),
         };
       }), page);
+      if (page.tabs) {
+        const tabs = await p.evaluate(() => [...document.querySelectorAll('nav a[href^="#"] span:not(.n)')].map(s => s.textContent.trim()).filter(Boolean));
+        T.ok(JSON.stringify(tabs.slice(0, page.tabs.length)) === JSON.stringify(page.tabs), `tab names say what to do: ${tabs.join(' · ')}`);
+        const steps = await p.evaluate(() => [...document.querySelectorAll('section.step[data-step]')].map(s => s.dataset.step));
+        T.ok(JSON.stringify(steps) === JSON.stringify(page.tabs), 'each section’s name matches its tab');
+      }
       const seen = [];
       await collect(p, seen);
       await WALK[page.file](p, seen);
@@ -111,8 +121,14 @@ const WALK = {
         const r = boxes[i];
         T.ok(r.count === 1, `${id}: exactly one directions box (found ${r.count})`);
         if (!r.count) continue;
-        T.ok(r.tag === 'DETAILS' && r.open, `${id}: the box is a <details> that starts open`);
-        T.ok(r.summary === 'Directions: what to do in this step', `${id}: summary reads "Directions: what to do in this step"`);
+        if (page.compact) {
+          T.ok(r.tag === 'DETAILS' && !r.open, `${id}: the steps are a <details> that starts closed`);
+          T.ok(/^Now: \S/.test(r.now) && (r.now.match(/\S+/g) || []).length <= 16, `${id}: a one-line “Now:” goal comes first (“${r.now}”)`);
+          T.ok(r.shown === `Show all ${n} steps`, `${id}: the link reads “Show all ${n} steps” (found “${r.shown}”)`);
+        } else {
+          T.ok(r.tag === 'DETAILS' && r.open, `${id}: the box is a <details> that starts open`);
+          T.ok(r.summary === 'Directions: what to do in this step', `${id}: summary reads "Directions: what to do in this step"`);
+        }
         T.ok(r.items === n && n >= 3 && n <= 7, `${id}: ${n} numbered steps (found ${r.items})`);
         T.ok(r.longest <= 40, `${id}: each step is short (longest ${r.longest} words)`);
         T.ok(r.first, `${id}: the box comes before the step’s own work`);
