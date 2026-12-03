@@ -86,6 +86,29 @@
     }
   }
 
+  // Keep source and trademark copy intact; add only site-wide links that a page lacks.
+  function footerLinks(wrap) {
+    var licenseUrl = 'https://creativecommons.org/licenses/by-nc-sa/4.0/';
+    if (!wrap.querySelector('a[href^="' + licenseUrl + '"]')) {
+      var legal = document.createElement('p');
+      var license = document.createElement('a');
+      license.href = licenseUrl;
+      license.rel = 'license';
+      license.textContent = 'CC BY-NC-SA 4.0';
+      legal.append('Original Biology Lab Bench content is licensed under ', license, '.');
+      wrap.appendChild(legal);
+    }
+    if (!wrap.querySelector('a[href$="privacy-help.html"], a[href$="/privacy-help"]')) {
+      var support = document.createElement('p');
+      support.className = 'bench-footer-support';
+      var help = document.createElement('a');
+      help.href = linkTo('privacy-help.html');
+      help.textContent = 'Privacy & Help';
+      support.appendChild(help);
+      wrap.appendChild(support);
+    }
+  }
+
   function signature() {
     activityMasthead();
     if (document.querySelector('.bench-footer-home')) return;
@@ -108,17 +131,23 @@
     // Self-contained for worksheet and teacher pages that do not use style.css.
     var styles = document.createElement('style');
     styles.textContent = [
-      '.bench-footer-created{box-sizing:border-box;margin-block-start:1.5rem;padding:1rem max(16px,calc((100% - 1088px)/2));background:var(--surface,#f5f4eb);border-top:1px solid var(--line,#cdd5c6);color:var(--ink,#163a31);font:normal .84rem/1.5 system-ui,sans-serif}',
-      '.bench-footer-created p{margin:0}',
-      '.bench-footer-created a{color:inherit}',
+      // Apply the same screen layout to native, legacy, and generated footers, not to reports.
+      '@media screen{footer[data-bench-site-footer]{--bench-footer-bg:#f5f4eb;--bench-footer-ink:#35564a;--bench-footer-link:#154d3c;--bench-footer-border:#cdd5c6;--bench-footer-focus:#397c5c;box-sizing:border-box;width:100%;max-width:none;margin:1.5rem 0 0;padding:1.4rem max(clamp(16px,4vw,32px),calc((100% - 1088px)/2)) 1.65rem;background:var(--bench-footer-bg);border-top:1px solid var(--bench-footer-border);color:var(--bench-footer-ink);font:normal .875rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}',
+      'footer[data-bench-site-footer] > [data-bench-footer-inner]{display:grid;gap:.35rem;min-width:0;width:100%;max-width:none;margin:0;padding:0}',
+      'footer[data-bench-site-footer] p{margin:.35rem 0 0;padding:0;color:inherit;font:inherit}',
+      'footer[data-bench-site-footer] > [data-bench-footer-inner] > p{margin:0}',
+      'footer[data-bench-site-footer] a:not(.bench-footer-home){color:var(--bench-footer-link);text-decoration:underline;text-underline-offset:.14em}',
+      'footer[data-bench-site-footer] a:focus-visible{outline:3px solid var(--bench-footer-focus);outline-offset:3px}',
+      'footer[data-bench-site-footer] .bench-footer-support a{display:inline-flex;align-items:center;min-height:24px}',
+      ':root[data-theme=dark] footer[data-bench-site-footer]{--bench-footer-bg:#162821;--bench-footer-ink:#c2d5cc;--bench-footer-link:#ade0c6;--bench-footer-border:#3e554a;--bench-footer-focus:#9bd0b6}',
+      '@media(prefers-color-scheme:dark){:root:not([data-theme=light]) footer[data-bench-site-footer]{--bench-footer-bg:#162821;--bench-footer-ink:#c2d5cc;--bench-footer-link:#ade0c6;--bench-footer-border:#3e554a;--bench-footer-focus:#9bd0b6}}}',
       'a.bench-footer-home{display:block;width:min(196px,100%);min-height:35px;margin-block:0 .65rem;line-height:0}',
       'a.bench-footer-home:focus-visible{outline:3px solid var(--accent,#397c5c);outline-offset:3px}',
       '.bench-footer-home img{display:block;width:100%;height:auto;max-width:100%;margin:0;padding:0;border:0}',
       '.bench-footer-home .bench-footer-dark,:root[data-theme=dark] .bench-footer-home .bench-footer-light{display:none}',
       ':root[data-theme=dark] .bench-footer-home .bench-footer-dark{display:block}',
-      // Shared-style pages follow system appearance when there is no explicit preference.
-      '@media(prefers-color-scheme:dark){:root:not([data-theme=light]):has(link[href^="style.css"],link[href="/style.css"],link[href="/APBioLabs/style.css"]) .bench-footer-home .bench-footer-light{display:none}:root:not([data-theme=light]):has(link[href^="style.css"],link[href="/style.css"],link[href="/APBioLabs/style.css"]) .bench-footer-home .bench-footer-dark{display:block}}',
-      '@media print{.bench-footer-home,.bench-footer-created{display:none!important}}'
+      '@media(prefers-color-scheme:dark){:root:not([data-theme=light]) footer[data-bench-site-footer] .bench-footer-light{display:none}:root:not([data-theme=light]) footer[data-bench-site-footer] .bench-footer-dark{display:block}}',
+      '@media print{.bench-footer-home,.bench-footer-support,.bench-footer-created{display:none!important}}'
     ].join('\n');
     document.head.appendChild(styles);
 
@@ -137,9 +166,12 @@
       mark.decoding = 'async';
       home.appendChild(mark);
     });
+    footer.setAttribute('data-bench-site-footer', '');
     var wrap = footer.querySelector('.wrap') || footer;
+    if (wrap !== footer) wrap.setAttribute('data-bench-footer-inner', '');
     wrap.prepend(home);
     privacyCopy(wrap);
+    footerLinks(wrap);
 
     var address = 'hello@biologylabbench.com';
     if (!wrap.querySelector('a[href^="mailto:' + address + '"]')) {
