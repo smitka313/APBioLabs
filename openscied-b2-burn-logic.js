@@ -27,8 +27,8 @@
      New runs use different starting sample sizes for grass and leaves, not an artificial offset or additional decimal places on either instrument.
    - The apparatus. The fuel burns on a heat-safe tray under a large glass dome. A Petri dish of BTB (lid off) sits inside the dome beside the fuel, exposed to the
      air under the dome. The fuel sample is weighed on a balance before the burn and again after it (the sample sits under the dome during the burn). A laser
-     (infrared) thermometer is used at those two weighings only, not during the burn, and it is aimed at the FUEL: before the burn at the sample (the dome is down over the
-     tray, so the beam passes through the glass), and after the burn at the ash on the balance (the dome has been lifted and has cooled enough to work near). It reads to
+     (infrared) thermometer is used at those two weighings only, not during the burn, and it is aimed at the FUEL: before the burn at the sample on the tray (the dome is still
+     off; it goes on when the burn starts), and after the burn at the ash on the balance (the dome has been lifted and has cooled enough to work near). It reads to
      about 1 degree C. This is a simplification: the laser reads the fuel (or its ash) at each weighing, and real readings depend on where and when you aim.
    - Mass that disappears leaves as gas, mostly carbon dioxide and water vapor (ash stays). Carbon dioxide made (relative) = grams lost x carbon factor. It collects
      under the dome, and a FIXED share (0.6) of it dissolves into the BTB in the dish. The dome is not perfectly sealed, so some gas escapes (the Teacher Edition says

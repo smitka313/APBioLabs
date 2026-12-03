@@ -76,7 +76,7 @@ test('Burning Fuels places the actual recorded per-fuel averages next to the thr
   assert.match(js, /\$\('#sense-burn-data-body'\)\?\.replaceChildren\(\.\.\.senseBurnNodes\(\)\)/);
   const html = source('openscied-b2-burn-lab.html');
   assert.match(html, /bromothymol blue \(BTB\)/i);
-  assert.match(html, /cannot reliably measure through the glass dome/);
+  assert.match(html, /a real infrared thermometer cannot read through glass/);
   assert.match(html, /id="sense"[\s\S]*id="sense-burn-data-body"[\s\S]*id="sense-lostmost"[\s\S]*id="sense-warmest"/);
 });
 

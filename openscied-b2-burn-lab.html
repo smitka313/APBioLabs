@@ -189,7 +189,7 @@
         <p class="ose-directions-note">Extra samples are optional. Each fuel can be burned up to 3 times.</p>
       </details>
       <p class="sim-tag"><strong>SIMULATED.</strong> A model, not a real fire. Your teacher does the real burning.</p>
-      <p class="small"><strong>Unequal samples:</strong> New runs use 4 g grass and 7 g leaves. Compare handfuls, not heat per gram. The infrared reading through glass is simulated.</p>
+      <p class="small"><strong>Unequal samples:</strong> New runs use 4 g grass and 7 g leaves. Compare handfuls, not heat per gram. The dome goes on only for the burn. The temperature readings are simulated.</p>
       <p class="small muted">If rounded temperature or BTB readings tie, compare timing and mass.</p>
       <div class="scene-host" id="burn-scene" data-scene="burn">
         <canvas role="img" aria-label="A simulated burn demonstration: a half-sphere glass bowl, upside down (the dome), over a tray of fuel with a dish of BTB inside it, a laser thermometer, and a balance." width="960" height="340"></canvas>
@@ -199,7 +199,7 @@
       <details class="disclose"><summary>What this simulation models</summary><div class="inner"><ul>
         <li>The handfuls are not equal, because the Teacher Edition notes the fuels are not uniform and the demonstration did not stress equal masses. Starting masses: about 4 g (grass), 7 g (leaves; 4 g in earlier saved runs), 10 g (wood chips), 10 g (charcoal) and 30 g (peat). They catch fire after about 4, 6, 14, 28 and 45 s, and burn for about 20, 30, 90, 150 and 260 s. Peat catches slowly, then smolders with smoke and a glowing ember.</li>
         <li>Mass lost: about 93% (grass), 90% (leaves), 97% (wood), 88% (charcoal), 78% (peat, which keeps more ash). So peat loses the most grams, about 23 g. The mass that disappears leaves as gases, mostly carbon dioxide and water vapor. The balance reads to 0.1 g, with a little error.</li>
-        <li>Heat per gram burned is about 15, 16, 18, 29 and 20 kJ. The laser thermometer is used only at the two weighings, not while it burns, and the illustration aims the laser at the fuel before the burn and at the ash after the dome is lifted. The visible laser is an aiming guide. The model supplies a simulated fuel temperature; a real infrared thermometer cannot reliably measure through the glass dome. The rise is the difference between the two readings, grams burned × heat per gram × 0.35 ÷ 8, about 2 to 22 °C. It is a modeled surface temperature change, not a direct measure of heat energy: most for peat (about 20 °C), then charcoal, wood, and a little for grass and leaves. It reads to 1 °C, with a little error. Charcoal gives the most heat per gram. Real infrared readings depend on the surface, the distance and what lies between the instrument and the surface.</li>
+        <li>Heat per gram burned is about 15, 16, 18, 29 and 20 kJ. The laser thermometer is used only at the two weighings, not while it burns, and the illustration aims the laser at the fuel before the dome goes on and at the ash after the dome is lifted, because a real infrared thermometer cannot read through glass. The visible laser is an aiming guide. The model supplies a simulated fuel temperature. The rise is the difference between the two readings, grams burned × heat per gram × 0.35 ÷ 8, about 2 to 22 °C. It is a modeled surface temperature change, not a direct measure of heat energy: most for peat (about 20 °C), then charcoal, wood, and a little for grass and leaves. It reads to 1 °C, with a little error. Charcoal gives the most heat per gram. Real infrared readings depend on the surface, the distance and what lies between the instrument and the surface.</li>
         <li>Carbon dioxide made is the grams lost times the carbon in the fuel (charcoal has the most per gram). It collects under the dome, and a fixed share dissolves into the BTB in the dish. The dome is not perfectly sealed, so some gas escapes (the Teacher Edition says the system was not totally closed). So the BTB shows a color change, not an exact amount: more mass lost and more carbon mean a bigger change, from blue toward green or yellow.</li>
         <li>Hydrogen in the fuel joins oxygen and leaves as water vapor, which condenses as droplets on the inside of the dome glass: most for peat, least for charcoal.</li>
         <li>Your samples differ by about 8% in mass lost and heat, and about 15% in time to catch (shown to the nearest second, so a fuel that catches after about 4 s can show 5 s), like real samples. One simulated second is one sixth of a real second. Real results also depend on moisture, sample shape, air flow and the dome.</li>
@@ -405,8 +405,8 @@
 </div></footer>
 <script src="lab.js"></script>
 <script src="openscied-save-session.js"></script>
-<script src="openscied-b2-burn-logic.js"></script>
-<script src="burn-lab-scene.js"></script>
+<script src="openscied-b2-burn-logic.js?v=dome-1"></script>
+<script src="burn-lab-scene.js?v=dome-1"></script>
 <script src="openscied-submission-report.js"></script>
 <script src="openscied-b2-burn-lab.js"></script>
 <script src="companion-pages.js"></script>
