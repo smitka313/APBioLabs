@@ -1,7 +1,8 @@
 /* Burn demonstration (OpenSciEd B.2 Lesson 2 companion, host #burn-scene, scene id "burn").
    A web stand-in for the teacher's Burning Fuels demonstration: five dry fuels (dried grass 4 g, dried leaves 4 g, wood chips 10 g, charcoal 10 g, peat 30 g: the handfuls are not equal, as the Teacher Edition notes) are burned
    on a heat-safe tray under a glass dome (an inverted bowl) that captures the carbon dioxide. A Petri dish of BTB sits INSIDE the dome beside the fuel, exposed to
-   the air under the dome. A balance weighs the sample before and after, and a laser (infrared) thermometer is aimed at the fuel (through the dome glass, before the burn) and at the ash (dome lifted, after it).
+   the air under the dome. A balance weighs the sample before and after, and a laser (infrared) thermometer is aimed at the fuel (before the burn) and at the ash (after it). The dome is off for both readings: it is lifted
+   until the before reading is done, placed over the tray for the burn, and lifted again for the after reading.
    EVERYTHING HERE IS SIMULATED: the
    numbers come from the small model in openscied-b2-burn-logic.js (assumptions at the top of that file and on the page under "What this simulation
    models"), seeded from the student's Dataset ID, not measured from real fuels. This page replaces the real demonstration and none of its safety steps:
@@ -141,7 +142,7 @@
       const go = h('button', { type: 'button', class: 'btn' + (v.read ? ' btn--primary' : ''), 'data-bn': 'burn', text: 'Burn it (virtual)' }); go.disabled = !left || !v.read; go.addEventListener('click', burn);
       box.appendChild(h('div', { class: 'bn-setup' }, h('div', { class: 'bn-field' }, h('label', { for: 'bn-fuel', text: 'Fuel to burn' }), sel), h('div', { class: 'bn-actions' }, wb, go, resetControl())));
       box.appendChild(readoutRow([['Sample', left ? (used ? 'Sample ' + left + ' of ' + L.fuelLabel(pending).toLowerCase() : L.massOf(pending, L.versionFor(st)) + ' g of ' + L.fuelLabel(pending).toLowerCase()) : 'none left'], ['Mass on the balance (before)', left && v.read ? v.res.massBefore.toFixed(1) + ' g' : '—'], ['Fuel temperature, laser (before)', left && v.read ? v.res.tempBefore + ' °C' : '—'], ['BTB color', L.btbText(L.START_BTB)]]));
-      box.appendChild(h('p', { class: 'bn-note', text: 'Step 1: weigh the handful and read the temperature. Step 2: burn it. Step 3: weigh and read the temperature again. ' + (st && st.records.length ? 'A second sample of the same fuel gives slightly different numbers.' : 'Simulated: a real burn takes minutes; here 6 seconds pass every second.') }));
+      box.appendChild(h('p', { class: 'bn-note', text: 'Step 1: weigh the handful and read the temperature (dome off). Step 2: put the dome on and burn it. Step 3: lift the dome, weigh and read the temperature again. ' + (st && st.records.length ? 'A second sample of the same fuel gives slightly different numbers.' : 'Simulated: a real burn takes minutes; here 6 seconds pass every second.') }));
       top.appendChild(box);
     }
     function renderRunning(v) {
@@ -249,8 +250,8 @@
       const th = 2 * Math.PI - 0.8, domePt = { x: cx + a * Math.cos(th), y: rimY + b * Math.sin(th) };      // a point on the outer glass, upper right (label anchor)
       return { floor, u, a, b, cx, rimY, top: rimY - b, bw, bx0, bcx: bx0 + bw / 2, panY: floor - 46 * u, fx, trayTop, sy, dishX, dishLiqY, ang, dir, domePt };
     }
-    // The laser thermometer is aimed at the FUEL: before the burn at the sample on the tray (the beam passes through the dome glass, which is down), after the burn at the ash on the
-    // balance (the dome has been lifted, so the beam goes straight to it). The dot is computed from where the sample or the ash is drawn; the area is what the test measures.
+    // The laser thermometer is aimed at the FUEL: before the burn at the sample on the tray, after the burn at the ash on the balance. The dome is lifted at both
+    // readings, so the beam goes straight to the fuel (an infrared thermometer cannot read through glass). The dot is computed from where the sample or the ash is drawn; the area is what the test measures.
     function laserPoints(G, mode, mf) {
       const u = G.u;
       if (mode === 'ash') {
@@ -372,7 +373,8 @@
       const dark = isDark(), G = geom(W, H), v = view(), sim = v.sim, res = v.res, u = G.u, mf = clamp(Math.sqrt(res.massStart / 10), 0.65, 1.7);   // bigger handfuls are drawn bigger
       const animate = v.phase === 'running' && !reduced(), tm = animate ? win.performance.now() / 1000 : 0, fuel = res.fuel;
       const metal = dark ? '#9aa6a2' : '#6c7874', metalLight = dark ? '#cfd8d4' : '#aab6b1', cx = G.cx, a = G.a, b = G.b, rimY = G.rimY;
-      const lifted = v.phase === 'finished' && v.read, lift = lifted ? 0.2 * a : 0;                     // after the second weighing the dome has been lifted
+      // The dome is lifted before the burn (it goes on only after the before reading, when the burn starts) and again after the second weighing.
+      const lifted = v.phase === 'finished' && v.read, domeUp = lifted || v.phase === 'ready', lift = lifted ? 0.2 * a : domeUp ? 0.42 * a : 0;
       const gunOn = v.read && v.phase !== 'running', gunTemp = v.phase === 'ready' ? res.tempBefore : res.tempAfter;   // the laser is used only at the two weighings
       const LP = laserPoints(G, lifted ? 'ash' : 'fuel', mf), restM = { x: Math.max(4 + 54 * u, cx - a - 16 * u), y: G.floor - 26 * u };
       const gunBodyC = gunOn ? LP.gunC : { x: restM.x - 27 * u, y: restM.y };
@@ -383,7 +385,7 @@
       ctx.fillStyle = bg; ctx.fillRect(0, G.floor, W, H - G.floor);
       ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, G.floor + 0.5); ctx.lineTo(W, G.floor + 0.5); ctx.stroke();
       const shadow = (x, w, k) => { ctx.save(); ctx.translate(x, G.floor + 6); ctx.scale(1, 0.2); const sh = ctx.createRadialGradient(0, 0, 3, 0, 0, w); sh.addColorStop(0, dark ? 'rgba(0,0,0,' + (0.6 * k) + ')' : 'rgba(40,50,45,' + (0.36 * k) + ')'); sh.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(0, 0, w, 0, 7); ctx.fill(); ctx.restore(); };
-      shadow(cx + 6 * u, a * 1.18, lifted ? 0.7 : 1.15); shadow(G.bcx, G.bw * 0.7, 1);   // soft shadows of the dome and the balance
+      shadow(cx + 6 * u, a * 1.18, domeUp ? 0.7 : 1.15); shadow(G.bcx, G.bw * 0.7, 1);   // soft shadows of the dome and the balance
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       // balance (right): base, display, pedestal and pan; the fuel is weighed here before and after the burn
       const bw = G.bw, bx0 = G.bx0, baseTop = G.floor - 26 * u;
@@ -422,7 +424,7 @@
       }
       if (running || (v.phase === 'ready' && v.read)) drawSample(ctx, sx, sy, 0.72 * u * mf * (1 + 0.15 * (1 - b0)), fuel, running ? b0 : 0, running ? sim.glow : 0, dark);   // weighed: under the dome on the tray; not yet weighed: on the balance; finished: only ash
       ctx.save(); domePath(a - 5 * u, b - 5 * u); ctx.clip();
-      const underDome = !lifted;
+      const underDome = !domeUp;
       if (underDome && sim.haze > 0.01) { const hg = ctx.createLinearGradient(0, G.top, 0, rimY - 0.3 * b); hg.addColorStop(0, (dark ? 'rgba(205,210,208,' : 'rgba(86,90,88,') + (0.52 * sim.haze).toFixed(3) + ')'); hg.addColorStop(1, (dark ? 'rgba(205,210,208,' : 'rgba(86,90,88,') + '0)'); ctx.fillStyle = hg; ctx.fillRect(cx - a, G.top, 2 * a, b); }
       if (running && sim.flame > 0.02) {
         const ceil = rimY - (b - 5 * u) * Math.sqrt(Math.max(0, 1 - Math.pow((sx - cx) / (a - 5 * u), 2))), room = Math.max(10 * u, sy + 6 * u - ceil - 6 * u);
@@ -479,17 +481,18 @@
       labelBox(ctx, ['Balance' + (v.phase === 'ready' ? ': ' + res.label.toLowerCase() : '')].concat(bal), G.bcx, G.panY - 62 * u, { x: G.bcx - bw * 0.2, y: G.panY - 1 }, Object.assign({ align: 'center', maxW: bw + 20 }, o));
       const fuelTxt = ['Fuel on a tray', res.label + ' · ' + sim.massTrue.toFixed(1) + ' g left'];
       const gunTxt = ['Laser thermometer', v.phase === 'ready' ? (v.read ? gunTemp + ' °C on the fuel (before)' : 'not used yet') : running ? 'put down while it burns' : (lifted ? gunTemp + ' °C on the ash (after)' : 'waits for the 2nd weighing')];
-      const domePtL = { x: G.domePt.x, y: G.domePt.y - lift };
+      const domePtL = { x: G.domePt.x, y: G.domePt.y - lift }, domeTxt = v.phase === 'ready' ? 'goes on for the burn' : 'holds in the gas';
+      canvas.dataset.dome = domeUp ? 'up' : 'down';
       if (!wide) {
         labelBox(ctx, gunTxt, 4, 4, gunBodyC, Object.assign({ align: 'left', maxW: laneW }, o));
-        labelBox(ctx, ['Glass dome', 'holds in the gas'], W - 4, 4, domePtL, Object.assign({ align: 'right', maxW: laneW }, o));
+        labelBox(ctx, ['Glass dome', domeTxt], W - 4, 4, domePtL, Object.assign({ align: 'right', maxW: laneW }, o));
         labelBox(ctx, ['BTB in a dish', L.btbText(sim.btb)], W - 4, 42, { x: G.dishX, y: G.dishLiqY }, Object.assign({ align: 'right', maxW: laneW }, o));
         if (running) labelBox(ctx, fuelTxt, 4, 42, { x: sx, y: sy - 6 * u }, Object.assign({ align: 'left', maxW: laneW }, o));
       } else {
         const rx = cx + a + 14 * u, rw = Math.max(90, G.bx0 - rx - 4 * u), y0 = G.floor - 214;
         labelBox(ctx, gunTxt, gunBodyC.x - 20 * u, gunOn ? gunBodyC.y - 58 * u : G.floor - 96 * u, gunBodyC, Object.assign({ align: 'center', maxW: 190 }, o));
         if (running) labelBox(ctx, fuelTxt, cx - a - 14 * u, G.floor - 150 * u, { x: sx, y: sy - 6 * u }, Object.assign({ align: 'right', maxW: 180 }, o));
-        labelBox(ctx, ['Glass dome', 'holds in the gas'], rx, y0, domePtL, Object.assign({ align: 'left', maxW: rw }, o));
+        labelBox(ctx, ['Glass dome', domeTxt], rx, y0, domePtL, Object.assign({ align: 'left', maxW: rw }, o));
         if (dropAnchor && dn >= 8) labelBox(ctx, ['Droplets of water', 'inside the dome'], rx, y0 + 42, dropAnchor, Object.assign({ align: 'left', maxW: rw }, o));
         if (gasAnchor && gn >= 6) labelBox(ctx, ['Carbon dioxide', 'collects under the dome'], rx, y0 + 84, gasAnchor, Object.assign({ align: 'left', maxW: rw }, o));
         labelBox(ctx, ['BTB in a dish', L.btbText(sim.btb)], rx, y0 + 126, { x: G.dishX, y: G.dishLiqY }, Object.assign({ align: 'left', maxW: rw }, o));
@@ -510,8 +513,8 @@
       const flame = s.flame > 0.02 ? (s.flame >= 0.7 ? 'a bright flame' : 'a small flame') : 'no flame', smoke = s.smoke >= 0.5 ? ' lots of smoke,' : s.smoke >= 0.15 ? ' a little smoke,' : '', ember = s.glow >= 0.3 ? ' a glowing ember,' : '';
       const bowl = 'A half-sphere glass bowl, upside down (the dome), ';
       const tail = ' The BTB in the dish inside the dome is ' + L.btbText(s.btb) + '.' + (s.drops >= 0.2 ? ' Droplets of water have formed on the inside of the dome.' : '') + (s.gas >= 0.2 && !lifted ? ' Carbon dioxide is collecting under the dome.' : '');
-      if (v.phase === 'ready') return 'Simulated burn demonstration. ' + bowl + 'stands over ' + (v.read ? 'a tray with the fuel on it and' : 'an empty tray with') + ' a dish of BTB inside it. Ready to burn ' + name + '. The ' + r.massStart + ' g handful ' +
-        (v.read ? 'was weighed (the balance read ' + r.massBefore.toFixed(1) + ' grams) and now sits on the tray under the dome. The laser thermometer aimed at the fuel, through the dome glass, reads ' + r.tempBefore + ' degrees Celsius (before the burn).' : 'is on the balance, not weighed yet, and the laser thermometer rests on the bench.') + tail;
+      if (v.phase === 'ready') return 'Simulated burn demonstration. ' + bowl + 'is lifted above ' + (v.read ? 'a tray with the fuel on it and' : 'an empty tray with') + ' a dish of BTB. It goes on when the burn starts. Ready to burn ' + name + '. The ' + r.massStart + ' g handful ' +
+        (v.read ? 'was weighed (the balance read ' + r.massBefore.toFixed(1) + ' grams) and now sits on the tray. With the dome off, the laser thermometer aimed straight at the fuel reads ' + r.tempBefore + ' degrees Celsius (before the burn).' : 'is on the balance, not weighed yet, and the laser thermometer rests on the bench.') + tail;
       if (v.phase === 'running') return 'Simulated burn demonstration. ' + bowl + 'over burning ' + name + ', sample ' + r.n + ', with a dish of BTB inside the dome: ' + stageText(v).toLowerCase() + ', ' + secs(v.t) + ' in. It shows ' + flame + ',' + smoke + ember +
         ' and the sample under the dome is down to ' + s.massTrue.toFixed(1) + ' grams. The laser thermometer is put down on the bench and the balance shows no reading while it burns.' + tail;
       return 'Simulated burn demonstration. ' + bowl + (lifted ? 'lifted off the cooled ' : 'still over the ash of ') + name + ', sample ' + r.n + ', with a dish of BTB inside the dome. ' +
