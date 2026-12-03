@@ -1,4 +1,4 @@
-/* Homepage "Why these labs are different" map, report excerpt, and walkthrough on an iPhone-sized screen, in the engine picked by
+/* Homepage "Why these labs are different" map, report screenshot, and walkthrough on an iPhone-sized screen, in the engine picked by
    BROWSER=chromium|firefox|webkit (CI runs it on WebKit). Prints each media element's drawn size and ratio, and the
    ratio its file should have, so the CI log shows what Safari renders. Fails if any drawn ratio is more than 3% off.
    Run: BROWSER=webkit NODE_PATH=./node_modules node tests/t98-webkit-homepage-showcase.js */
@@ -15,7 +15,10 @@ const playwright = require('playwright');
   p.on('pageerror', e => errs.push('pageerror: ' + e.message));
   await p.goto(srv.url + 'index.html', { waitUntil: 'load' }); await p.waitForTimeout(1200);
   console.log('UA: ' + await p.evaluate(() => navigator.userAgent));
-  await p.locator('.bench-shot').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(800);
+  for (const img of await p.locator('.bench-shot img').all()) {
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(el => el.decode());
+  }
   const rows = await p.evaluate(() => [...document.querySelectorAll('.bench-shot')].map(box => {
     const media = box.querySelector('img, video'), m = media.getBoundingClientRect(), bx = box.getBoundingClientRect();
     const declared = media.tagName === 'IMG' ? media.naturalWidth / media.naturalHeight : Number(media.getAttribute('width')) / Number(media.getAttribute('height'));
@@ -25,8 +28,8 @@ const playwright = require('playwright');
   for (const r of rows) console.log(JSON.stringify(r));
   const bad = rows.filter(r => Math.abs(r.drawn[2] - r.declared) / r.declared > 0.03 || Math.abs(r.box[2] - r.declared) / r.declared > 0.03);
   const width = await p.evaluate(() => ({ content: document.documentElement.scrollWidth, viewport: innerWidth }));
-  T.ok(rows.length === 2, 'the Serengeti map and AP walkthrough are on the page');
-  T.ok(await p.locator('.bench-report-excerpt table').isVisible(), 'report data remain readable HTML on a phone');
+  T.ok(rows.length === 3, 'the report screenshot, Serengeti map and AP walkthrough are on the page');
+  T.ok(await p.locator('.bench-why-report img[src="assets/showcase-sample-report.webp"]').isVisible(), 'the original report screenshot is visible on a phone');
   T.ok(await p.locator('footer').getByRole('combobox', { name: 'Theme', exact: true }).isVisible(), 'the phone has one theme picker in the footer');
   T.ok(bad.length === 0, 'every screenshot and the video is drawn at its true proportions (' + (bad.length ? JSON.stringify(bad) : 'all within 3%') + ')');
   T.ok(width.content <= width.viewport + 1, 'no sideways scroll on the iPhone-sized screen (' + JSON.stringify(width) + ')');

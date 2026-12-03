@@ -148,12 +148,15 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     assert(await map.evaluate(img=>img.decode().then(()=>img.naturalWidth===1000 && img.naturalHeight===660)));
     assert.equal(await why.getByRole('link',{name:'Try the migration map'}).getAttribute('href'),'openscied-b1-migration.html');
     const report=why.locator('.bench-why-report');
-    assert.equal(await report.getByRole('table',{name:'Average water lost in two hours'}).count(),1);
-    assert.deepEqual(await report.locator('td').allTextContents(),['4.3 g','1.1 g']);
-    assert.match(await report.locator('blockquote').innerText(),/slows net evaporation/);
-    const reportPanels=await report.locator('.bench-report-columns > div').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
-    if(width>=1366)assert(reportPanels[0].right<reportPanels[1].left,'the results and reasoning sit side by side on desktop');
-    if(width<=390)assert(reportPanels[0].bottom<reportPanels[1].top,'the report stacks for readable phone text');
+    const reportImage=report.locator('img');
+    await reportImage.scrollIntoViewIfNeeded();
+    assert(await reportImage.evaluate(async img=>{
+      await img.decode();
+      const {width,height}=img.getBoundingClientRect();
+      return img.naturalWidth===1100 && img.naturalHeight===1063 &&
+        Math.abs(width/height-1100/1063)/(1100/1063)<.03;
+    }),'the original sample report screenshot loads at its true proportions');
+    assert.equal(await report.getByRole('link',{name:'Read the full report'}).getAttribute('href'),'sample-student-report.html');
     const showcase=await why.evaluate(el=>{
       const box=sel=>el.querySelector(sel).getBoundingClientRect().toJSON();
       return {copy:box('.bench-why-copy'),report:box('.bench-why-report'),
