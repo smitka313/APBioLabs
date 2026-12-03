@@ -155,7 +155,7 @@
     var contactParagraphs = new Set();
     document.querySelectorAll('p > a[href^="mailto:' + address + '"]').forEach(function (link) {
       var paragraph = link.parentElement;
-      if (contactParagraphs.has(paragraph)) return;
+      if (contactParagraphs.has(paragraph) || (paragraph.nextElementSibling && paragraph.nextElementSibling.classList.contains('bench-contact-note'))) return;
       contactParagraphs.add(paragraph);
       var note = document.createElement('p');
       note.className = 'bench-contact-note';

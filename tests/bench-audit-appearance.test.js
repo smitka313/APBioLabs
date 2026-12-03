@@ -6,17 +6,22 @@ const vm=require('node:vm');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const script=fs.readFileSync(path.join(root,'bench-footer.js'),'utf8');
-function draw(page, initial, tracking=true, bodyContact=false) {
+function draw(page, initial, tracking=true, bodyContact=false, staticFooterContact=false) {
  const create=tag=>({
   tag, children:[], attrs:{}, parent:null, _text:'',
   set textContent(value){this._text=value;},
   get textContent(){return this._text+this.children.map(n=>n.textContent??n).join('');},
   get parentElement(){return this.parent;},
+  get nextElementSibling(){return this.parent?.children[this.parent.children.indexOf(this)+1]||null;},
+  get classList(){return {contains:value=>(this.className||'').split(' ').includes(value)};},
   get nodeValue(){return this._text;},
   set nodeValue(value){this._text=value;},
   setAttribute(k,v){this.attrs[k]=v;},
   matches(sel){return this.tag==='a'&&sel.includes('skip-link')&&this.className==='skip-link';},
-  querySelector(){return null;},
+  querySelector(sel){
+   if(sel==='a[href^="mailto:hello@biologylabbench.com"]')return this.children.flatMap(n=>n.children||[]).find(n=>n.href?.startsWith('mailto:hello@biologylabbench.com'))||null;
+   return null;
+  },
   querySelectorAll(sel){return this.children.filter(n=>n.tag===sel);},
   appendChild(el){this.append(el);return el;},
   append(...els){els.forEach(el=>{if(typeof el==='object')el.parent=this;this.children.push(el);});},
@@ -29,6 +34,13 @@ function draw(page, initial, tracking=true, bodyContact=false) {
  const link=create('a');link.href='https://creativecommons.org/licenses/by-nc/4.0/';link.textContent='Source license';
  const credit=create('p');credit.append(link);footer.append(credit);
  if(initial){const p=create('p');p.textContent=initial;footer.append(p);}
+ if(staticFooterContact){
+  const line=create('p'), email=create('a'), note=create('p');
+  email.href='mailto:hello@biologylabbench.com';
+  line.append(email);
+  note.className='bench-contact-note';
+  footer.append(line,note);
+ }
  const main=create('main');
  if(bodyContact){
   const line=create('p'), email=create('a');
@@ -116,4 +128,21 @@ test('reply guidance sits directly below the footer and teacher contact links',(
   assert.equal(lines[position+1],notes[0]);
   assert.equal(notes[0].textContent,'Waiting for a reply? Please check your spam or junk folder for a message from hello@biologylabbench.com.');
  }
+});
+
+test('homepage and feedback contact notes are visible without scripts',()=>{
+ for(const page of ['index.html','feedback.html']){
+  const source=fs.readFileSync(path.join(root,page),'utf8');
+  const footer=source.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] || '';
+  assert.match(footer,/<a href="mailto:hello@biologylabbench\.com">Contact: hello@biologylabbench\.com<\/a><\/p>\s*<p class="bench-contact-note">Waiting for a reply\? Please check your spam or junk folder/,page);
+ }
+ const feedback=fs.readFileSync(path.join(root,'feedback.html'),'utf8');
+ assert.match(feedback,/<p>Send your feedback to [^\n]*<\/p>\s*<p class="bench-contact-note">Waiting for a reply\?/);
+});
+
+test('shared branding does not duplicate a hard-coded footer contact or note',()=>{
+ const {footer}=draw('index.html',null,false,false,true);
+ const paragraphs=footer.querySelectorAll('p');
+ assert.equal(paragraphs.flatMap(p=>p.children).filter(el=>el.href==='mailto:hello@biologylabbench.com').length,1);
+ assert.equal(paragraphs.filter(p=>p.className==='bench-contact-note').length,1);
 });
