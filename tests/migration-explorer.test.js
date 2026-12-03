@@ -54,7 +54,7 @@ test('legacy notes deduplicate idempotently and preserve distinct student writin
   const save=JSON.stringify({v:1,month:7,page:'explore',visited:[4,7],notes:[map,first,recent,card,blank],answers:{}});
   assert.match(migrationProgress(save).summary,/1 of 12 months with notes.*3 notebook entries/);
 });
-test('source image and all local activity dependencies exist',()=>{const html=fs.readFileSync(path.join(__dirname,'../openscied-b1-migration.html'),'utf8');for(const match of html.matchAll(/(?:src|href)="([^"#]+)"/g)){if(/^https?:/.test(match[1])||match[1]==='openscied-dashboard.html')continue;assert.ok(fs.existsSync(path.join(__dirname,'..',match[1])),match[1]);}assert.ok(!html.includes('Answer Key'));});
+test('source image and all local activity dependencies exist',()=>{const html=fs.readFileSync(path.join(__dirname,'../openscied-b1-migration.html'),'utf8');for(const match of html.matchAll(/(?:src|href)="([^"#]+)"/g)){if(/^https?:/.test(match[1])||match[1]==='openscied-dashboard.html')continue;assert.ok(fs.existsSync(path.join(__dirname,'..',match[1].split('?')[0])),match[1]);}assert.ok(!html.includes('Answer Key'));});
 function chartFixture(collection,open=true){
   const ui=fs.readFileSync(path.join(__dirname,'../openscied-b1-migration.js'),'utf8');
   const fn=ui.slice(ui.indexOf('  function renderCharts()'),ui.indexOf('  function reportText('));

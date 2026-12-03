@@ -15,7 +15,7 @@ const SEL = 'details.ose-directions, details.cr-directions';
 const root = path.join(__dirname, '..');
 const pages = fs.readdirSync(root).filter(f => /^openscied-b[1-5]-.*\.html$/.test(f));
 const withBoxes = pages.filter(f => /<details class="(ose|cr)-directions/.test(fs.readFileSync(path.join(root, f), 'utf8')));
-const missing = withBoxes.filter(f => !/<script src="openscied-directions\.js"><\/script>/.test(fs.readFileSync(path.join(root, f), 'utf8')));
+const missing = withBoxes.filter(f => !/<script src="openscied-directions\.js(\?v=[\w.-]+)?"><\/script>/.test(fs.readFileSync(path.join(root, f), 'utf8')));
 T.ok(withBoxes.length >= 24 && !missing.length, `all ${withBoxes.length} pages with Directions boxes load openscied-directions.js (${missing.join(', ')})`);
 
 (async () => {
