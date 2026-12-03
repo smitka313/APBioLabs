@@ -122,6 +122,10 @@ You maintain **AP Bio Digital Lab Bench** ([biologylabbench.com](https://biology
   - link [openscied.org](https://www.openscied.org/)
   - say they are not affiliated with or endorsed by OpenSciEd
 - **Images** must be original, drawn in code, or owned by the owner; record their source.
+  - **Real photos (owner-approved):** when a real photo would help support a topic, get one from [Wikimedia Commons](https://commons.wikimedia.org/). Use CC0, public domain or CC BY. Ask first before using CC BY-SA, because the site is CC BY-NC-SA.
+  - Credit it in the visible caption (author, license link, Commons page, and "Resized" if changed) and add a row to `IMAGE-SOURCES.md`.
+  - Resize to WebP (about 800 px wide, plus a 480 px version for phones), write real alt text, set `width` and `height`, and use `loading="lazy"`.
+  - Say in the PR description which photo, author and license you chose. `commons.wikimedia.org` and `upload.wikimedia.org` must be allowed in the session environment; if blocked, request it with `update_environment`.
 - **Privacy:** never send student names, class periods, answers or saved work to a server. Names and class periods are stored only in the browser on the device and may be included in reports or files the student chooses to print or download. Explain this where identity and downloads are offered. Analytics are GoatCounter page counts only.
 
 ## Outside audits
