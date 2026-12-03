@@ -176,3 +176,12 @@ body.paged #overview.step.is-current { min-height: 0; }
 .burn-overview-roadmap .part-card:has(.rm-art){display:grid;grid-template-columns:84px 1fr;column-gap:.8rem;align-items:center}
 .burn-overview-roadmap .part-card .rm-art{grid-column:1;grid-row:1 / span 2;max-width:84px;margin:0}
 .burn-overview-roadmap .part-card .part-tag,.burn-overview-roadmap .part-card p{grid-column:2}
+
+/* Notice peat: a real photo beside the Background card (stacked on phones) */
+.peat-intro{display:grid;gap:12px;margin:0 0 12px}
+.peat-photo{margin:0;border:1px solid var(--line);border-radius:var(--r,14px);overflow:hidden;background:var(--surface-2)}
+.peat-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.peat-photo figcaption{padding:.5rem .75rem;font-size:.9rem;color:var(--ink)}
+.peat-photo .photo-credit{display:block;margin-top:.15rem;font-size:.8rem;color:var(--muted)}
+.peat-photo .photo-credit a{color:inherit;text-decoration:underline}
+@media (min-width:760px){.peat-intro{grid-template-columns:minmax(0,420px) 1fr;align-items:start}.peat-intro .background{margin:0}}
