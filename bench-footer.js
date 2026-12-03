@@ -140,6 +140,16 @@
     var wrap = footer.querySelector('.wrap') || footer;
     wrap.prepend(home);
     privacyCopy(wrap);
+
+    var address = 'hello@biologylabbench.com';
+    if (!wrap.querySelector('a[href^="mailto:' + address + '"]')) {
+      var contactLine = document.createElement('p');
+      var contact = document.createElement('a');
+      contact.href = 'mailto:' + address;
+      contact.textContent = 'Contact: ' + address;
+      contactLine.appendChild(contact);
+      wrap.appendChild(contactLine);
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', signature, { once: true });
   else signature();

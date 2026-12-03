@@ -76,3 +76,20 @@ test('privacy statement is consistent, never added to an untracked page, and pre
  }
  assert.ok(!draw('lab01.html',null,false).footer.textContent.includes(privacy));
 });
+
+test('shared footer exposes the Biology Lab Bench contact, even without analytics',()=>{
+ for(const page of ['index.html','ap-biology.html','openscied-dashboard','teacher-notes.html','lab01.html']){
+  const {footer}=draw(page,null,false);
+  const contacts=footer.querySelectorAll('p').flatMap(p=>p.children).filter(el=>el.href==='mailto:hello@biologylabbench.com');
+  assert.equal(contacts.length,1,page);
+  assert.equal(contacts[0].textContent,'Contact: hello@biologylabbench.com');
+ }
+});
+test('feedback and both teacher lock families use the Lab Bench address',()=>{
+ for(const page of ['feedback.html','teachers.html','teacher-notes.html','openscied-teacher-notes.html',...Array.from({length:13},(_,i)=>'teacher-lab'+String(i+1).padStart(2,'0')+'.html')]){
+  const source=fs.readFileSync(path.join(root,page),'utf8');
+  assert.match(source,/href="mailto:hello@biologylabbench\.com\?subject=/,page);
+  assert.doesNotMatch(source,/@roseville\.k12\.mi\.us/i,page);
+ }
+ assert.match(fs.readFileSync(path.join(root,'tools/encrypt-notes.js'),'utf8'),/const CONTACT = 'hello@biologylabbench\.com'/);
+});

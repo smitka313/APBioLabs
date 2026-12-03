@@ -17,7 +17,7 @@ const [src, out] = process.argv.slice(2);
 const pw = process.env.NOTES_PASSWORD;
 if (!src || !out || !pw) { console.error('Usage: NOTES_PASSWORD=… node tools/encrypt-notes.js <src> <out>'); process.exit(1); }
 const ITER = 310000;
-const CONTACT = 'rsmitka@roseville.k12.mi.us';
+const CONTACT = 'hello@biologylabbench.com';
 
 function encrypt(text) {
   const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
