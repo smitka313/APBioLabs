@@ -35,6 +35,8 @@ const PAGES = ['getting-started.html', 'sample-report.html', 'feedback.html'];
       const contact = p.locator('footer.site-footer a[href="mailto:hello@biologylabbench.com"]');
       await contact.first().waitFor({ timeout: 5000 });
       T.ok(await contact.count() === 1, 'site footer has one Biology Lab Bench email link');
+      T.ok((await p.locator('footer.site-footer .bench-contact-note').textContent()).includes('spam or junk folder'), 'footer includes reply guidance');
+      if (file === 'feedback.html') T.ok(await p.locator('main .bench-contact-note').count() === 1, 'feedback address includes reply guidance');
       T.ok(r.sw <= r.cw && !r.wide.length, `no horizontal overflow (${r.sw} <= ${r.cw})` + (r.wide.length ? ' ' + r.wide.join(', ') : ''));
       if (file === 'feedback.html') T.ok(await p.evaluate(() => !!document.querySelector('main a[href="mailto:hello@biologylabbench.com?subject=Lab%20Bench%20feedback"]') && !!document.querySelector('a[href="https://github.com/smitka313/APBioLabs/issues/new"]')), 'feedback email and GitHub links kept');
       if (file === 'getting-started.html') T.ok(await p.evaluate(() => ['index.html', 'projector.html', 'teacher-dashboard.html', 'teachers.html'].every(h => document.querySelector(`main a[href="${h}"]`))), 'quick-start links kept');

@@ -6,11 +6,12 @@ const vm=require('node:vm');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const script=fs.readFileSync(path.join(root,'bench-footer.js'),'utf8');
-function draw(page, initial, tracking=true) {
+function draw(page, initial, tracking=true, bodyContact=false) {
  const create=tag=>({
   tag, children:[], attrs:{}, parent:null, _text:'',
   set textContent(value){this._text=value;},
   get textContent(){return this._text+this.children.map(n=>n.textContent??n).join('');},
+  get parentElement(){return this.parent;},
   get nodeValue(){return this._text;},
   set nodeValue(value){this._text=value;},
   setAttribute(k,v){this.attrs[k]=v;},
@@ -28,12 +29,22 @@ function draw(page, initial, tracking=true) {
  const link=create('a');link.href='https://creativecommons.org/licenses/by-nc/4.0/';link.textContent='Source license';
  const credit=create('p');credit.append(link);footer.append(credit);
  if(initial){const p=create('p');p.textContent=initial;footer.append(p);}
- body.append(skip,create('main'),footer);
+ const main=create('main');
+ if(bodyContact){
+  const line=create('p'), email=create('a');
+  email.href='mailto:hello@biologylabbench.com?subject=Teacher%20notes';
+  line.append(email); main.append(line);
+ }
+ body.append(skip,main,footer);
  const documentElement={attrs:{},hasAttribute(k){return k in this.attrs;},setAttribute(k,v){this.attrs[k]=String(v);},removeAttribute(k){delete this.attrs[k];},toggleAttribute(k,on){if(on)this.attrs[k]=''; else delete this.attrs[k];}};
  const document={
   readyState:'complete',currentScript:{src:'https://example.test/course/bench-footer.js'},
   documentElement,
   body,head,createElement:create,
+  querySelectorAll(sel){
+   if(sel!=='p > a[href^="mailto:hello@biologylabbench.com"]')return [];
+   return [main,footer].flatMap(el=>el.querySelectorAll('p')).flatMap(p=>p.querySelectorAll('a')).filter(a=>a.href?.startsWith('mailto:hello@biologylabbench.com'));
+  },
   createTreeWalker(p){let once=false;return {nextNode(){if(once||!p.nodeValue)return null;once=true;return p;}};},
   querySelector(sel){
    if(sel==='footer.site-footer')return footer;
@@ -92,4 +103,17 @@ test('feedback and both teacher lock families use the Lab Bench address',()=>{
   assert.doesNotMatch(source,/@roseville\.k12\.mi\.us/i,page);
  }
  assert.match(fs.readFileSync(path.join(root,'tools/encrypt-notes.js'),'utf8'),/const CONTACT = 'hello@biologylabbench\.com'/);
+});
+
+test('reply guidance sits directly below the footer and teacher contact links',()=>{
+ const {body,footer}=draw('teacher-notes.html',null,false,true);
+ for(const area of [body.children.find(el=>el.tag==='main'),footer]){
+  const lines=area.querySelectorAll('p');
+  const position=lines.findIndex(p=>p.children.some(el=>el.href?.startsWith('mailto:hello@biologylabbench.com')));
+  assert.ok(position>=0);
+  const notes=lines.filter(p=>p.className==='bench-contact-note');
+  assert.equal(notes.length,1);
+  assert.equal(lines[position+1],notes[0]);
+  assert.equal(notes[0].textContent,'Waiting for a reply? Please check your spam or junk folder for a message from hello@biologylabbench.com.');
+ }
 });

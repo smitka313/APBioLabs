@@ -150,6 +150,18 @@
       contactLine.appendChild(contact);
       wrap.appendChild(contactLine);
     }
+
+    // Keep reply guidance beside the footer and any feedback or teacher-access address.
+    var contactParagraphs = new Set();
+    document.querySelectorAll('p > a[href^="mailto:' + address + '"]').forEach(function (link) {
+      var paragraph = link.parentElement;
+      if (contactParagraphs.has(paragraph)) return;
+      contactParagraphs.add(paragraph);
+      var note = document.createElement('p');
+      note.className = 'bench-contact-note';
+      note.textContent = 'Waiting for a reply? Please check your spam or junk folder for a message from ' + address + '.';
+      paragraph.after(note);
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', signature, { once: true });
   else signature();
