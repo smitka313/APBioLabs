@@ -10,9 +10,11 @@ const NOTE = /not recorded \(work started before the November 2026 update\)/;
 const rec = p => p.evaluate(l => JSON.parse(localStorage.getItem(`aplab:${l}:dataset`)), LAB);
 const strip = (p, keepCreated) => p.evaluate(([l, k]) => { const v = JSON.parse(localStorage.getItem(`aplab:${l}:dataset`)); delete v.owner; delete v.ownerUnverified; if (!k) delete v.created; localStorage.setItem(`aplab:${l}:dataset`, JSON.stringify(v)); }, [LAB, keepCreated]);
 (async () => {
-  const b = await T.launch(), ctx = await T.ctxFor(b, { reduced: true });
+  // Lab, reloads, and dashboard must share a real storage origin. file://
+  // localStorage semantics are undefined and can lose the seeded test record.
+  const srv = await T.serve(), b = await T.launch(), ctx = await T.ctxFor(b, { reduced: true });
   await ctx.addInitScript(() => { window.__copied = ''; try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { window.__copied = t; } } }); } catch (e) { /* ignore */ } });
-  const p = await T.open(ctx, LAB + '.html');
+  const p = await T.open(ctx, LAB + '.html', '', srv.url);
   const id1 = await p.evaluate(() => Lab.identity.seed.datasetId);
 
   // A legacy record: owner and created time missing.
@@ -49,7 +51,7 @@ const strip = (p, keepCreated) => p.evaluate(([l, k]) => { const v = JSON.parse(
   // Class dashboard: a quiet note under the Dataset ID, a CSV column, no copy flag. Older files without the field too.
   const old = JSON.parse(JSON.stringify(pay)); delete old.datasetOwnerUnverified; old.student = { name: 'Old File', period: '2' }; old.datasetId = 'ABC-DEF';
   delete old.data.dataset.ownerUnverified; delete old.data.dataset.owner;
-  const d = await T.open(ctx, 'teacher-dashboard.html');
+  const d = await T.open(ctx, 'teacher-dashboard.html', '', srv.url);
   const dash = await d.evaluate(async ([a, o]) => {
     await Dash.addFiles([new File([JSON.stringify(a)], 'legacy.json'), new File([JSON.stringify(o)], 'old.json')]);
     return { recs: Dash.state.recs.map(x => ({ name: x.name, u: x.ownerUnverified, flags: x.flags })), notes: Array.from(document.querySelectorAll('.ds-note')).map(e => e.textContent), csv: Dash.csv() };
@@ -74,5 +76,5 @@ const strip = (p, keepCreated) => p.evaluate(([l, k]) => { const v = JSON.parse(
   T.ok(r.owner && r.owner.name === 'Test Student' && !r.ownerUnverified, 'a record with a created time adopts the signed-in student');
 
   T.ok(p.errors.length === 0, 'no page errors ' + p.errors.join(' | '));
-  await b.close(); T.done('t60-legacy-owner');
+  await b.close(); srv.close(); T.done('t60-legacy-owner');
 })();
