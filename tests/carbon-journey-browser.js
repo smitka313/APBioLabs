@@ -17,7 +17,7 @@ const http = require('node:http'), fs = require('node:fs'), path = require('node
     for (const [width, height] of [[375,667],[390,844],[768,1024],[1366,768],[1920,1080]]) {
       const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: width < 400 ? 'dark' : 'light', reducedMotion: 'reduce' });
       // On a phone the Journey tab opens with step-by-step directions that scroll with the game. A student who has read
-      // them closes them; this one-screen play check runs that way. tests/openscied-b2-directions.js covers them open.
+      // them closes them; this one-screen play check runs that way. tests/t159-openscied-b2-directions.js covers them open.
       if (width < 851) await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.getElementById('journey-directions')?.removeAttribute('open')));
       const p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message));
       await p.goto(url);

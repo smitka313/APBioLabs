@@ -4,7 +4,7 @@
    the activity moves through: before and after a burn, a yeast run, a night of tubes, a finished
    journey). The step that hands work in says how it is saved and names the report buttons.
    No sideways scroll at 390 px.
-   Run: NODE_PATH=$(npm root -g) node tests/openscied-b2-directions.js */
+   Run: NODE_PATH=$(npm root -g) node tests/t159-openscied-b2-directions.js */
 'use strict';
 const T = require('./_h');
 
@@ -162,5 +162,5 @@ const WALK = {
   } finally {
     await b.close(); srv.close();
   }
-  T.done('openscied-b2-directions');
+  T.done('t159-openscied-b2-directions');
 })().catch(e => { console.error(e); process.exitCode = 1; });

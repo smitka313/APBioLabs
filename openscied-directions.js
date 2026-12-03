@@ -23,10 +23,7 @@
     var v = read()[keyOf(d)];
     if (v === 'closed' || v === 'open') { d.open = v === 'open'; d.dataset.studentPref = v; }
   }
-  function applyAll(root) {
-    if (root.matches && root.matches(SEL)) apply(root);
-    if (root.querySelectorAll) Array.prototype.forEach.call(root.querySelectorAll(SEL), apply);
-  }
+  function applyAll(root) { Array.prototype.forEach.call(root.querySelectorAll(SEL), apply); }
   // Remember the state after the student's click on a summary (mouse, touch, Enter or Space all fire click).
   document.addEventListener('click', function (e) {
     var s = e.target.closest && e.target.closest('summary');
@@ -34,9 +31,10 @@
     if (!d || !d.matches(SEL) || s !== d.querySelector('summary')) return;
     setTimeout(function () { var m = read(), k = keyOf(d); m[k] = d.open ? 'open' : 'closed'; d.dataset.studentPref = m[k]; write(m); }, 0);
   }, true);
+  // Every Directions box is in the page's HTML, so apply saved choices now and once more after load (for a box a
+  // script builds during start-up). No DOM watcher: animated activities (Carbon Journey) add nodes many times a second,
+  // and scanning each one slowed the game until it stalled.
   applyAll(document);
-  if (window.MutationObserver) new MutationObserver(function (ms) {
-    ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) applyAll(n); }); });
-  }).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('load', function () { applyAll(document); });
   window.OSEDirections = { keyOf: keyOf };
 })();

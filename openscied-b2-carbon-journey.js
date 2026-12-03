@@ -345,7 +345,8 @@
     $('#turn-details').open = false; $('#note').value = ''; save('Rolled ' + state.pending + '. Predict the destination, then reveal the card.');
     render(); $('.journey-hud').classList.add('rolling'); $('#turn-stage').scrollTop = 0;
     const delay = Lab.reducedMotion() ? 0 : 450;
-    setTimeout(() => { rolling = false; $('.journey-hud').classList.remove('rolling'); $('#prediction-options button')?.focus({ preventScroll: true }); }, delay);
+    // Redraw when the dice stop: a student who recorded during the animation must get an enabled Roll button back.
+    setTimeout(() => { rolling = false; $('.journey-hud').classList.remove('rolling'); render(); if (state.pending !== null && !revealed) $('#prediction-options button')?.focus({ preventScroll: true }); }, delay);
   });
   $('#record-form').addEventListener('submit', e => {
     e.preventDefault(); if (!revealed) return;
