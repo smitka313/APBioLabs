@@ -140,6 +140,28 @@
     var wrap = footer.querySelector('.wrap') || footer;
     wrap.prepend(home);
     privacyCopy(wrap);
+
+    var address = 'hello@biologylabbench.com';
+    if (!wrap.querySelector('a[href^="mailto:' + address + '"]')) {
+      var contactLine = document.createElement('p');
+      var contact = document.createElement('a');
+      contact.href = 'mailto:' + address;
+      contact.textContent = 'Contact: ' + address;
+      contactLine.appendChild(contact);
+      wrap.appendChild(contactLine);
+    }
+
+    // Keep reply guidance beside the footer and any feedback or teacher-access address.
+    var contactParagraphs = new Set();
+    document.querySelectorAll('p > a[href^="mailto:' + address + '"]').forEach(function (link) {
+      var paragraph = link.parentElement;
+      if (contactParagraphs.has(paragraph)) return;
+      contactParagraphs.add(paragraph);
+      var note = document.createElement('p');
+      note.className = 'bench-contact-note';
+      note.textContent = 'Waiting for a reply? Please check your spam or junk folder for a message from ' + address + '.';
+      paragraph.after(note);
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', signature, { once: true });
   else signature();
