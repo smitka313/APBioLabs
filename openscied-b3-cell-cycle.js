@@ -220,8 +220,8 @@
   function fullScorecard(s){return minOf(s.g1)>=3&&s.s.chromosomes>=4&&minOf(s.g2)>=1;}
   function checkpointState(p,key){
     const s=p.score;
-    if(key===G1CP)return {title:'G1 Checkpoint',subtitle:'Pass with at least 3 nutrients, 3 proteins and 3 organelles. A 2 in any category: go back 3 spaces. A 1: go back 5 spaces. A 0: destroyed by p53, back to the START.',items:[['Nutrients',s.g1.nutrients,3],['Proteins',s.g1.proteins,3],['Organelles',s.g1.organelles,3]]};
-    if(key===G2CP)return {title:'G2 Checkpoint',subtitle:'Pass with at least 4 DNA and at least 1 nutrient, 1 protein and 1 organelle. Fewer than 4 DNA: back to the first S space. A 0 in any category: destroyed by p53, back to the START.',items:[['DNA',s.s.chromosomes,4],['Nutrients',s.g2.nutrients,1],['Proteins',s.g2.proteins,1],['Organelles',s.g2.organelles,1]]};
+    if(key===G1CP)return {title:'G1 Checkpoint',subtitle:'Pass with at least 3 nutrients, 3 proteins and 3 organelles. The card shows what happens if not.',items:[['Nutrients',s.g1.nutrients,3],['Proteins',s.g1.proteins,3],['Organelles',s.g1.organelles,3]]};
+    if(key===G2CP)return {title:'G2 Checkpoint',subtitle:'Pass with at least 4 DNA and at least 1 nutrient, 1 protein and 1 organelle. The card shows what happens if not.',items:[['DNA',s.s.chromosomes,4],['Nutrients',s.g2.nutrients,1],['Proteins',s.g2.proteins,1],['Organelles',s.g2.organelles,1]]};
     if(key===MCP)return {title:'M Checkpoint',subtitle:'Double-check the whole scorecard. If it is complete, the cell divides: take a new blue cell chip.',items:[['G1 · 3 of each',minOf(s.g1),3],['S · DNA',s.s.chromosomes,4],['G2 · 1 of each',minOf(s.g2),1]]};
     // A red chip is a cell that divided without passing every check: say so instead of a plain "divided".
     return {title:'FINISH',subtitle:p.lastChip==='red'?'The cell divided anyway: cancer cell in this game model (red chip). The next turn starts a new cell.':'The cell divided: a non-cancer cell (blue chip). The next turn starts a new cell.',items:[['Blue chips',p.blue,0],['Red chips',p.red,0]]};
@@ -489,6 +489,8 @@
     $('#position-label').hidden=$('#position-label').textContent.trim().toLowerCase()===$('#phase-label').textContent.trim().toLowerCase();   // on START both pills said "Start"
     $('#dice-prompt').textContent=g.complete?'Round complete.':cpWait||turnInstruction(p);
     $('#dice-result').textContent=g.lastRollSummary||'Four dice are ready. Roll when it is your turn.';
+    // A plain four-dice roll is told once, in the event panel below; the same sentence above it stays in the page for screen readers.
+    $('#dice-result').classList.toggle('is-echo',!!g.lastRollSummary&&!g.complete&&g.event.kicker==='Four-dice roll');
     $('#roll-dice').textContent=rollLabel(p);
     $('#roll-dice').disabled=!!g.rolling||g.complete;
     $('#roll-dice').hidden=g.complete;

@@ -565,3 +565,6 @@ main > .step > .step-body:not(.split) { grid-template-columns:minmax(0,1fr); }
 .phase-guide.only-current .phase-card:not(.is-current) > p{display:none}
 .phase-guide.only-current .phase-card:not(.is-current){padding-block:8px}
 .phase-guide-toggle{margin:0 0 .6rem}
+
+/* A plain dice roll is shown once (event panel); the line above is kept for screen readers */
+#cell-game .dice-result.is-echo{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
