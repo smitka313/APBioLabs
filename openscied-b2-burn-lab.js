@@ -44,7 +44,7 @@
   function shortRouteSkipped(id) { return SHORT_ROUTE_SKIP_SENSE.indexOf(id) >= 0 || /^me-/.test(id); }
   function applyRoute() {
     const on = shortRouteOn();
-    document.body.classList.toggle('on-short-route', on);
+    if (document.body && document.body.classList) document.body.classList.toggle('on-short-route', on);
     RESPONSE_IDS = on ? ALL_RESPONSE_IDS.filter(function (id) { return !shortRouteSkipped(id); }) : ALL_RESPONSE_IDS.slice();
     $$('.route-tag').forEach(function (t) { t.hidden = !on; });
     const now = $('#sense .ose-now');
@@ -367,7 +367,9 @@
     if (unreadable) missing.push('An unreadable save is not part of this report. Use the dashboard backup if you need the saved file.');
     const recovering = Boolean(unreadable || lastSaveError || !saveSession?.check(KEY).ok);
     const sections = classroomResponses();
-    if (shortRouteOn()) sections.unshift({ title: 'Route', items: [{ type: 'answer', prompt: 'Short route (one class period)', value: 'The student chose the short route. Sort matter & energy and four of the ten Explain questions were optional, so they are not counted as missing.' }] });
+    // (read straight from the page: this function is also run on its own by tests/t137 without the helpers above it)
+    const routeBox = document.getElementById('route-short');
+    if (routeBox && routeBox.checked) sections.unshift({ title: 'Route', items: [{ type: 'answer', prompt: 'Short route (one class period)', value: 'The student chose the short route. Sort matter & energy and four of the ten Explain questions were optional, so they are not counted as missing.' }] });
     if (recorded.length) sections.unshift({
       title: 'Recorded burns · simulated', items: [
         { type: 'table', title: 'Timing and mass', columns: ['Fuel', 'Sample', 'Ignition (s)', 'Burn duration (s)', 'Before (g)', 'After (g)', 'Lost (g)'],
