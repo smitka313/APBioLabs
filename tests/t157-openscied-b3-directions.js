@@ -10,7 +10,7 @@ const SUMMARY = 'Directions: what to do in this step';
 const ACTIVITIES = [
   { file: 'openscied-b3-cell-cycle.html', paged: true, boxes: {
     'cc-dir-overview': 3, 'cc-dir-background': 4, 'cc-dir-cell-game': 5, 'cc-dir-growth-model': 4, 'cc-dir-analyze': 6, 'cc-dir-submit': 3 } },
-  { file: 'openscied-b3-dna-p53.html', paged: true, boxes: {
+  { file: 'openscied-b3-dna-p53.html', paged: true, compact: true, boxes: {
     'p53-dir-overview': 3, 'p53-dir-ideas': 4, 'p53-dir-fork': 6, 'p53-dir-sense5': 5, 'p53-dir-checklist': 5,
     'p53-dir-explain': 6, 'p53-dir-expression': 6, 'p53-dir-sense6': 5, 'p53-dir-wrapup': 5 } },
   { file: 'openscied-b3-inheritance-environment.html', paged: true, boxes: {
@@ -52,7 +52,7 @@ function missingNames(root) {
   return missing;
 }
 
-async function checkBoxes(p, boxes, label) {
+async function checkBoxes(p, boxes, label, compact) {
   for (const [id, count] of Object.entries(boxes)) {
     const info = await p.evaluate(id => {
       const d = document.getElementById(id);
@@ -62,8 +62,16 @@ async function checkBoxes(p, boxes, label) {
     }, id);
     ok(!!info, label + ' ' + id + ': directions box exists');
     if (!info) continue;
+    if (compact) {
+      // Compact form (as in Burning Fuels): a one-line "Now:" goal, then the numbered steps one click away, closed at first.
+      const c = await p.evaluate(id => { const d = document.getElementById(id), n = d.previousElementSibling; return { tag: d.tagName, open: d.open, shown: d.querySelector(':scope > summary .ose-show')?.textContent.trim(), now: n && n.matches('p.ose-now') ? n.textContent.replace(/\s+/g, ' ').trim() : '' }; }, id);
+      ok(c.tag === 'DETAILS' && info.cls && !c.open, label + ' ' + id + ': compact .ose-directions box that starts closed');
+      ok(/^Now: \S/.test(c.now) && (c.now.match(/\S+/g) || []).length <= 16, label + ' ' + id + ': a one-line "Now:" goal comes first ("' + c.now + '")');
+      ok(c.shown === 'Show all ' + count + ' steps', label + ' ' + id + ': the link reads "Show all ' + count + ' steps"');
+    } else {
     ok(info.tag === 'DETAILS' && info.cls && info.open, label + ' ' + id + ': is an open .ose-directions box');
     ok(info.summary === SUMMARY, label + ' ' + id + ': summary reads "' + SUMMARY + '"');
+    }
     ok(info.items === count && !info.empty, label + ' ' + id + ': has ' + count + ' numbered steps (found ' + info.items + ')');
   }
 }
@@ -88,7 +96,7 @@ async function noSideScroll(p, label) {
       const ctx = await ctxFor(browser, { width: 1366, height: 900, reduced: true });
       const p = await ctx.newPage();
       await p.goto(server.url + a.file); await p.waitForTimeout(800);
-      await checkBoxes(p, a.boxes, a.file);
+      await checkBoxes(p, a.boxes, a.file, a.compact);
       // Some models build their controls the first time their section is shown.
       if (a.paged) for (const id of await p.evaluate(() => [...document.querySelectorAll('main > section.step')].map(s => s.id))) {
         await p.evaluate(id => { location.hash = id; }, id); await p.waitForTimeout(200);

@@ -2,14 +2,14 @@
    Budget (counted in the browser, one section at a time, excluding the two scenes, the "Your data" boxes, the report, the footer
    and the step-by-step "Directions" boxes, which are how-to help rather than reading content):
      - words a student sees by default (not inside a closed "Show more" / "Write more" disclosure) <= 1500 on the whole page, <= 300 per section
-     - words including closed disclosures <= 2400
+     - words including closed disclosures <= 2450 (nine one-line "Now:" goals were added; the steps shown by default fell)
      - free-text boxes a student sees by default <= 8, all free-text boxes (with "Write more") <= 12
    It also loads a save from the earlier, longer page (about 60 text boxes) and checks nothing is lost or broken.
    Run: NODE_PATH=$(npm root -g) node tests/t93-dna-p53-budget.js */
 const T = require('./_h');
 const PAGE = 'openscied-b3-dna-p53.html', KEY = 'aplab:openscied:b3-dna-p53:v1';
 const SECTIONS = ['overview', 'ideas', 'fork', 'sense5', 'checklist', 'explain', 'expression', 'sense6', 'wrapup'];
-const LIMITS = { visible: 1500, perSection: 300, all: 2400, boxesVisible: 8, boxesAll: 12 };
+const LIMITS = { visible: 1500, perSection: 300, all: 2450, boxesVisible: 8, boxesAll: 12 };
 const stub = pg => pg.route(/gc\.zgo\.at|fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: /gc\.zgo\.at/.test(r.request().url()) ? 'application/javascript' : 'text/css', body: '' }));
 (async () => {
   const browser = await T.launch();
@@ -83,6 +83,7 @@ const stub = pg => pg.route(/gc\.zgo\.at|fonts\.(googleapis|gstatic)\.com/, r =>
     T.ok(Object.keys(OLD).every(id => id in saved.fields && (typeof OLD[id] !== 'string' || id === 'expr-sentence' || id === 'exit-q1' || id === 'exit-q2' || saved.fields[id] === OLD[id] || typeof saved.fields[id] === 'string')), 'every old field is still in the saved record after the page re-saves');
     T.ok(saved.fields['ms5-q4a'] === 'Fixed it.' && saved.fields['cl-relation-have'] === 'Chromosomes are DNA.' && saved.fields['gloss-mine'] === 'mutation', 'removed fields keep their exact text');
     T.ok(saved.responseIds.length < 50 && saved.responseIds.includes('exit-q1') && saved.responseIds.includes('p-explain'), 'the response id list is the new one');
+    await q.evaluate(() => { const d = document.querySelector('#investigation-report details.report-all'); if (d) d.open = true; });
     const rep = await q.locator('#investigation-report').innerText();
     T.ok(/Earlier answer: DNA fork 1/.test(rep) && /To reach the letters\./.test(rep), 'the report includes the older answers');
     const bad = Object.keys(await q.evaluate(k => JSON.parse(localStorage.getItem(k)).fields, KEY)).length;
