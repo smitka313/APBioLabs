@@ -15,6 +15,7 @@ const T = require('./_h');
     T.ok(r.length === 11, 'eleven direction boxes (' + r.length + ')');
     T.ok(r.every(x => x.closed && x.now && x.words <= 18 && x.show === 'Show all ' + x.n + ' steps'), 'each has a short Now line and a closed "Show all N steps" box: ' + JSON.stringify(r));
     await p.locator('#overview details.ose-directions summary').click();
+    await p.waitForFunction(() => /open/.test(localStorage.getItem('aplab:pref:directions') || '')); // the choice is saved just after the click
     await p.reload(); await p.waitForTimeout(700);
     T.ok(await p.evaluate(() => document.querySelector('#overview details.ose-directions').open), 'a box the student opened stays open after a reload');
   } finally { await b.close(); srv.close && srv.close(); }
