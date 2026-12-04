@@ -91,7 +91,7 @@ test('Peat Bog acknowledges residual decomposition at 100% frozen without changi
   assert.match(note.text, /still show a small rate even when all peat is frozen/);
   assert.match(note.text, /fire can burn only the thawed share/i);
   const html = source('openscied-b2-peat-bog-lab.html');
-  assert.match(html, /Peat and coal form from plant remains\. Much oil and natural gas formed from the remains of tiny ocean organisms/);
+  assert.match(html, /coal, oil and natural gas, which formed from ancient plant and ocean remains, releases carbon stored for millions of years/);
   assert.match(html, /At 100% frozen, the model still allows a small rate/);
 });
 
