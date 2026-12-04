@@ -17,7 +17,7 @@ const PAGES = [
   { file: 'openscied-b2-burn-lab.html', kind: 'steps', compact: true,
     tabs: ['Start here', 'Notice peat', 'Predict', 'Burn the fuels', 'Explain results', 'Sort matter & energy', 'Why peat burns', 'Finish & hand in'], steps: [['overview', 4], ['ideas', 4], ['fuels', 6], ['burn', 7], ['sense', 5], ['sort', 5], ['peat', 7], ['wrapup', 7, 'handin']] },
   { file: 'openscied-b2-fires.html', kind: 'steps', compact: true, steps: [['overview', 3], ['ideas', 4], ['plan', 5], ['yeast', 7], ['cards', 6], ['sense3', 6], ['hypothesis', 4], ['tilt', 7], ['sense5', 5], ['peat', 7], ['wrapup', 7, 'handin']] },
-  { file: 'openscied-b2-peat-bog-lab.html', kind: 'steps', steps: [['overview', 5], ['bog', 6], ['graph', 5], ['zombie', 6], ['warming', 6], ['trials', 7, 'handin'], ['model', 4]] },
+  { file: 'openscied-b2-peat-bog-lab.html', kind: 'steps', compact: true, steps: [['overview', 5], ['bog', 6], ['graph', 5], ['zombie', 6], ['warming', 6], ['trials', 7, 'handin'], ['model', 4]] },
   { file: 'openscied-b2-carbon-journey.html', kind: 'tabs', steps: [['play', 7], ['evidence', 5], ['sense', 7, 'handin'], ['budget', 6, 'handin']] },
 ];
 
