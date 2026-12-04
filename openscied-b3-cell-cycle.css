@@ -544,3 +544,18 @@ main > .step > .step-body:not(.split) { grid-template-columns:minmax(0,1fr); }
 #analyze .q-evidence ul{overflow-wrap:anywhere}
 @media(max-width:850px){#analyze .q-evidence{padding:4px 9px}}
 @media print{#analyze .q-evidence:not([open]) > ul{display:block!important}}
+
+/* Overview roadmap: three short cards with drawings instead of a paragraph and a list */
+.cc-roadmap{list-style:none;margin:.9rem 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:.6rem}
+.cc-roadmap li{display:grid;gap:.15rem;padding:.6rem .75rem;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--r,10px);background:var(--surface-2,var(--surface))}
+.cc-roadmap p{margin:.1rem 0 0;line-height:1.35}
+.cc-tag{font:600 .74rem var(--f-mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.cc-art{display:block;width:100%;max-width:120px;height:auto;color:var(--ink);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cc-art .a-ring{fill:var(--surface)}
+.cc-art .a-fill{fill:var(--accent);stroke:currentColor}
+.cc-art .a-ground{stroke:var(--line)}
+.cc-art .a-bar{fill:var(--surface)}
+.cc-art .a-solid{fill:var(--accent)}
+.cc-checkline{margin:.6rem 0;line-height:1.4}
+
+.phase-intro{margin:.2rem 0 .6rem;line-height:1.4}

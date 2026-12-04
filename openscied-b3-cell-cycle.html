@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=optional">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="openscied-b3-cell-cycle.css">
+<link rel="stylesheet" href="openscied-b3-cell-cycle.css?v=less-text-2">
 <link rel="stylesheet" href="openscied-submission-report.css">
 <link rel="stylesheet" href="cell-cycle-scene.css">
 <link rel="stylesheet" href="growth-model-scene.css">
@@ -69,31 +69,26 @@
       <div class="split-main prose">
         <details class="ose-directions" id="cc-dir-overview" open>
           <summary>Directions: what to do in this step</summary>
-          <ol><li>Read what you will do and the note about cancer.</li><li>Ask your teacher which route to follow: the full investigation (two class periods) or the <strong>Short route · one class period</strong>. Open it to see its steps.</li><li>Working alone? You do not need a partner or class data. Everything you need is on this page.</li><li>Select <strong>Next →</strong> at the bottom of the page to go to Get ready.</li></ol>
+          <ol><li>Look at the three parts and read the note about cancer.</li><li>Ask your teacher: full investigation (two periods) or the <strong>Short route</strong> (one period).</li><li>Select <strong>Next →</strong> at the bottom of the page to go to Get ready.</li></ol>
         </details>
-        <p class="lede">Cells copy their DNA and divide as organisms grow and repair tissues. Cell-cycle controls can pause division when a cell needs more resources or when its DNA needs attention. In this activity, you will model those controls, then test how the number of cell divisions changes across different conditions.</p>
-        <p><strong>Ask your teacher which route to follow.</strong> The full investigation takes two periods: play the game first, then run and analyze the growth model.</p>
+        <p class="lede">Cells copy their DNA and divide. Checkpoints can pause division. In this activity you model those checkpoints, then count how often cells divide.</p>
+        <ol class="cc-roadmap" aria-label="What you will do"><li><svg class="cc-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false"><circle cx="22" cy="28" r="14" class="a-ring"/><circle cx="22" cy="28" r="4.5" class="a-fill"/><path d="M42 28h14M51 22l6 6-6 6" class="a-line"/><circle cx="76" cy="28" r="11" class="a-ring"/><circle cx="76" cy="28" r="3.6" class="a-fill"/><path d="M92 18l8 8M100 18l-8 8" class="a-line"/><circle cx="108" cy="40" r="7" class="a-ring"/><circle cx="108" cy="40" r="2.4" class="a-fill"/></svg><span class="cc-tag">Part 1 · Game</span><p><strong>Play the Cell Game.</strong> p53 checks your cell. Count blue and red cells.</p></li><li><svg class="cc-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false"><path d="M8 48h104" class="a-ground"/><rect x="14" y="36" width="16" height="12" rx="2" class="a-bar"/><rect x="38" y="26" width="16" height="22" rx="2" class="a-bar"/><rect x="62" y="14" width="16" height="34" rx="2" class="a-bar"/><rect x="86" y="6" width="16" height="42" rx="2" class="a-bar a-solid"/></svg><span class="cc-tag">Part 2 · Model</span><p><strong>Run the growth model.</strong> Change age and body size. Look for a pattern.</p></li><li><svg class="cc-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false"><path d="M12 10h60a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H40l-10 9v-9h-18a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z" class="a-ring"/><path d="M24 20h40M24 28h26" class="a-line"/><path d="M88 40l8 8 16-20" class="a-line a-check"/></svg><span class="cc-tag">Then · Explain</span><p><strong>Explain what changed.</strong> Use your data.</p></li></ol>
         <details class="disclose"><summary>Short route · one class period</summary><div class="inner"><ol>
-          <li><a href="#growth-model">Open the growth model</a>. Write your prediction. Run skin at age 50 with average body size, then change only age to 70 and run again.</li>
-          <li><a href="#analyze">Analyze</a>: complete Q1, Q2, Q4a, and one limitation. You can skip the game and the other questions for this route.</li>
-          <li><a href="#submit">Wrap up</a>: preview and save your report. It can say “In progress” for the full activity; it is still the work to submit for this shorter route.</li>
+          <li><a href="#growth-model">Growth model</a>: write a prediction. Run skin at age 50 with average body size, then change only age to 70 and run again.</li>
+          <li><a href="#analyze">Analyze</a>: do Q1, Q2, Q4a and one limitation. Skip the game and the other questions.</li>
+          <li><a href="#submit">Wrap up</a>: preview and save your report. It may say “In progress”; that is fine for this route.</li>
         </ol></div></details>
-        <p>You will use two connected models:</p>
-        <ol>
-          <li><strong>Play the Cell Game.</strong> In Round 1, p53 checks your cell at every checkpoint. In Round 2, Cellular Chance cards sometimes stop p53 from working. Count the blue (non-cancer) and red (cancer) cell chips your cells make, then make sense of what happened.</li>
-          <li><strong>Run the growth model.</strong> Compare age, body size, and cell-division frequency. Collect repeated results and look for a pattern.</li>
-        </ol>
-        <div class="callout callout--question"><div class="callout-title">By the end, you should be able to</div>
+        <div class="callout callout--question"><div class="callout-title">By the end, you can</div>
           <ul>
-            <li>Describe how cell-cycle checkpoints can pause or stop cell division.</li>
-            <li>Explain how p53 can help cells respond to DNA damage.</li>
-            <li>Use model data to connect more cell divisions with more opportunities for DNA-copying changes.</li>
-            <li>Identify at least one thing these models leave out.</li>
+            <li>Describe how checkpoints can pause or stop division.</li>
+            <li>Explain how p53 helps a cell respond to DNA damage.</li>
+            <li>Connect more cell divisions with more chances for DNA-copying changes.</li>
+            <li>Name something these models leave out.</li>
           </ul>
         </div>
       </div>
       <aside class="split-side">
-        <div class="callout callout--tip"><div class="callout-title">Working on your own?</div><p>Everything you need is on this page. Directions are broken into short steps, and the activity gives hints after each prediction. You do not need a partner or class data.</p></div>
+        <div class="callout callout--tip"><div class="callout-title">Working on your own?</div><p>No partner or class data needed. Everything is on this page.</p></div>
         <div class="callout callout--safety"><div class="callout-title">A note about cancer</div><p>This model shows one part of a complex process. It does not predict anyone’s personal cancer risk. Cancer is not inevitable, and one DNA change alone does not mean a person will develop cancer.</p></div>
       </aside>
     </div>
@@ -104,7 +99,7 @@
     <div class="step-body">
       <details class="ose-directions" id="cc-dir-background" open>
         <summary>Directions: what to do in this step</summary>
-        <ol><li>Read the four parts of the cell cycle: G1, S, G2 and M.</li><li>Optional: open <strong>Quick vocabulary help</strong> for short definitions.</li><li>In the quick check, choose the most accurate idea and select <strong>Check my choice</strong>. Read the feedback.</li><li>Select <strong>Next →</strong> at the bottom of the page to go to the Cell-cycle game.</li></ol>
+        <ol><li>Look at the four parts: G1, S, G2 and M.</li><li>Optional: open <strong>Quick vocabulary help</strong>.</li><li>Answer the quick check and select <strong>Check my choice</strong>.</li><li>Select <strong>Next →</strong> at the bottom of the page to go to the Cell-cycle game.</li></ol>
       </details>
       <div class="cycle-map" role="img" aria-label="Cell cycle sequence: G1 growth, S DNA copying, G2 preparation and checking, M cell division. Checkpoints can pause the cycle.">
         <div class="cycle-stage"><span>G1</span><strong>Grow</strong><small>Gather materials</small></div><span class="cycle-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -112,7 +107,7 @@
         <div class="cycle-stage"><span>G2</span><strong>Check</strong><small>Prepare to divide</small></div><span class="cycle-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <div class="cycle-stage"><span>M</span><strong>Divide</strong><small>One cell becomes two</small></div>
       </div>
-      <p>Cell-cycle controls respond to a cell’s condition. If something is wrong, the cycle may pause so the cell can respond. The p53 protein helps cells respond to some kinds of stress and DNA damage. If damage is too severe, a cell may stop dividing or die.</p>
+      <p class="cc-checkline"><strong>Checkpoints</strong> pause the cycle when something is wrong. <strong>p53</strong> helps a cell respond to DNA damage. If damage is too severe, the cell may stop dividing or die.</p>
       <details class="disclose"><summary>Quick vocabulary help</summary><div class="inner">
         <p><strong>Checkpoint:</strong> a control point where the cell cycle can pause before moving on.</p>
         <p><strong>DNA-copying change:</strong> a change in DNA sequence. A change can have different effects; it does not automatically cause cancer.</p>
@@ -137,20 +132,20 @@
     <div class="step-body">
       <details class="ose-directions" id="cc-dir-cell-game" open>
         <summary>Directions: what to do in this step</summary>
-        <ol><li>Under <strong>Players</strong>, choose <strong>Solo — one cell</strong>, or a <strong>Shared-device group</strong> if you are playing with others on one device.</li><li>Select <strong>Start Round 1 · p53 is working</strong>. Open <strong>How to play</strong> if you want the full rules.</li><li>On each turn, select <strong>Roll four dice</strong>. At a checkpoint the button changes so you can turn over the card. Watch your <strong>Scorecard</strong> to see what you still need.</li><li>Keep taking turns until the round ends (75 turns for each player). Count your blue and red chips in the round summary.</li><li>Select <strong>Start Round 2</strong> and play again. This time, light-blue squares draw Cellular Chance cards.</li><li>Answer <strong>Think about a checkpoint</strong> and select <strong>Check my thinking</strong>.</li><li>Fill in <strong>What did the Cell Game model?</strong> below the game: the Round 1 table, the Round 2 questions and the limits questions. Then go to the Growth model.</li></ol><p class="ose-directions-note">Your game saves in this browser. If you reload the page, the game stays where you left it.</p>
+        <ol><li>Choose <strong>Solo — one cell</strong> or a <strong>Shared-device group</strong>, then select <strong>Start Round 1 · p53 is working</strong>.</li><li>Each turn, select <strong>Roll four dice</strong>. At a checkpoint, turn over the card. Watch your <strong>Scorecard</strong>.</li><li>Play until the round ends (75 turns each). Count your blue and red chips.</li><li>Select <strong>Start Round 2</strong> and play again. Light-blue squares now draw Cellular Chance cards.</li><li>Answer <strong>Think about a checkpoint</strong>, then fill in <strong>What did the Cell Game model?</strong> below the game. Then go to the Growth model.</li></ol><p class="ose-directions-note">Your game saves in this browser.</p>
       </details>
-      <p class="prose">This is the OpenSciEd Cell Game, played on screen with the same board, cards and scorecard as your handout. Move your cell one space each turn and roll four dice to check off nutrients, proteins, organelles and chromosomes. At each checkpoint, p53 checks your scorecard.</p>
-      <div class="callout callout--safety"><div class="callout-title">What this game models</div><p>The Cell Game is a game model of how a cell grows and divides. In Round 1, p53 works at every checkpoint. In Round 2, Cellular Chance cards can stop p53 from working, and some cells become cancer cells (red chips) in this game model. The game cannot predict anyone’s health: cancer is not inevitable, and no game result is a diagnosis.</p><p><strong>In real cells:</strong> More than one protein controls the cycle. The G1/S checkpoint can pause before DNA copying. The G2/M checkpoint can delay division if copying is incomplete or DNA is damaged, giving the cell a chance to repair. The spindle checkpoint makes sure chromosomes are attached to the fibers that separate them. A pause in a real cell is not a move back on the board.</p></div>
+      <p class="prose">The OpenSciEd Cell Game, on screen, with the same board, cards and scorecard as your handout. At each checkpoint, p53 checks your scorecard.</p>
+      <div class="callout callout--safety"><div class="callout-title">What this game models</div><p>The Cell Game is a game model of how a cell grows and divides. Round 1: p53 works at every checkpoint. Round 2: Cellular Chance cards can stop p53 from working, and some cells become cancer cells (red chips) in this game. The game cannot predict anyone’s health: cancer is not inevitable, and no game result is a diagnosis.</p><details class="disclose"><summary>In real cells</summary><div class="inner"><p>More than one protein controls the cycle. The G1/S checkpoint can pause before DNA copying. The G2/M checkpoint can delay division if copying is incomplete or DNA is damaged, giving the cell a chance to repair. The spindle checkpoint makes sure chromosomes are attached to the fibers that separate them. A pause in a real cell is not a move back on the board.</p></div></details></div>
 
       <div class="game-setup panel" id="game-setup">
-        <div class="game-setup-copy"><span class="eyebrow">Set up the board</span><h3>Take a cell through its cycle.</h3><p>Each player starts with one non-cancer cell (a blue chip) on START. Each round gives every player up to 75 turns; every time your cell divides you collect a new chip and start a new cell (a division does not end the round). The round ends when every player has used 75 turns, or sooner if your group chooses <strong>End this round now</strong>. Play on your own or share a device with up to four players.</p><p class="small" id="legacy-game-note" hidden>The Cell Game now follows the OpenSciEd board and cards exactly. Rounds you finished with the earlier version are still listed in your evidence; play the rounds again to count your cell chips.</p></div>
+        <div class="game-setup-copy"><span class="eyebrow">Set up the board</span><h3>Take a cell through its cycle.</h3><p>You start with one blue (non-cancer) chip on START. Each division earns a new chip and starts a new cell; a division does not end the round. A round lasts 75 turns each, or until you choose <strong>End this round now</strong>. Play alone or share a device with up to four players.</p><p class="small" id="legacy-game-note" hidden>The Cell Game now follows the OpenSciEd board and cards exactly. Rounds you finished with the earlier version are still listed in your evidence; play the rounds again to count your cell chips.</p></div>
         <fieldset class="mode-choice"><legend>Players</legend>
           <label class="choice"><input type="radio" name="game-mode" value="solo" checked> Solo — one cell</label>
           <label class="choice"><input type="radio" name="game-mode" value="group"> Shared-device group</label>
         </fieldset>
         <div class="field" id="group-size-wrap" hidden><label for="group-size">Players in your group</label><select id="group-size"><option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option></select><small>Take turns in player-number order, like going clockwise around the table. There is no winner.</small></div>
         <div class="round-start-actions"><button class="btn btn--primary" id="start-round1" type="button">Start Round 1 · p53 is working</button><button class="btn" id="start-round2" type="button" hidden>Start Round 2 · Cellular Chance cards</button></div>
-        <p class="small muted">Your round and turns save in this browser. Reloading the page will keep the game where you left it.</p>
+        <p class="small muted">Your game saves in this browser.</p>
       </div>
 
       <div class="board-game" id="game-panel" hidden>
@@ -180,23 +175,20 @@
         <div class="board-route-note"><span class="route-arrow">START</span><span>G1 ×6</span><span>→</span><span>G1 Checkpoint</span><span>→</span><span>S ×8</span><span>→</span><span>G2 ×8</span><span>→</span><span>G2 Checkpoint</span><span>→</span><span>M ×5 (must roll 1, 2, 3, 4, 5)</span><span>→</span><span>M Checkpoint</span><span>→</span><strong>FINISH</strong></div>
         <section class="phase-guide" id="phase-guide" aria-labelledby="phase-guide-title">
           <h3 id="phase-guide-title">What each phase needs before the cell moves on</h3>
+          <p class="phase-intro">p53 asks one question at each checkpoint: did the cell grow, copy its DNA and gather what it needs?</p>
           <ol class="phase-cards">
             <li class="phase-card" data-phase="g1"><div class="phase-top"><span class="phase-name">G1</span><span class="phase-what">Grow &amp; gather</span><span class="phase-status"></span></div>
-              <p class="phase-does">6 spaces. Check off a nutrient for each 1, a protein for each 2 and an organelle for each 3 you roll.</p>
-              <p class="phase-check"><strong>G1 Checkpoint:</strong> at least 3 nutrients, 3 proteins and 3 organelles to pass. A 2 in any category: go back 3 spaces. A 1: go back 5 spaces. A 0: destroyed by p53, back to the START.</p>
-              <p class="phase-why">Why: p53 checks that the cell has grown and gathered enough before it makes new chromosomes. A cell that is short is sent back to keep gathering, or destroyed.</p></li>
+              <p class="phase-does">6 spaces. Roll 1 = nutrient, 2 = protein, 3 = organelle.</p>
+              <p class="phase-check"><strong>G1 Checkpoint:</strong> at least 3 nutrients, 3 proteins and 3 organelles to pass. A 2 in any category: go back 3 spaces. A 1: go back 5 spaces. A 0: destroyed by p53, back to the START.</p></li>
             <li class="phase-card" data-phase="s"><div class="phase-top"><span class="phase-name">S</span><span class="phase-what">Chromosomes</span><span class="phase-status"></span></div>
-              <p class="phase-does">8 spaces. Check off a chromosome for each 4 you roll (4 boxes).</p>
-              <p class="phase-check"><strong>Goal:</strong> 4 DNA (all 4 Chromosomes boxes). The G2 Checkpoint checks this.</p>
-              <p class="phase-why">Why: the cell needs all of its chromosomes before it can divide into two cells.</p></li>
+              <p class="phase-does">8 spaces. Roll 4 = chromosome (4 boxes).</p>
+              <p class="phase-check"><strong>Goal:</strong> 4 DNA (all 4 Chromosomes boxes). The G2 Checkpoint checks this.</p></li>
             <li class="phase-card" data-phase="g2"><div class="phase-top"><span class="phase-name">G2</span><span class="phase-what">Grow &amp; gather</span><span class="phase-status"></span></div>
-              <p class="phase-does">8 spaces. Check off nutrients, proteins and organelles again (1, 2 and 3).</p>
-              <p class="phase-check"><strong>G2 Checkpoint:</strong> at least 4 DNA and at least 1 nutrient, 1 protein and 1 organelle to pass. Fewer than 4 DNA: go back to the first S space. A 0 in any category: destroyed by p53, back to the START.</p>
-              <p class="phase-why">Why: p53 checks the chromosomes and materials once more, so a cell does not start dividing without them.</p></li>
+              <p class="phase-does">8 spaces. Roll 1, 2, 3 again.</p>
+              <p class="phase-check"><strong>G2 Checkpoint:</strong> at least 4 DNA and at least 1 nutrient, 1 protein and 1 organelle to pass. Fewer than 4 DNA: go back to the first S space. A 0 in any category: destroyed by p53, back to the START.</p></li>
             <li class="phase-card" data-phase="m"><div class="phase-top"><span class="phase-name">M</span><span class="phase-what">Divide</span><span class="phase-status"></span></div>
-              <p class="phase-does">5 spaces marked Must roll 1 to 5. To leave the G2 Checkpoint you must roll a 1; to move to each next space you must roll its number. If you do not, you do not move.</p>
-              <p class="phase-check"><strong>M Checkpoint:</strong> double-check the whole scorecard (G1: 3 of each; S: 4 DNA; G2: 1 of each). Complete: YOU SUCCESSFULLY DIVIDED! Take a new blue cell chip.</p>
-              <p class="phase-why">Why: this is the last check before one cell becomes two. When p53 is working, only cells with everything they need divide.</p></li>
+              <p class="phase-does">5 spaces marked Must roll 1 to 5. To leave the G2 Checkpoint you must roll a 1. To move to each next space you must roll its number, or you do not move.</p>
+              <p class="phase-check"><strong>M Checkpoint:</strong> double-check the whole scorecard (G1: 3 of each; S: 4 DNA; G2: 1 of each). Complete: YOU SUCCESSFULLY DIVIDED! Take a new blue cell chip.</p></li>
           </ol>
         </section>
         <details class="disclose game-rules"><summary>How to play</summary><div class="inner">
