@@ -54,6 +54,8 @@
       'Your work saves by itself in this browser on this device. Under <strong>Save or share your record</strong>, select <strong>Preview report</strong>, check your name and class period, then download or print your report to hand in.',
       'Optional: select <strong>Continue to DNA Copying, p53 &amp; Gene Expression</strong> to start the next activity.']
   };
+  // One-line goal shown above the (closed) numbered steps, for each workbench step.
+  const GOALS={nucleotide:'Drag the three pieces into place to build one nucleotide.',build:'Fill each empty space with the matching nucleotide.',copy:'Build the two new strands by pairing the bases.',rna:'Build the RNA strand from the DNA template.',chain:'Read the codons and place each amino acid.',sort:'Match each product to the process that makes it.'};
   function renderDirections(step){
     const list=E('directions-list');
     if(!list)return;
@@ -65,6 +67,9 @@
       items.push(li);
     }
     list.replaceChildren(...items);
+    const box=list.closest&&list.closest('details'),now=box&&box.previousElementSibling,show=box&&box.querySelector('.ose-show');
+    if(now&&now.classList.contains('ose-now')&&GOALS[step]){now.replaceChildren(document.createElement('strong'),' '+GOALS[step]);now.firstChild.textContent='Now:';}
+    if(show)show.textContent='Show all '+items.length+' steps';
   }
   const DISCIPLINE={build:'DNA letter',copy:'DNA letter',rna:'RNA letter',chain:'RNA codon',sort:'Process'};
   const node=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};

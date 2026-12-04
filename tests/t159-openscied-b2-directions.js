@@ -18,7 +18,7 @@ const PAGES = [
     tabs: ['Start here', 'Notice peat', 'Predict', 'Burn the fuels', 'Explain results', 'Sort matter & energy', 'Why peat burns', 'Finish & hand in'], steps: [['overview', 4], ['ideas', 4], ['fuels', 6], ['burn', 7], ['sense', 5], ['sort', 5], ['peat', 7], ['wrapup', 7, 'handin']] },
   { file: 'openscied-b2-fires.html', kind: 'steps', compact: true, steps: [['overview', 3], ['ideas', 4], ['plan', 5], ['yeast', 7], ['cards', 6], ['sense3', 6], ['hypothesis', 4], ['tilt', 7], ['sense5', 5], ['peat', 7], ['wrapup', 7, 'handin']] },
   { file: 'openscied-b2-peat-bog-lab.html', kind: 'steps', compact: true, steps: [['overview', 5], ['bog', 6], ['graph', 5], ['zombie', 6], ['warming', 6], ['trials', 7, 'handin'], ['model', 4]] },
-  { file: 'openscied-b2-carbon-journey.html', kind: 'tabs', steps: [['play', 7], ['evidence', 5], ['sense', 7, 'handin'], ['budget', 6, 'handin']] },
+  { file: 'openscied-b2-carbon-journey.html', kind: 'tabs', compact: true, steps: [['play', 7], ['evidence', 5], ['sense', 7, 'handin'], ['budget', 6, 'handin']] },
 ];
 
 /* Every control now in the DOM (hidden ones too), with its on-screen text and its accessible name. */
@@ -161,18 +161,18 @@ const WALK = {
       await phone.close();
     }
 
-    // Journey play screen on phones: open directions scroll with the game, so the Roll button can still be reached;
-    // closed, the one-screen play view fits again with Roll on screen.
+    // Journey play screen on phones: the steps start closed under a one-line Now goal, so the one-screen play view fits with Roll
+    // and the board showing; opening them (one tap) lets the page scroll, and Roll can still be reached.
     for (const [w, h] of [[375, 667], [390, 844]]) {
       const ctx = await T.ctxFor(b, { width: w, height: h, dark: true });
       const p = await T.open(ctx, 'openscied-b2-carbon-journey.html', 'play', srv.url);
       const inView = sel => p.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.height > 0; }, sel);
-      T.ok(await p.locator('#journey-directions').evaluate(d => d.open) && await p.locator('#journey-directions').isVisible(), `${w}×${h}: Journey directions start open and visible`);
-      await p.locator('#roll').scrollIntoViewIfNeeded();
-      T.ok(await inView('#roll') && await p.locator('#roll').isEnabled(), `${w}×${h}: Roll the die can be scrolled into view while the directions are open`);
-      await p.locator('#journey-directions > summary').click(); await p.waitForTimeout(200);
+      T.ok(!(await p.locator('#journey-directions').evaluate(d => d.open)) && await p.locator('#journey-directions > summary').isVisible(), `${w}×${h}: Journey steps start closed with the Show all link visible`);
       const fit = await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1);
-      T.ok(fit && await inView('#roll') && await inView('#board'), `${w}×${h}: with directions closed the play view fits one screen with Roll and the board showing`);
+      T.ok(fit && await inView('#roll') && await inView('#board'), `${w}×${h}: with the steps closed the play view fits one screen with Roll and the board showing`);
+      await p.locator('#journey-directions > summary').click(); await p.waitForTimeout(200);
+      await p.locator('#roll').scrollIntoViewIfNeeded();
+      T.ok(await inView('#roll') && await p.locator('#roll').isEnabled(), `${w}×${h}: Roll the die can be scrolled into view while the steps are open`);
       await ctx.close();
     }
   } finally {
