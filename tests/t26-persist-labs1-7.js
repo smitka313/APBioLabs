@@ -3,7 +3,16 @@ const { ok, done, launch, ctxFor, open } = require('./_h');
 const T = {};
 const txt = (p, s) => p.evaluate(s => (document.querySelector(s) || {}).textContent || '', s);
 const go = async (p, slug) => { await p.evaluate(s => Lab.pages.go(s), slug); await p.waitForTimeout(350); };
-const reload = async p => { await p.reload(); await p.waitForTimeout(1500); };
+// After a reload, wait until the page has loaded, Lab is ready and the DOM has been quiet for 600 ms (or 6 s at most), so a slow
+// machine is not mistaken for a lost save. (The old fixed 1.5 s wait failed on loaded CI runners.)
+const settle = p => p.evaluate(() => new Promise(done => {
+  let t, cap = setTimeout(() => finish(), 6000); const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(finish, 600); });
+  function finish() { clearTimeout(t); clearTimeout(cap); mo.disconnect(); done(); }
+  mo.observe(document, { subtree: true, childList: true, attributes: true, characterData: true }); t = setTimeout(finish, 600);
+}));
+// For a run that is still in progress at the reload: the page must be looked at while it is still running, so no extra settling.
+const reloadQuick = async p => { await p.reload(); await p.waitForTimeout(1500); };
+const reload = async p => { await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => window.Lab && document.readyState === 'complete'); await p.waitForTimeout(1500); await settle(p); };
 const badgeIds = p => p.evaluate(() => [...document.querySelectorAll('.tab-badge')].filter(b => !b.hidden && getComputedStyle(b).display !== 'none').map(b => (b.closest('.sim-tab') || {}).id));
 const badges = async p => { await p.waitForTimeout(800); const a = await badgeIds(p); if (a.length) console.log('    badges on:', a.join(',')); return a.length; };
 module.exports = { T, txt, go, reload, badges };
@@ -128,7 +137,7 @@ T.lab04 = async (b) => {
   const dsl = await txt(p, '#d-slope'); const dn = await rows('#d-raw');
   // mid-animation: start a second p1 run and reload at once
   await go(p, 'sa-v'); const before = await rows('#p1-table'); await p.click('#p1-run'); await p.waitForTimeout(300);
-  await reload(p);
+  await reloadQuick(p);
   await go(p, 'sa-v'); const after = await rows('#p1-table'); ok(after === before + 3, 'lab04: a soak interrupted by a reload is finished, not lost (' + before + ' -> ' + after + ')');
   ok((await txt(p, '#p1-time')).includes('10.0'), 'lab04: p1 readouts at end state after mid-run reload');
   await go(p, 'model-cells'); ok(JSON.stringify([await txt(p, '#p2-time'), await txt(p, '#p2-max'), await txt(p, '#p2-min')]) === JSON.stringify(p2), 'lab04: p2 readouts restored');
@@ -165,7 +174,7 @@ T.lab05 = async (b) => {
   ok(await p.evaluate(() => document.querySelector('#cup-chart').classList.contains('is-empty')), 'lab05: float chart starts in the shared empty state');
   ok(await p.evaluate(() => document.querySelector('#d-chart').classList.contains('is-empty')), 'lab05: design chart starts in the shared empty state');
   await go(p, 'sink-disks'); await p.click('#inf-pull'); await p.waitForTimeout(3000);
-  await reload(p); await go(p, 'sink-disks');
+  await reloadQuick(p); await go(p, 'sink-disks');
   ok(await p.evaluate(() => document.querySelector('#inf-pull').disabled && /Pulling/.test(document.querySelector('#inf-pull').textContent)), 'lab05: a vacuum in progress carries on after reload');
   await p.waitForFunction(() => !document.querySelector('#inf-pull').disabled, null, { timeout: 20000 });
   const ia = await txt(p, '#inf-a'), ib = await txt(p, '#inf-b'), inn = await txt(p, '#inf-n'); ok(inn === '1', 'lab05: vacuum finished, count 1');
@@ -177,7 +186,7 @@ T.lab05 = async (b) => {
   ok((await txt(p, '#et-half')) === (na / 2) + ' of ' + na, 'lab05: ET50 wording uses the cup n: ' + await txt(p, '#et-half'));
   await p.evaluate(() => { document.getElementById('cup-speed').value = '0.5'; }); await p.click('#cup-run'); await p.waitForTimeout(3000);
   const r1 = await p.locator('#cup-table tbody tr').count(); const t1 = parseFloat(await txt(p, '#cup-t'));
-  await reload(p); await go(p, 'float-assay'); await p.waitForTimeout(300);
+  await reloadQuick(p); await go(p, 'float-assay'); await p.waitForTimeout(300);
   const r2 = await p.locator('#cup-table tbody tr').count(); const t2 = parseFloat(await txt(p, '#cup-t'));
   ok(r2 >= r1 && t2 >= t1 - 0.5, 'lab05: timer carries on after reload (rows ' + r1 + ' -> ' + r2 + ', t ' + t1 + ' -> ' + t2 + ')');
   await p.waitForFunction(() => document.querySelectorAll('#cup-table tbody tr').length >= 21, null, { timeout: 30000 });
@@ -185,6 +194,7 @@ T.lab05 = async (b) => {
   await p.click('#cup-run'); await p.waitForTimeout(500);
   await p.evaluate(() => { const k = 'aplab:lab05:cup-run', v = JSON.parse(localStorage.getItem(k)); v.t0 -= 60000; localStorage.setItem(k, JSON.stringify(v)); });
   await reload(p); await go(p, 'float-assay');
+  await p.waitForFunction(() => /20\.0/.test((document.querySelector('#cup-t') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {}); // a loaded machine draws the end state late
   ok(await p.locator('#cup-table tbody tr').count() === 21 && /20\.0/.test(await txt(p, '#cup-t')), 'lab05: a run that finished while closed shows its end state (' + await txt(p, '#cup-t') + ')');
   ok(!(await p.evaluate(() => document.querySelector('#cup-chart').classList.contains('is-empty'))), 'lab05: float chart drawn');
   await p.fill('#et-in', '9.9'); await p.fill('#ret-in', '0.1'); await p.click('#et-check'); await p.waitForTimeout(200);
@@ -210,7 +220,7 @@ T.lab06 = async (b) => {
   ok(await p.inputValue('#q-t1') === '' && await p.inputValue('#q-t2') === '', 'lab06: Q10 calculator starts empty');
   await go(p, 'microrespirometer'); await p.click('#p-run'); await p.waitForTimeout(3500);
   const r1 = await p.locator('#p-table tbody tr').count(), tt1 = parseFloat(await txt(p, '#p-time'));
-  await reload(p); await go(p, 'microrespirometer'); await p.waitForTimeout(300);
+  await reloadQuick(p); await go(p, 'microrespirometer'); await p.waitForTimeout(300);
   const r2 = await p.locator('#p-table tbody tr').count(), tt2 = parseFloat(await txt(p, '#p-time'));
   ok(r2 >= r1 && tt2 >= tt1 - 0.5 && tt2 > 0, 'lab06: microrespirometer carries on after reload (rows ' + r1 + ' -> ' + r2 + ', t ' + tt1 + ' -> ' + tt2 + ')');
   await p.waitForFunction(() => document.querySelectorAll('#p-reps tbody tr').length >= 1 && !/No data/.test(document.getElementById('p-reps').innerText), null, { timeout: 40000 });
@@ -219,18 +229,21 @@ T.lab06 = async (b) => {
   await p.evaluate(() => { const k = 'aplab:lab06:p-run', v = JSON.parse(localStorage.getItem(k)); v.t0 -= 120000; localStorage.setItem(k, JSON.stringify(v)); });
   const repsBefore = await p.locator('#p-reps tbody tr').count();
   await reload(p); await go(p, 'microrespirometer');
+  await p.waitForFunction(() => /25\.0/.test((document.querySelector('#p-time') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
   ok(/25\.0/.test(await txt(p, '#p-time')) && (await p.locator('#p-table tbody tr').count()) === 6, 'lab06: a run that finished while closed shows its end state (' + await txt(p, '#p-time') + ')');
   ok(!(await p.evaluate(() => document.getElementById('p-chart').classList.contains('is-empty'))), 'lab06: run chart drawn');
   const repsAfter = await p.locator('#p-reps tbody tr').count(); ok(repsAfter >= repsBefore, 'lab06: replicate table kept (' + repsBefore + ' -> ' + repsAfter + ')');
   await go(p, 'gas-sensors'); await p.click('#g-run'); await p.waitForTimeout(2000);
   const g1 = parseFloat(await txt(p, '#g-time'));
-  await reload(p); await go(p, 'gas-sensors'); await p.waitForTimeout(300);
+  await reloadQuick(p); await go(p, 'gas-sensors'); await p.waitForTimeout(300);
   const g2 = parseFloat(await txt(p, '#g-time')); ok(g2 >= g1 && g2 > 0, 'lab06: gas-sensor run carries on after reload (' + g1 + ' -> ' + g2 + ')');
   await p.waitForFunction(() => document.querySelectorAll('#g-table tbody tr').length >= 1 && !/No data/.test(document.getElementById('g-table').innerText), null, { timeout: 30000 });
   const gs = await txt(p, '#g-slope'), gt = await txt(p, '#g-time'); ok(/25\.0/.test(gt), 'lab06: gas run finished ' + gt + ' ' + gs);
   await reload(p); await go(p, 'gas-sensors');
   ok((await txt(p, '#g-slope')) === gs && (await txt(p, '#g-time')) === gt && !(await p.evaluate(() => document.getElementById('g-chart').classList.contains('is-empty'))), 'lab06: finished gas run restored (slope ' + await txt(p, '#g-slope') + ')');
   await go(p, 'design'); await p.click('#d-run'); await p.waitForTimeout(500);
+  // Let the run finish before noting the readouts: they change while it animates, and a reload mid-run would compare different moments.
+  await p.waitForFunction(() => { const k = ['#d-last', '#d-lastg', '#d-n'].map(q => document.querySelector(q).textContent).join('|'); const w = window.__dStable || (window.__dStable = { k: '', t: Date.now() }); if (w.k !== k) { w.k = k; w.t = Date.now(); } return Date.now() - w.t > 1500; }, null, { timeout: 15000, polling: 200 });
   const dl = await txt(p, '#d-last'), dlg = await txt(p, '#d-lastg'), dn = await txt(p, '#d-n');
   await reload(p); await go(p, 'design');
   ok((await txt(p, '#d-last')) === dl && (await txt(p, '#d-lastg')) === dlg && (await txt(p, '#d-n')) === dn && dl !== '—', 'lab06: design readouts restored (' + dl + ', ' + dn + ' trials)');
