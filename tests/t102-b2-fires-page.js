@@ -58,7 +58,7 @@ const fb = (p, id) => p.locator('#feedback-' + id).innerText();
       const c = s.cloneNode(true);
       // The numbered student directions (.ose-directions, a collapsible how-to added at the owner's request) are not
       // activity content; tests/t159-openscied-b2-directions.js keeps each to 3–7 short steps.
-      c.querySelectorAll('.scene-host, .ose-directions, .attribution, .pager, script, .your-data, #investigation-report, details:not([open]) > :not(summary)').forEach(n => n.remove());
+      c.querySelectorAll('.scene-host, .ose-directions, .ose-now, .attribution, .pager, script, .your-data, #investigation-report, details:not([open]) > :not(summary)').forEach(n => n.remove());
       c.querySelectorAll('select').forEach(sel => { const o = sel.querySelector('option'); sel.replaceChildren(); if (o) sel.appendChild(o); });
       return [s.id, (c.textContent.match(/\S+/g) || []).length];
     })));

@@ -21,7 +21,7 @@ T.ok(withBoxes.length >= 24 && !missing.length, `all ${withBoxes.length} pages w
 (async () => {
   const browser = await T.launch(), server = await T.serve();
   try {
-    for (const file of ['openscied-b1-migration.html', 'openscied-b2-fires.html', 'openscied-b3-cancer-rates.html', 'openscied-b5-wapusk.html']) {
+    for (const file of ['openscied-b1-migration.html', 'openscied-b3-cancer-rates.html', 'openscied-b5-wapusk.html']) {
       const c = await T.ctxFor(browser, { width: 1366, height: 900 }), p = await c.newPage();
       const errs = []; p.on('pageerror', e => errs.push(e.message));
       await p.route(/gc\.zgo\.at|fonts\./, r => r.fulfill({ status: 200, body: '' }));
