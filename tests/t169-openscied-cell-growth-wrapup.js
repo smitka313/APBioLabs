@@ -32,7 +32,7 @@ const T = require('./_h');
     await p.evaluate(() => document.getElementById('print-work').scrollIntoView());
     const kept = await p.evaluate(() => { window.print = () => { window.__printed = document.querySelector('#investigation-report details.report-all').open; }; document.querySelector('#investigation-report details.report-all').open = false; document.getElementById('print-work').click(); return window.__printed; });
     T.ok(kept === true, 'printing opens the answers section so they are on paper');
-    T.ok(/more starting cells or more time usually lead to more divisions/.test(r.txt) && /Nothing you type, including your name and answers, is sent anywhere/.test(r.sub) && /CC BY-NC 4\.0/.test(r.sub) && /Not affiliated with, endorsed by, or sponsored by OpenSciEd/.test(r.sub), 'the model sentence, the privacy sentence and the OpenSciEd attribution are kept');
+    T.ok(/more starting cells or more time usually lead to more divisions/.test(r.txt) && /Nothing you type, including your name and answers, is sent anywhere\. Use/.test(r.sub) && /CC BY-NC 4\.0/.test(r.sub) && /Not affiliated with, endorsed by, or sponsored by OpenSciEd/.test(r.sub), 'the model sentence, the privacy sentence and the OpenSciEd attribution are kept');
     await ctx.close();
   } finally { await b.close(); srv.close(); }
   T.done('t169-openscied-cell-growth-wrapup');
