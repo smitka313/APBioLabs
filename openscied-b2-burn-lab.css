@@ -192,3 +192,9 @@ body.paged #overview.step.is-current { min-height: 0; }
 .short-route .rt-on{fill:var(--accent);stroke:currentColor;stroke-width:1.4}
 .short-route .rt-off{fill:var(--surface);stroke:currentColor;stroke-width:1.4;stroke-dasharray:3 2}
 .short-route ol{margin:.2rem 0 .5rem}
+
+/* Short route marks: shown only after the student ticks "I am doing the short route" */
+.route-tag{display:inline-block;margin:0 0 .25rem;padding:1px 8px;border-radius:999px;font:600 .74rem var(--f-mono,monospace);letter-spacing:.04em}
+.route-tag--core{border:1.5px solid var(--accent);color:var(--accent)}
+.route-tag--skip{border:1.5px dashed var(--muted);color:var(--muted)}
+.route-choice{margin:.4rem 0}

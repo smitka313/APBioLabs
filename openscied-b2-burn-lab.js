@@ -35,7 +35,30 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const state = { burn: null, fields: {}, lastSection: 'overview' };
-  let cleared = false, hadSaved = false, ready = false, RESPONSE_IDS = [];
+  let cleared = false, hadSaved = false, ready = false, RESPONSE_IDS = [], ALL_RESPONSE_IDS = [];
+  // Short route (one class period): a student can tick "I am doing the short route". Then the report counts only the core answers: the Sort matter & energy
+  // section and four of the ten Explain questions are optional. Nothing is hidden or locked, and the report says the student chose this route.
+  const SHORT_ROUTE_SKIP_SENSE = ['sense-massbtb', 'sense-dish', 'sense-water', 'sense-slowest'];
+  const SHORT_ROUTE_CORE_SENSE = ['sense-btb', 'sense-mass', 'sense-energy', 'sense-lostmost', 'sense-yellowest', 'sense-warmest'];
+  function shortRouteOn() { const c = document.getElementById('route-short'); return !!(c && c.checked); }
+  function shortRouteSkipped(id) { return SHORT_ROUTE_SKIP_SENSE.indexOf(id) >= 0 || /^me-/.test(id); }
+  function applyRoute() {
+    const on = shortRouteOn();
+    document.body.classList.toggle('on-short-route', on);
+    RESPONSE_IDS = on ? ALL_RESPONSE_IDS.filter(function (id) { return !shortRouteSkipped(id); }) : ALL_RESPONSE_IDS.slice();
+    $$('.route-tag').forEach(function (t) { t.hidden = !on; });
+    const now = $('#sense .ose-now');
+    if (now) { if (!now.dataset.full) now.dataset.full = now.innerHTML; now.innerHTML = on ? '<strong>Now:</strong> Short route: answer the 6 questions marked ✓. The other 4 are optional.' : now.dataset.full; }
+    const sortNow = $('#sort .ose-now');
+    if (sortNow) { if (!sortNow.dataset.full) sortNow.dataset.full = sortNow.innerHTML; sortNow.innerHTML = on ? '<strong>Now:</strong> Short route: this section is optional. Choose Next to go on.' : sortNow.dataset.full; }
+  }
+  function markRoute() {
+    SHORT_ROUTE_CORE_SENSE.concat(SHORT_ROUTE_SKIP_SENSE).forEach(function (id) {
+      const row = document.getElementById(id) && document.getElementById(id).closest('.pick-row'); if (!row || row.querySelector('.route-tag')) return;
+      const core = SHORT_ROUTE_CORE_SENSE.indexOf(id) >= 0, tag = el('span', 'route-tag ' + (core ? 'route-tag--core' : 'route-tag--skip'), core ? '✓ Short route' : 'Optional on the short route');
+      tag.hidden = true; row.insertBefore(tag, row.firstChild);
+    });
+  }
   let saveSession = null, storedResponseIds = null, lastSaveError = '', reportIdentity = () => null;
   const DATA_PICKS = { 'sense-lostmost': 'lostmost', 'sense-yellowest': 'yellowest', 'sense-warmest': 'warmest' };
 
@@ -295,8 +318,9 @@
     const ul = el('ul', 'report-checks');
     const burns = L.tableRows(state.burn).length;
     const st = answerStats(); report.dataset.answered = st.answered; report.dataset.total = st.total;
-    [st.answered + ' of ' + st.total + ' answers saved (' + st.writtenAnswered + ' of ' + st.writtenTotal + ' written)', good.length + ' of ' + graded + ' checkable questions correct so far', burns + (burns === 1 ? ' simulated burn recorded' : ' simulated burns recorded')].forEach(function (t) { ul.appendChild(el('li', '', t)); });
+    [(shortRouteOn() ? 'Short route chosen: ' : '') + st.answered + ' of ' + st.total + (shortRouteOn() ? ' short-route' : '') + ' answers saved (' + st.writtenAnswered + ' of ' + st.writtenTotal + ' written)', good.length + ' of ' + graded + ' checkable questions correct so far', burns + (burns === 1 ? ' simulated burn recorded' : ' simulated burns recorded')].forEach(function (t) { ul.appendChild(el('li', '', t)); });
     report.appendChild(ul);
+    if (shortRouteOn()) report.appendChild(el('p', 'small report-route', 'Short route: Sort matter & energy and 4 Explain questions are optional, so they are not counted as missing.'));
     const active = L.cleanState(state.burn)?.current;
     if (active) {
       const result = L.burnResult(state.burn.seed, active.fuel, active.n, L.versionFor(state.burn));
@@ -343,6 +367,7 @@
     if (unreadable) missing.push('An unreadable save is not part of this report. Use the dashboard backup if you need the saved file.');
     const recovering = Boolean(unreadable || lastSaveError || !saveSession?.check(KEY).ok);
     const sections = classroomResponses();
+    if (shortRouteOn()) sections.unshift({ title: 'Route', items: [{ type: 'answer', prompt: 'Short route (one class period)', value: 'The student chose the short route. Sort matter & energy and four of the ten Explain questions were optional, so they are not counted as missing.' }] });
     if (recorded.length) sections.unshift({
       title: 'Recorded burns · simulated', items: [
         { type: 'table', title: 'Timing and mass', columns: ['Fuel', 'Sample', 'Ignition (s)', 'Burn duration (s)', 'Before (g)', 'After (g)', 'Lost (g)'],
@@ -425,10 +450,11 @@
     try { saveSession = saveAPI?.open(localStorage, SAVE_SCOPE, [KEY], undefined, { routeMetadata: ['lastSection', 'lastVisitedAt'] }); } catch (_) { /* Export remains available if browser storage is blocked. */ }
     reportIdentity = saveAPI?.reportIdentity?.(saveSession, [KEY], studentIdentity) ?? (() => null);
     readStore();
-    RESPONSE_IDS = Array.from(new Set($$('main input[type=radio]').map(function (r) { return r.name; }).concat(
+    ALL_RESPONSE_IDS = Array.from(new Set($$('main input[type=radio]').map(function (r) { return r.name; }).concat(
       $$('main textarea').filter(function (t) { return !t.readOnly && t.id && !t.hasAttribute('data-optional'); }).map(function (t) { return t.id; }),
       $$('main select').filter(function (s) { return s.id && !s.closest('.scene-host'); }).map(function (s) { return s.id; }))));
     restoreFields();
+    markRoute(); applyRoute();
     renderData(); renderAll(); resumeBar();
     ready = true;
     (window.B2Scenes || []).forEach(function (s) { api.registerScene(s); });
@@ -446,6 +472,7 @@
     PICK_IDS.forEach(function (id) { const s = document.getElementById(id); if (s) s.addEventListener('change', function () { renderPick(s, true); }); });
     L.FUEL_IDS.forEach(function (f) { ['ignite', 'energy'].forEach(function (k) { const s = document.getElementById('pred-' + f + '-' + k); if (s) s.addEventListener('change', function () { renderPred(f, true); }); }); });
     $('#cer').addEventListener('change', function () { renderClaim(false); });
+    const routeBox = $('#route-short'); if (routeBox) routeBox.addEventListener('change', function () { applyRoute(); save(); renderReport(); });
     window.OpenSciEdSubmission?.mount({ target: '#classroom-submission', collect: classroomReport });
     $('#download-work').addEventListener('click', download);
     $('#burn-download-unsaved').addEventListener('click', download);
