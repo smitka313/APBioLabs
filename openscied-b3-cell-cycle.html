@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=optional">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="openscied-b3-cell-cycle.css">
+<link rel="stylesheet" href="openscied-b3-cell-cycle.css?v=less-text-1">
 <link rel="stylesheet" href="openscied-submission-report.css">
 <link rel="stylesheet" href="cell-cycle-scene.css">
 <link rel="stylesheet" href="growth-model-scene.css">
@@ -69,31 +69,26 @@
       <div class="split-main prose">
         <details class="ose-directions" id="cc-dir-overview" open>
           <summary>Directions: what to do in this step</summary>
-          <ol><li>Read what you will do and the note about cancer.</li><li>Ask your teacher which route to follow: the full investigation (two class periods) or the <strong>Short route · one class period</strong>. Open it to see its steps.</li><li>Working alone? You do not need a partner or class data. Everything you need is on this page.</li><li>Select <strong>Next →</strong> at the bottom of the page to go to Get ready.</li></ol>
+          <ol><li>Look at the three parts and read the note about cancer.</li><li>Ask your teacher: full investigation (two periods) or the <strong>Short route</strong> (one period).</li><li>Select <strong>Next →</strong> at the bottom of the page to go to Get ready.</li></ol>
         </details>
-        <p class="lede">Cells copy their DNA and divide as organisms grow and repair tissues. Cell-cycle controls can pause division when a cell needs more resources or when its DNA needs attention. In this activity, you will model those controls, then test how the number of cell divisions changes across different conditions.</p>
-        <p><strong>Ask your teacher which route to follow.</strong> The full investigation takes two periods: play the game first, then run and analyze the growth model.</p>
+        <p class="lede">Cells copy their DNA and divide. Checkpoints can pause division. In this activity you model those checkpoints, then count how often cells divide.</p>
+        <ol class="cc-roadmap" aria-label="What you will do"><li><svg class="cc-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false"><circle cx="22" cy="28" r="14" class="a-ring"/><circle cx="22" cy="28" r="4.5" class="a-fill"/><path d="M42 28h14M51 22l6 6-6 6" class="a-line"/><circle cx="76" cy="28" r="11" class="a-ring"/><circle cx="76" cy="28" r="3.6" class="a-fill"/><path d="M92 18l8 8M100 18l-8 8" class="a-line"/><circle cx="108" cy="40" r="7" class="a-ring"/><circle cx="108" cy="40" r="2.4" class="a-fill"/></svg><span class="cc-tag">Part 1 · Game</span><p><strong>Play the Cell Game.</strong> p53 checks your cell. Count blue and red cells.</p></li><li><svg class="cc-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false"><path d="M8 48h104" class="a-ground"/><rect x="14" y="36" width="16" height="12" rx="2" class="a-bar"/><rect x="38" y="26" width="16" height="22" rx="2" class="a-bar"/><rect x="62" y="14" width="16" height="34" rx="2" class="a-bar"/><rect x="86" y="6" width="16" height="42" rx="2" class="a-bar a-solid"/></svg><span class="cc-tag">Part 2 · Model</span><p><strong>Run the growth model.</strong> Change age and body size. Look for a pattern.</p></li><li><svg class="cc-art" viewBox="0 0 120 56" aria-hidden="true" focusable="false"><path d="M12 10h60a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H40l-10 9v-9h-18a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z" class="a-ring"/><path d="M24 20h40M24 28h26" class="a-line"/><path d="M88 40l8 8 16-20" class="a-line a-check"/></svg><span class="cc-tag">Then · Explain</span><p><strong>Explain what changed.</strong> Use your data.</p></li></ol>
         <details class="disclose"><summary>Short route · one class period</summary><div class="inner"><ol>
-          <li><a href="#growth-model">Open the growth model</a>. Write your prediction. Run skin at age 50 with average body size, then change only age to 70 and run again.</li>
-          <li><a href="#analyze">Analyze</a>: complete Q1, Q2, Q4a, and one limitation. You can skip the game and the other questions for this route.</li>
-          <li><a href="#submit">Wrap up</a>: preview and save your report. It can say “In progress” for the full activity; it is still the work to submit for this shorter route.</li>
+          <li><a href="#growth-model">Growth model</a>: write a prediction. Run skin at age 50 with average body size, then change only age to 70 and run again.</li>
+          <li><a href="#analyze">Analyze</a>: do Q1, Q2, Q4a and one limitation. Skip the game and the other questions.</li>
+          <li><a href="#submit">Wrap up</a>: preview and save your report. It may say “In progress”; that is fine for this route.</li>
         </ol></div></details>
-        <p>You will use two connected models:</p>
-        <ol>
-          <li><strong>Play the Cell Game.</strong> In Round 1, p53 checks your cell at every checkpoint. In Round 2, Cellular Chance cards sometimes stop p53 from working. Count the blue (non-cancer) and red (cancer) cell chips your cells make, then make sense of what happened.</li>
-          <li><strong>Run the growth model.</strong> Compare age, body size, and cell-division frequency. Collect repeated results and look for a pattern.</li>
-        </ol>
-        <div class="callout callout--question"><div class="callout-title">By the end, you should be able to</div>
+        <div class="callout callout--question"><div class="callout-title">By the end, you can</div>
           <ul>
-            <li>Describe how cell-cycle checkpoints can pause or stop cell division.</li>
-            <li>Explain how p53 can help cells respond to DNA damage.</li>
-            <li>Use model data to connect more cell divisions with more opportunities for DNA-copying changes.</li>
-            <li>Identify at least one thing these models leave out.</li>
+            <li>Describe how checkpoints can pause or stop division.</li>
+            <li>Explain how p53 helps a cell respond to DNA damage.</li>
+            <li>Connect more cell divisions with more chances for DNA-copying changes.</li>
+            <li>Name something these models leave out.</li>
           </ul>
         </div>
       </div>
       <aside class="split-side">
-        <div class="callout callout--tip"><div class="callout-title">Working on your own?</div><p>Everything you need is on this page. Directions are broken into short steps, and the activity gives hints after each prediction. You do not need a partner or class data.</p></div>
+        <div class="callout callout--tip"><div class="callout-title">Working on your own?</div><p>No partner or class data needed. Everything is on this page.</p></div>
         <div class="callout callout--safety"><div class="callout-title">A note about cancer</div><p>This model shows one part of a complex process. It does not predict anyone’s personal cancer risk. Cancer is not inevitable, and one DNA change alone does not mean a person will develop cancer.</p></div>
       </aside>
     </div>
@@ -104,7 +99,7 @@
     <div class="step-body">
       <details class="ose-directions" id="cc-dir-background" open>
         <summary>Directions: what to do in this step</summary>
-        <ol><li>Read the four parts of the cell cycle: G1, S, G2 and M.</li><li>Optional: open <strong>Quick vocabulary help</strong> for short definitions.</li><li>In the quick check, choose the most accurate idea and select <strong>Check my choice</strong>. Read the feedback.</li><li>Select <strong>Next →</strong> at the bottom of the page to go to the Cell-cycle game.</li></ol>
+        <ol><li>Look at the four parts: G1, S, G2 and M.</li><li>Optional: open <strong>Quick vocabulary help</strong>.</li><li>Answer the quick check and select <strong>Check my choice</strong>.</li><li>Select <strong>Next →</strong> at the bottom of the page to go to the Cell-cycle game.</li></ol>
       </details>
       <div class="cycle-map" role="img" aria-label="Cell cycle sequence: G1 growth, S DNA copying, G2 preparation and checking, M cell division. Checkpoints can pause the cycle.">
         <div class="cycle-stage"><span>G1</span><strong>Grow</strong><small>Gather materials</small></div><span class="cycle-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -112,7 +107,7 @@
         <div class="cycle-stage"><span>G2</span><strong>Check</strong><small>Prepare to divide</small></div><span class="cycle-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <div class="cycle-stage"><span>M</span><strong>Divide</strong><small>One cell becomes two</small></div>
       </div>
-      <p>Cell-cycle controls respond to a cell’s condition. If something is wrong, the cycle may pause so the cell can respond. The p53 protein helps cells respond to some kinds of stress and DNA damage. If damage is too severe, a cell may stop dividing or die.</p>
+      <p class="cc-checkline"><strong>Checkpoints</strong> pause the cycle when something is wrong. <strong>p53</strong> helps a cell respond to DNA damage. If damage is too severe, the cell may stop dividing or die.</p>
       <details class="disclose"><summary>Quick vocabulary help</summary><div class="inner">
         <p><strong>Checkpoint:</strong> a control point where the cell cycle can pause before moving on.</p>
         <p><strong>DNA-copying change:</strong> a change in DNA sequence. A change can have different effects; it does not automatically cause cancer.</p>
