@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=optional">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="openscied-b3-cell-cycle.css?v=less-text-2">
+<link rel="stylesheet" href="openscied-b3-cell-cycle.css?v=calm-game-3">
 <link rel="stylesheet" href="openscied-submission-report.css">
 <link rel="stylesheet" href="cell-cycle-scene.css">
 <link rel="stylesheet" href="growth-model-scene.css">
@@ -175,8 +175,9 @@
         <div class="board-route-note"><span class="route-arrow">START</span><span>G1 ×6</span><span>→</span><span>G1 Checkpoint</span><span>→</span><span>S ×8</span><span>→</span><span>G2 ×8</span><span>→</span><span>G2 Checkpoint</span><span>→</span><span>M ×5 (must roll 1, 2, 3, 4, 5)</span><span>→</span><span>M Checkpoint</span><span>→</span><strong>FINISH</strong></div>
         <section class="phase-guide" id="phase-guide" aria-labelledby="phase-guide-title">
           <h3 id="phase-guide-title">What each phase needs before the cell moves on</h3>
+          <button type="button" class="btn btn--sm phase-guide-toggle" id="phase-guide-toggle" aria-expanded="false" aria-controls="phase-guide-cards" hidden>Show all four phases</button>
           <p class="phase-intro">p53 asks one question at each checkpoint: did the cell grow, copy its DNA and gather what it needs?</p>
-          <ol class="phase-cards">
+          <ol class="phase-cards" id="phase-guide-cards">
             <li class="phase-card" data-phase="g1"><div class="phase-top"><span class="phase-name">G1</span><span class="phase-what">Grow &amp; gather</span><span class="phase-status"></span></div>
               <p class="phase-does">6 spaces. Roll 1 = nutrient, 2 = protein, 3 = organelle.</p>
               <p class="phase-check"><strong>G1 Checkpoint:</strong> at least 3 nutrients, 3 proteins and 3 organelles to pass. A 2 in any category: go back 3 spaces. A 1: go back 5 spaces. A 0: destroyed by p53, back to the START.</p></li>
@@ -466,7 +467,7 @@ I will also connect… → … because…"></textarea></div>
 <script src="growth-model-scene.js"></script>
 <script src="openscied-save-session.js"></script>
 <script src="openscied-submission-report.js"></script>
-<script src="openscied-b3-cell-cycle.js?v=directions-2"></script>
+<script src="openscied-b3-cell-cycle.js?v=calm-game-2"></script>
 <script src="companion-pages.js"></script>
 <script src="openscied-directions.js?v=2"></script>
 </body>
