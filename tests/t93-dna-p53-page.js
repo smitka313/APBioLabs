@@ -199,6 +199,7 @@ const SECTIONS = ['overview', 'ideas', 'fork', 'sense5', 'checklist', 'explain',
     const clRow = re => payload.checklist.find(r => re.test(r.row));
     T.ok(payload.exitTicket['exit-q2'].correct === true && payload.checklist.length === 7 && clRow(/steps of copying/).sources.includes('Simulation') && clRow(/steps of copying/).status === 'know', 'download has exit ticket and checklist');
     T.ok(payload.earlierAnswers['ms5-q1'].answer === 'Older long answer' && payload.answers['ms5-q1'] === 'Older long answer' && clRow(/Why, how and when/).evidenceIHave === 'old evidence', 'answers from the older page stay in the download');
+    await p.evaluate(() => { const d = document.querySelector('#investigation-report details.report-all'); if (d) d.open = true; });
     const rep = await p.locator('#investigation-report').innerText();
     T.ok(/My partner helped/.test(rep) && /Older long answer/.test(rep), 'the on-page report shows typed text and older answers');
 

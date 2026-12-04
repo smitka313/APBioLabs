@@ -545,6 +545,7 @@
   }
   function renderReport() {
     const report = $('#investigation-report'); if (!report) return;
+    const wasOpen = !!(report.querySelector('details.report-all') && report.querySelector('details.report-all').open);
     report.replaceChildren();
     report.appendChild(el('div', 'eyebrow', 'DNA copying, p53 and gene expression · My evidence'));
     report.appendChild(el('h3', '', 'Your investigation, at a glance.'));
@@ -557,13 +558,16 @@
       'Explanation self-check: ' + L.explanationLevel(selfFlags())].forEach(function (t) { ul.appendChild(el('li', '', t)); });
     report.appendChild(ul);
     forkDataNodes().concat(expressionDataNodes()).forEach(function (n) { report.appendChild(n); });
+    // The data and the checks stay in view. The long list of written answers sits in one closed section (it opens by itself when printing).
+    const all = el('details', 'disclose report-all'), host = el('div', 'inner');
+    all.open = wasOpen; all.appendChild(el('summary', '', 'Show all my answers')); all.appendChild(host); report.appendChild(all);
     RESPONSE_IDS.forEach(function (id) {
-      report.appendChild(el('h4', '', labelFor(id)));
-      report.appendChild(el('p', 'report-answer', answerFor(id) || 'Not answered yet.'));
+      host.appendChild(el('h4', '', labelFor(id)));
+      host.appendChild(el('p', 'report-answer', answerFor(id) || 'Not answered yet.'));
     });
-    optionalWriting().forEach(function (w) { report.appendChild(el('h4', '', 'Extra writing: ' + w[0])); report.appendChild(el('p', 'report-answer', w[1])); });
+    optionalWriting().forEach(function (w) { host.appendChild(el('h4', '', 'Extra writing: ' + w[0])); host.appendChild(el('p', 'report-answer', w[1])); });
     const earlier = Object.keys(state.legacy).filter(id => typeof state.legacy[id] === 'string' && state.legacy[id].trim());
-    earlier.forEach(function (id) { report.appendChild(el('h4', '', 'Earlier answer: ' + (OLD_LABELS[id] || id))); report.appendChild(el('p', 'report-answer', state.legacy[id].trim())); });
+    earlier.forEach(function (id) { host.appendChild(el('h4', '', 'Earlier answer: ' + (OLD_LABELS[id] || id))); host.appendChild(el('p', 'report-answer', state.legacy[id].trim())); });
     report.appendChild(el('p', 'small muted', 'Simplified teaching models. All model numbers are simulated, not measurements from a cell, and nothing here predicts anyone’s health or is a diagnosis.'));
   }
   function download() {
@@ -717,7 +721,7 @@
     $('#check-sentence').addEventListener('click', checkSentence);
     $('#copy-rubric').addEventListener('click', copyRubric);
     $('#download-work').addEventListener('click', download);
-    $('#print-work').addEventListener('click', function () { renderReport(); window.print(); });
+    $('#print-work').addEventListener('click', function () { renderReport(); const ra = $('#investigation-report details.report-all'); if (ra) ra.open = true; window.print(); });
     const dialog = $('#reset-dialog');
     $('#reset-work').addEventListener('click', function () { dialog.showModal(); });
     $('#cancel-reset').addEventListener('click', function () { dialog.close(); });
