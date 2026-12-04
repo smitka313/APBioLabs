@@ -697,6 +697,15 @@
   }
   const testCostEvidence=row=>row.label+': +'+row.value+' months';
 
+
+  // Small drawings for the four worked-example cards (decorative; each card's text says the same). They use the chart's own colors and shapes:
+  // solid = diagnoses, hatched = deaths, a circle marks pick A and a diamond marks pick B, so color is never the only cue.
+  const wkArt={
+    legend:'<svg viewBox="0 0 72 52" aria-hidden="true" focusable="false"><rect x="6" y="9" width="40" height="11" rx="2" class="wk-solid"/><rect x="6" y="30" width="26" height="11" rx="2" class="wk-hatch"/><path d="M6 30l11 11M13 30l11 11M20 30l11 11M27 30l5 5" class="wk-hatch-line"/></svg>',
+    range:'<svg viewBox="0 0 72 52" aria-hidden="true" focusable="false"><rect x="6" y="5" width="56" height="8" rx="2" class="wk-solid"/><rect x="6" y="17" width="40" height="8" rx="2" class="wk-solid"/><rect x="6" y="29" width="28" height="8" rx="2" class="wk-solid"/><rect x="6" y="41" width="9" height="8" rx="2" class="wk-solid"/><circle cx="66" cy="9" r="3.2" class="wk-mark"/><circle cx="19" cy="45" r="3.2" class="wk-ring"/></svg>',
+    pair:'<svg viewBox="0 0 72 52" aria-hidden="true" focusable="false"><rect x="6" y="9" width="56" height="10" rx="2" class="wk-solid"/><circle cx="12" cy="14" r="3.2" class="wk-dot"/><rect x="6" y="33" width="26" height="10" rx="2" class="wk-b"/><path d="M12 36.5l3 2.8-3 2.8-3-2.8z" class="wk-dia"/><path d="M62 24v14M32 38h30M62 38l-4-3M62 38l-4 3" class="wk-gap"/></svg>',
+    why:'<svg viewBox="0 0 72 52" aria-hidden="true" focusable="false"><path d="M10 8h40a5 5 0 0 1 5 5v16a5 5 0 0 1-5 5H28l-9 9v-9h-9a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5z" class="wk-bubble"/><path d="M26 17.5c0-6 14-6 14 1 0 5-7 5-7 10M33 34.5v.5" class="wk-q"/></svg>'
+  };
   // Worked example for students new to graphs: four steps a scientist uses on any chart, shown on the cancer types chart.
   // Every number comes from the data; "Show on chart" sets up the chart and highlights the rows each step talks about.
   function renderWorked(){
@@ -704,14 +713,15 @@
     const md=L.sortRows(rows.filter(r=>finite(r.mortality)),'mortality')[0], pop=r=>r.group==='female'?'women':r.group==='male'?'men':'people';
     if(!hi||!lo||!md)return;
     const steps=[
-      {t:'Read the title and the units.',d:'This chart shows cancer rates per 100,000 people (or per 100,000 women or men, as labeled). The solid bar is new diagnoses; the striped bar is deaths.',spot:[],legend:true},
-      {t:'Find the biggest and the smallest.',d:`${hi.name} has the highest diagnosis rate shown (${number(hi.incidence,1)} per 100,000 ${pop(hi)}). ${lo.name} has the lowest (${number(lo.incidence,1)}).`,spot:[hi.id,lo.id]},
-      {t:'Compare two.',d:`${md.name}: ${number(md.incidence,1)} diagnosed and ${number(md.mortality,1)} died, per 100,000 ${pop(md)}. ${hi.name}: ${number(hi.incidence,1)} diagnosed and ${number(hi.mortality,1)} died, per 100,000 ${pop(hi)}.`,spot:[md.id,hi.id],a:hi.id,b:md.id},
-      {t:'Ask what is surprising, and why.',d:`${md.name} has a lower diagnosis rate than ${hi.name} but a higher death rate. A scientist asks: why might that be? Exhibit E (stage at diagnosis) is one place to look.`,spot:[md.id]}
+      {t:'Read the title and the units.',d:'Rates are per 100,000 people. Solid bar: diagnosed. Striped: died.',spot:[],legend:true,art:'legend'},
+      {t:'Find the biggest and the smallest.',d:`Highest: ${hi.name}, ${number(hi.incidence,1)} per 100,000 ${pop(hi)}. Lowest: ${lo.name}, ${number(lo.incidence,1)}.`,spot:[hi.id,lo.id],art:'range'},
+      {t:'Compare two.',d:`${md.name}: ${number(md.incidence,1)} diagnosed, ${number(md.mortality,1)} died per 100,000 ${pop(md)}. ${hi.name}: ${number(hi.incidence,1)} diagnosed, ${number(hi.mortality,1)} died per 100,000 ${pop(hi)}.`,spot:[md.id,hi.id],a:hi.id,b:md.id,art:'pair'},
+      {t:'Ask what is surprising, and why.',d:`${md.name} has fewer diagnoses than ${hi.name} but more deaths. Why? Try Exhibit E (stage at diagnosis).`,spot:[md.id],art:'why'}
     ];
     const ol=$('worked-steps');ol.replaceChildren();
     steps.forEach((st,i)=>{
-      const li=node('li'),b=node('button','Show on chart','btn btn--sm');b.type='button';
+      const li=node('li'),b=node('button','Show on chart','btn btn--sm'),art=node('span',undefined,'cr-wk-art'),body=node('div',undefined,'cr-wk-body');b.type='button';
+      art.innerHTML=wkArt[st.art]||'';art.setAttribute('aria-hidden','true');
       b.setAttribute('aria-label','Show on chart: step '+(i+1));
       b.addEventListener('click',()=>{
         state.view='types';const s=current();s.measure='incidence';s.sort='incidence';s.dir='desc';s.query='';
@@ -723,9 +733,10 @@
         for(const t of targets){t.classList.remove('is-spotlight');void t.offsetWidth;t.classList.add('is-spotlight');setTimeout(()=>t.classList.remove('is-spotlight'),3200);}
         announce('Step '+(i+1)+': '+st.t+' '+st.d);
       });
-      li.append(node('strong',st.t),document.createTextNode(' '+st.d+' '),b);
-      if(i===0)li.append(' ',termButton('rate','What does “per 100,000” mean?'));
-      ol.append(li);
+      const row=node('span',undefined,'cr-wk-actions');row.append(b);
+      if(i===0)row.append(termButton('rate','What does “per 100,000” mean?'));
+      body.append(node('strong',st.t),document.createTextNode(' '+st.d+' '),row);
+      li.append(art,body);ol.append(li);
     });
   }
   // Sentence starters in Explain, filled from the student's first pinned comparison with two reported values.

@@ -223,7 +223,7 @@ T.ok(L.trendClues(D2).find(c => c.id === 'types-most').answer === 'lung' && !L.t
         `${width}: views are grouped into Start here and Challenge views, and extra switches are folded under More chart tools`);
       // Worked example: four steps with numbers from the data; Show on chart highlights the rows a step talks about.
       const steps = await p.locator('#cr-worked-steps li').allTextContents();
-      T.ok(steps.length === 4 && /Female Breast has the highest diagnosis rate shown \(133\.8 per 100,000 women\)\. Leukemias has the lowest \(13\.6\)/.test(steps[1]) && await p.locator('#cr-worked').evaluate(d => d.open),
+      T.ok(steps.length === 4 && /Highest: Female Breast, 133\.8 per 100,000 women\. Lowest: Leukemias, 13\.6/.test(steps[1]) && await p.locator('#cr-worked').evaluate(d => d.open),
         `${width}: the worked example has four steps with the real values, open by default`);
       await p.locator('#cr-worked-steps li').nth(1).locator('button').click(); await p.waitForTimeout(150);
       T.ok((await p.locator('#cr-view').inputValue()) === 'types' && await p.locator('#cr-chart [data-chart-row="breast"].is-spotlight').count() === 1 && await p.locator('#cr-chart [data-chart-row="leukemia"].is-spotlight').count() === 1,
