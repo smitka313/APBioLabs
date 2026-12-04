@@ -1,5 +1,5 @@
-/* OpenSciEd B.4: every step of every B4 activity opens with a numbered "Directions" box.
-   For each step: the box is inside that step, open by default, has the expected number of steps,
+/* OpenSciEd B.4: every step of every B4 activity opens with a one-line "Now:" goal and a closed numbered "Directions" box.
+   For each step: the box is inside that step, closed by default, has the expected number of steps,
    and every button or control it names in <strong> exists on the page with an accessible name
    that contains that visible text. The last step of each activity says how work is saved and how to
    hand it in. No sideways scroll at 390 px with every step shown.
@@ -58,6 +58,8 @@ async function inspect(page, act) {
         inSection: box.closest(act.sections)?.id === sectionId,
         isDetails: box.tagName === 'DETAILS' && box.classList.contains('ose-directions'),
         open: box.open,
+        now: box.previousElementSibling && box.previousElementSibling.classList.contains('ose-now') ? norm(box.previousElementSibling.textContent) : '',
+        shown: norm(box.querySelector('.ose-show')?.textContent),
         summary: norm(box.querySelector(':scope > summary')?.textContent),
         count: box.querySelectorAll(':scope > ol > li').length,
         text: norm(box.textContent),
@@ -92,7 +94,9 @@ async function inspect(page, act) {
       for (const r of res) {
         if (r.missing) { ok(false, r.boxId + ' directions box exists'); continue; }
         ok(r.isDetails && r.inSection, r.boxId + ' is an .ose-directions box inside its own step');
-        ok(r.open && r.summary === SUMMARY, r.boxId + ' is open by default with the standard summary');
+        // Compact form: a one-line "Now:" goal, with the numbered steps one click away (closed at first).
+        ok(!r.open && /^Now: \S/.test(r.now) && r.now.split(/\s+/).length <= 16, r.boxId + ' starts closed under a one-line Now goal (' + r.now + ')');
+        ok(r.shown === 'Show all ' + r.n + ' steps', r.boxId + ' link reads Show all ' + r.n + ' steps (found ' + r.shown + ')');
         ok(r.count === r.n, r.boxId + ' has ' + r.n + ' numbered steps (found ' + r.count + ')');
         for (const { s, found } of r.names) {
           if (found) { ok(true, r.boxId + ' names a real control: "' + s + '"'); continue; }

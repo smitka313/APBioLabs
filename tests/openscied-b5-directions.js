@@ -46,7 +46,8 @@ async function named(page, text) {
           if (!box) return null;
           return {
             inPanel: box.closest('section') === section,
-            afterHeading: box.previousElementSibling?.tagName === 'H2',
+            afterHeading: box.previousElementSibling?.classList.contains('ose-now') && box.previousElementSibling.previousElementSibling?.tagName === 'H2',
+            now: box.previousElementSibling?.textContent.trim(), shown: box.querySelector('.ose-show')?.textContent,
             cls: box.matches('details.ose-directions'), open: box.open,
             summary: box.querySelector(':scope > summary')?.textContent.trim(),
             steps: box.querySelectorAll(':scope > ol > li').length,
@@ -56,9 +57,10 @@ async function named(page, text) {
         }, [panel, id]);
         ok(info, `${name}/${panel}: directions box #${id} exists`);
         if (!info) continue;
-        ok(info.cls && info.inPanel && info.afterHeading, `${name}/${panel}: box is a details.ose-directions right under the step heading`);
-        ok(info.open, `${name}/${panel}: box is open by default`);
-        ok(info.summary === 'Directions: what to do in this step', `${name}/${panel}: summary reads "Directions: what to do in this step"`);
+        ok(info.cls && info.inPanel && info.afterHeading, `${name}/${panel}: box is a details.ose-directions under the Now line, right below the step heading`);
+        // Compact form: a one-line "Now:" goal, with the numbered steps one click away (closed at first).
+        ok(!info.open && /^Now: \S/.test(info.now) && info.now.split(/\s+/).length <= 16, `${name}/${panel}: steps start closed under a one-line Now goal (${info.now})`);
+        ok(info.shown === `Show all ${a.counts[i]} steps`, `${name}/${panel}: the link reads Show all ${a.counts[i]} steps (got ${info.shown})`);
         ok(info.steps === a.counts[i], `${name}/${panel}: ${a.counts[i]} numbered steps (got ${info.steps})`);
         ok(info.strong.length > 0, `${name}/${panel}: names at least one control`);
         for (const text of info.strong) {
