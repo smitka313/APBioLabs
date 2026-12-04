@@ -46,7 +46,7 @@ function editor(code, start, end, key, localStorage) {
     RESPONSES:[], RESPONSE_IDS:[], SCENE_IDS:[], SECTIONS:[], fields:{}, L:{sceneEvidence:()=>({})},
     page:'play', answers:{}, answerStep:'evidence', roleSetup:{}, huntReview:null, huntStart:null, huntDetails:{},
     decision:null, conceptProgress:{}, location:{hash:''}, say:quiet, speak:quiet, announce:quiet,
-    record:()=>({v:1}), collectFields:()=>({}), renderReport:quiet
+    studentIdentity:()=>null, renderStudent:quiet, record:()=>({v:1}), collectFields:()=>({}), renderReport:quiet
   };
   const save = vm.runInNewContext(guard + '\n' + code.slice(startAt, endAt) + '\nsave',sandbox);
   return { save, element, emit(event){ listeners.get(event.type)?.(event); } };
@@ -64,7 +64,7 @@ for (const [scope, key, start, end] of apps) {
     original.emit({type:'storage',key});
     original.save();
     assert.equal(store.getItem(key),'newer student work','must not overwrite newer saved work');
-    assert.match(original.element('save-conflict').textContent,/newer save.*Download/s);
+    assert.match(original.element('save-conflict').textContent,/newer save.*(Download|Preview report)/s);
     const current = editor(code, start, end, key, store);
     assert.equal(Save.erase(store,scope,[key]).ok,true);
     current.emit({type:'storage',key:Save.scopeKey(scope)});
