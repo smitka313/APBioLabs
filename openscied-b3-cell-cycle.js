@@ -443,6 +443,9 @@
       s:s?{met:s.s.chromosomes>=4,text:s.s.chromosomes+'/4 DNA'}:null,
       g2:s?{met:minOf(s.g2)>=1,text:s.g2.nutrients+'/1 · '+s.g2.proteins+'/1 · '+s.g2.organelles+'/1'}:null,
       m:s?{met:false,text:cur==='m'&&track[p.pos].type==='space'?'on Must roll '+track[p.pos].roll:'roll 1–5 in order'}:null};
+    // While a cell is on the board, only its current phase shows the full rules; "Show all four phases" opens the rest.
+    const focus=!!cur&&cur!=='done'&&!guide.classList.contains('show-all'),tg=$('#phase-guide-toggle');
+    guide.classList.toggle('only-current',focus);if(tg)tg.hidden=!cur||cur==='done';
     guide.querySelectorAll('.phase-card').forEach(function(card){
       const ph=card.dataset.phase,st=status[ph],isCur=ph===cur;
       card.classList.toggle('is-current',isCur);card.classList.toggle('is-met',!!(st&&st.met));
@@ -450,6 +453,11 @@
       card.querySelector('.phase-status').textContent=!st?'':(st.met?'✓ met':(isCur?'Now · ':'')+st.text);
     });
   }
+  // Two small toggles keep the play screen calm: the other three phase cards start hidden.
+  (function(){
+    const pg=$('#phase-guide'),pb=$('#phase-guide-toggle');
+    if(pb&&pg)pb.addEventListener('click',function(){const on=pg.classList.toggle('show-all');pb.setAttribute('aria-expanded',on);pb.textContent=on?'Show only the current phase':'Show all four phases';renderGame();});
+  })();
   // Directions for the game step start open. While a round is running on a wide screen, the board is sized to fit
   // the window (fitGameViewport), so the box starts closed there unless the student has opened or closed it.
   // Students can still open it with one click.
@@ -478,6 +486,7 @@
     $('#turn-instruction').textContent=g.complete?roundEndReason(g.roundResults[g.round])+' See the cell chips below.':cpWait||turnInstruction(p);
     $('#phase-label').textContent=phaseLabel(p);
     $('#position-label').textContent=where(p.pos);
+    $('#position-label').hidden=$('#position-label').textContent.trim().toLowerCase()===$('#phase-label').textContent.trim().toLowerCase();   // on START both pills said "Start"
     $('#dice-prompt').textContent=g.complete?'Round complete.':cpWait||turnInstruction(p);
     $('#dice-result').textContent=g.lastRollSummary||'Four dice are ready. Roll when it is your turn.';
     $('#roll-dice').textContent=rollLabel(p);
