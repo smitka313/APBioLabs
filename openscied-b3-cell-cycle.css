@@ -557,3 +557,5 @@ main > .step > .step-body:not(.split) { grid-template-columns:minmax(0,1fr); }
 .cc-art .a-bar{fill:var(--surface)}
 .cc-art .a-solid{fill:var(--accent)}
 .cc-checkline{margin:.6rem 0;line-height:1.4}
+
+.phase-intro{margin:.2rem 0 .6rem;line-height:1.4}

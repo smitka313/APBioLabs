@@ -9,7 +9,7 @@ const { ok, done, launch, ctxFor, serve } = require('./_h');
 const SUMMARY = 'Directions: what to do in this step';
 const ACTIVITIES = [
   { file: 'openscied-b3-cell-cycle.html', paged: true, boxes: {
-    'cc-dir-overview': 3, 'cc-dir-background': 4, 'cc-dir-cell-game': 7, 'cc-dir-growth-model': 6, 'cc-dir-analyze': 6, 'cc-dir-submit': 4 } },
+    'cc-dir-overview': 3, 'cc-dir-background': 4, 'cc-dir-cell-game': 5, 'cc-dir-growth-model': 6, 'cc-dir-analyze': 6, 'cc-dir-submit': 4 } },
   { file: 'openscied-b3-dna-p53.html', paged: true, boxes: {
     'p53-dir-overview': 3, 'p53-dir-ideas': 4, 'p53-dir-fork': 6, 'p53-dir-sense5': 5, 'p53-dir-checklist': 5,
     'p53-dir-explain': 6, 'p53-dir-expression': 6, 'p53-dir-sense6': 5, 'p53-dir-wrapup': 5 } },

@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=optional">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="openscied-b3-cell-cycle.css?v=less-text-1">
+<link rel="stylesheet" href="openscied-b3-cell-cycle.css?v=less-text-2">
 <link rel="stylesheet" href="openscied-submission-report.css">
 <link rel="stylesheet" href="cell-cycle-scene.css">
 <link rel="stylesheet" href="growth-model-scene.css">
@@ -132,20 +132,20 @@
     <div class="step-body">
       <details class="ose-directions" id="cc-dir-cell-game" open>
         <summary>Directions: what to do in this step</summary>
-        <ol><li>Under <strong>Players</strong>, choose <strong>Solo — one cell</strong>, or a <strong>Shared-device group</strong> if you are playing with others on one device.</li><li>Select <strong>Start Round 1 · p53 is working</strong>. Open <strong>How to play</strong> if you want the full rules.</li><li>On each turn, select <strong>Roll four dice</strong>. At a checkpoint the button changes so you can turn over the card. Watch your <strong>Scorecard</strong> to see what you still need.</li><li>Keep taking turns until the round ends (75 turns for each player). Count your blue and red chips in the round summary.</li><li>Select <strong>Start Round 2</strong> and play again. This time, light-blue squares draw Cellular Chance cards.</li><li>Answer <strong>Think about a checkpoint</strong> and select <strong>Check my thinking</strong>.</li><li>Fill in <strong>What did the Cell Game model?</strong> below the game: the Round 1 table, the Round 2 questions and the limits questions. Then go to the Growth model.</li></ol><p class="ose-directions-note">Your game saves in this browser. If you reload the page, the game stays where you left it.</p>
+        <ol><li>Choose <strong>Solo — one cell</strong> or a <strong>Shared-device group</strong>, then select <strong>Start Round 1 · p53 is working</strong>.</li><li>Each turn, select <strong>Roll four dice</strong>. At a checkpoint, turn over the card. Watch your <strong>Scorecard</strong>.</li><li>Play until the round ends (75 turns each). Count your blue and red chips.</li><li>Select <strong>Start Round 2</strong> and play again. Light-blue squares now draw Cellular Chance cards.</li><li>Answer <strong>Think about a checkpoint</strong>, then fill in <strong>What did the Cell Game model?</strong> below the game. Then go to the Growth model.</li></ol><p class="ose-directions-note">Your game saves in this browser.</p>
       </details>
-      <p class="prose">This is the OpenSciEd Cell Game, played on screen with the same board, cards and scorecard as your handout. Move your cell one space each turn and roll four dice to check off nutrients, proteins, organelles and chromosomes. At each checkpoint, p53 checks your scorecard.</p>
-      <div class="callout callout--safety"><div class="callout-title">What this game models</div><p>The Cell Game is a game model of how a cell grows and divides. In Round 1, p53 works at every checkpoint. In Round 2, Cellular Chance cards can stop p53 from working, and some cells become cancer cells (red chips) in this game model. The game cannot predict anyone’s health: cancer is not inevitable, and no game result is a diagnosis.</p><p><strong>In real cells:</strong> More than one protein controls the cycle. The G1/S checkpoint can pause before DNA copying. The G2/M checkpoint can delay division if copying is incomplete or DNA is damaged, giving the cell a chance to repair. The spindle checkpoint makes sure chromosomes are attached to the fibers that separate them. A pause in a real cell is not a move back on the board.</p></div>
+      <p class="prose">The OpenSciEd Cell Game, on screen, with the same board, cards and scorecard as your handout. At each checkpoint, p53 checks your scorecard.</p>
+      <div class="callout callout--safety"><div class="callout-title">What this game models</div><p>The Cell Game is a game model of how a cell grows and divides. Round 1: p53 works at every checkpoint. Round 2: Cellular Chance cards can stop p53 from working, and some cells become cancer cells (red chips) in this game. The game cannot predict anyone’s health: cancer is not inevitable, and no game result is a diagnosis.</p><details class="disclose"><summary>In real cells</summary><div class="inner"><p>More than one protein controls the cycle. The G1/S checkpoint can pause before DNA copying. The G2/M checkpoint can delay division if copying is incomplete or DNA is damaged, giving the cell a chance to repair. The spindle checkpoint makes sure chromosomes are attached to the fibers that separate them. A pause in a real cell is not a move back on the board.</p></div></details></div>
 
       <div class="game-setup panel" id="game-setup">
-        <div class="game-setup-copy"><span class="eyebrow">Set up the board</span><h3>Take a cell through its cycle.</h3><p>Each player starts with one non-cancer cell (a blue chip) on START. Each round gives every player up to 75 turns; every time your cell divides you collect a new chip and start a new cell (a division does not end the round). The round ends when every player has used 75 turns, or sooner if your group chooses <strong>End this round now</strong>. Play on your own or share a device with up to four players.</p><p class="small" id="legacy-game-note" hidden>The Cell Game now follows the OpenSciEd board and cards exactly. Rounds you finished with the earlier version are still listed in your evidence; play the rounds again to count your cell chips.</p></div>
+        <div class="game-setup-copy"><span class="eyebrow">Set up the board</span><h3>Take a cell through its cycle.</h3><p>You start with one blue (non-cancer) chip on START. Each division earns a new chip and starts a new cell. A round lasts 75 turns each, or until you choose <strong>End this round now</strong>. Play alone or share a device with up to four players.</p><p class="small" id="legacy-game-note" hidden>The Cell Game now follows the OpenSciEd board and cards exactly. Rounds you finished with the earlier version are still listed in your evidence; play the rounds again to count your cell chips.</p></div>
         <fieldset class="mode-choice"><legend>Players</legend>
           <label class="choice"><input type="radio" name="game-mode" value="solo" checked> Solo — one cell</label>
           <label class="choice"><input type="radio" name="game-mode" value="group"> Shared-device group</label>
         </fieldset>
         <div class="field" id="group-size-wrap" hidden><label for="group-size">Players in your group</label><select id="group-size"><option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option></select><small>Take turns in player-number order, like going clockwise around the table. There is no winner.</small></div>
         <div class="round-start-actions"><button class="btn btn--primary" id="start-round1" type="button">Start Round 1 · p53 is working</button><button class="btn" id="start-round2" type="button" hidden>Start Round 2 · Cellular Chance cards</button></div>
-        <p class="small muted">Your round and turns save in this browser. Reloading the page will keep the game where you left it.</p>
+        <p class="small muted">Your game saves in this browser.</p>
       </div>
 
       <div class="board-game" id="game-panel" hidden>
@@ -175,23 +175,20 @@
         <div class="board-route-note"><span class="route-arrow">START</span><span>G1 ×6</span><span>→</span><span>G1 Checkpoint</span><span>→</span><span>S ×8</span><span>→</span><span>G2 ×8</span><span>→</span><span>G2 Checkpoint</span><span>→</span><span>M ×5 (must roll 1, 2, 3, 4, 5)</span><span>→</span><span>M Checkpoint</span><span>→</span><strong>FINISH</strong></div>
         <section class="phase-guide" id="phase-guide" aria-labelledby="phase-guide-title">
           <h3 id="phase-guide-title">What each phase needs before the cell moves on</h3>
+          <p class="phase-intro">p53 asks one question at each checkpoint: did the cell grow, copy its DNA and gather what it needs?</p>
           <ol class="phase-cards">
             <li class="phase-card" data-phase="g1"><div class="phase-top"><span class="phase-name">G1</span><span class="phase-what">Grow &amp; gather</span><span class="phase-status"></span></div>
-              <p class="phase-does">6 spaces. Check off a nutrient for each 1, a protein for each 2 and an organelle for each 3 you roll.</p>
-              <p class="phase-check"><strong>G1 Checkpoint:</strong> at least 3 nutrients, 3 proteins and 3 organelles to pass. A 2 in any category: go back 3 spaces. A 1: go back 5 spaces. A 0: destroyed by p53, back to the START.</p>
-              <p class="phase-why">Why: p53 checks that the cell has grown and gathered enough before it makes new chromosomes. A cell that is short is sent back to keep gathering, or destroyed.</p></li>
+              <p class="phase-does">6 spaces. Roll 1 = nutrient, 2 = protein, 3 = organelle.</p>
+              <p class="phase-check"><strong>G1 Checkpoint:</strong> at least 3 nutrients, 3 proteins and 3 organelles to pass. A 2 in any category: go back 3 spaces. A 1: go back 5 spaces. A 0: destroyed by p53, back to the START.</p></li>
             <li class="phase-card" data-phase="s"><div class="phase-top"><span class="phase-name">S</span><span class="phase-what">Chromosomes</span><span class="phase-status"></span></div>
-              <p class="phase-does">8 spaces. Check off a chromosome for each 4 you roll (4 boxes).</p>
-              <p class="phase-check"><strong>Goal:</strong> 4 DNA (all 4 Chromosomes boxes). The G2 Checkpoint checks this.</p>
-              <p class="phase-why">Why: the cell needs all of its chromosomes before it can divide into two cells.</p></li>
+              <p class="phase-does">8 spaces. Roll 4 = chromosome (4 boxes).</p>
+              <p class="phase-check"><strong>Goal:</strong> 4 DNA (all 4 Chromosomes boxes). The G2 Checkpoint checks this.</p></li>
             <li class="phase-card" data-phase="g2"><div class="phase-top"><span class="phase-name">G2</span><span class="phase-what">Grow &amp; gather</span><span class="phase-status"></span></div>
-              <p class="phase-does">8 spaces. Check off nutrients, proteins and organelles again (1, 2 and 3).</p>
-              <p class="phase-check"><strong>G2 Checkpoint:</strong> at least 4 DNA and at least 1 nutrient, 1 protein and 1 organelle to pass. Fewer than 4 DNA: go back to the first S space. A 0 in any category: destroyed by p53, back to the START.</p>
-              <p class="phase-why">Why: p53 checks the chromosomes and materials once more, so a cell does not start dividing without them.</p></li>
+              <p class="phase-does">8 spaces. Roll 1, 2, 3 again.</p>
+              <p class="phase-check"><strong>G2 Checkpoint:</strong> at least 4 DNA and at least 1 nutrient, 1 protein and 1 organelle to pass. Fewer than 4 DNA: go back to the first S space. A 0 in any category: destroyed by p53, back to the START.</p></li>
             <li class="phase-card" data-phase="m"><div class="phase-top"><span class="phase-name">M</span><span class="phase-what">Divide</span><span class="phase-status"></span></div>
-              <p class="phase-does">5 spaces marked Must roll 1 to 5. To leave the G2 Checkpoint you must roll a 1; to move to each next space you must roll its number. If you do not, you do not move.</p>
-              <p class="phase-check"><strong>M Checkpoint:</strong> double-check the whole scorecard (G1: 3 of each; S: 4 DNA; G2: 1 of each). Complete: YOU SUCCESSFULLY DIVIDED! Take a new blue cell chip.</p>
-              <p class="phase-why">Why: this is the last check before one cell becomes two. When p53 is working, only cells with everything they need divide.</p></li>
+              <p class="phase-does">5 spaces marked Must roll 1 to 5. To leave the G2 Checkpoint you must roll a 1. To move to each next space you must roll its number, or you do not move.</p>
+              <p class="phase-check"><strong>M Checkpoint:</strong> double-check the whole scorecard (G1: 3 of each; S: 4 DNA; G2: 1 of each). Complete: YOU SUCCESSFULLY DIVIDED! Take a new blue cell chip.</p></li>
           </ol>
         </section>
         <details class="disclose game-rules"><summary>How to play</summary><div class="inner">
