@@ -1,4 +1,4 @@
-/* OpenSciEd B1: every step of the five Unit 1 activities opens with an open, numbered
+/* OpenSciEd B1: every step of the five Unit 1 activities opens with a one-line "Now:" goal and a closed, numbered
    .ose-directions box, and every control named in <strong> in those boxes is a real control
    on the page whose accessible name contains that text. Some controls only exist after the
    student does something (habitat trials, board-game turns, the report tray on the final step),
@@ -111,6 +111,8 @@ const showStep = (p, id) => p.evaluate(id => {
       const boxes = await p.evaluate(() => [...document.querySelectorAll('.ose-directions')].map(d => ({
         id: d.id, open: d.open, items: d.querySelectorAll(':scope > ol > li').length,
         summary: d.querySelector(':scope > summary')?.textContent.trim(),
+        now: d.previousElementSibling && d.previousElementSibling.classList.contains('ose-now') ? d.previousElementSibling.textContent.trim() : '',
+        shown: d.querySelector('.ose-show')?.textContent,
         step: (d.closest('section[id], section[data-page]') || {}).id || d.closest('section[data-page]')?.dataset.page || '',
         strong: [...d.querySelectorAll('li strong, .ose-directions-note strong')].map(s => s.textContent.replace(/\s+/g, ' ').trim()),
         text: d.textContent,
@@ -119,8 +121,10 @@ const showStep = (p, id) => p.evaluate(id => {
         const box = boxes.find(b => b.id === id);
         T.ok(box && box.step === step, `${step}: has a directions box (#${id}) inside that step`);
         if (!box) continue;
-        T.ok(box.open, `${step}: directions box is open by default`);
-        T.ok(box.summary === 'Directions: what to do in this step', `${step}: box uses the shared summary wording`);
+        // Compact form: a one-line "Now:" goal, with the numbered steps one click away (closed at first).
+        T.ok(!box.open, `${step}: the steps start closed`);
+        T.ok(/^Now: \S/.test(box.now) && (box.now.match(/\S+/g) || []).length <= 16, `${step}: a one-line “Now:” goal comes first (“${box.now}”)`);
+        T.ok(box.shown === `Show all ${count} steps`, `${step}: the link reads “Show all ${count} steps” (found “${box.shown}”)`);
         T.ok(box.items === count, `${step}: box has ${count} numbered steps (got ${box.items})`);
       }
       T.ok(boxes.length === Object.keys(spec.steps).length, `exactly one directions box per step (got ${boxes.length})`);
