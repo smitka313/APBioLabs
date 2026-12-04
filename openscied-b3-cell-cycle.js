@@ -1075,7 +1075,7 @@
   }
   function renderReport(){
     const report=$('#investigation-report');if(!report)return;
-    const groups=trialGroups();report.innerHTML='';
+    const groups=trialGroups(),wasOpen=!!(report.querySelector('details.report-all')&&report.querySelector('details.report-all').open);report.innerHTML='';
     const kicker=document.createElement('div');kicker.className='eyebrow';kicker.textContent='Cell cycle & growth · My evidence';report.appendChild(kicker);
     const h=document.createElement('h3');h.textContent='Your investigation, at a glance.';report.appendChild(h);
     const student=studentIdentity(),identity=document.createElement('p');identity.className='report-student';
@@ -1088,14 +1088,16 @@
     if(groups.length){const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table');table.className='data';table.innerHTML='<caption>Recorded sets</caption><thead><tr><th>Set</th><th>Settings</th><th>Trial divisions</th><th>Mean</th><th>Control changes (mutations) by trial</th><th>Mean changes</th><th>Cancer-state units by trial</th></tr></thead>';const body=document.createElement('tbody');
       groups.forEach(g=>{const row=document.createElement('tr');[String(g.index),'Age '+g.age+' / '+labelBody(g.size)+' / '+labelTissue(g.tissue),g.trials.map(t=>t.divisions).join(', '),g.mean.toFixed(1),g.changes.map(n=>n===null?'—':String(n)).join(', '),g.changeMean===null?'—':g.changeMean.toFixed(1),g.trials.map(t=>t.modelVersion===2?String(t.cancerCount):'—').join(', ')].forEach(text=>{const td=document.createElement('td');td.textContent=text;row.appendChild(td);});body.appendChild(row);});table.appendChild(body);wrap.appendChild(table);report.appendChild(wrap);}
     for(const n of [1,2]){const r=roundEvidence(n);if(!r)continue;const row=document.createElement('p');row.className='report-round';row.textContent=evidenceLine(n,r);report.appendChild(row);}
-    const ms=document.createElement('h4');ms.textContent='Lesson 3 · Making sense of the Cell Game';report.appendChild(ms);
+    // The glance (checks, recorded sets, cell chips) stays in view. The long list of written answers sits in one closed section.
+    const all=document.createElement('details');all.className='disclose report-all';all.open=wasOpen;const sum=document.createElement('summary');sum.textContent='Show all my answers';all.appendChild(sum);const host=document.createElement('div');host.className='inner';all.appendChild(host);report.appendChild(all);
+    const ms=document.createElement('h4');ms.textContent='Lesson 3 · Making sense of the Cell Game';host.appendChild(ms);
     const msWrap=document.createElement('div');msWrap.className='table-wrap';const msTable=document.createElement('table');msTable.className='data report-making-sense';
     msTable.innerHTML='<caption>Round 1: Making Sense</caption><thead><tr><th>Phase or checkpoint</th><th>What happened in the game during this phase/checkpoint?</th><th>What do you think it could represent in a cell?</th></tr></thead>';
     const msBody=document.createElement('tbody');
     MAKING_SENSE_ROWS.forEach(function(row){const tr=document.createElement('tr');const th=document.createElement('th');th.textContent=row[1];tr.appendChild(th);for(const part of ['happened','represent']){const td=document.createElement('td');td.textContent=($('#ms-r1-'+row[0]+'-'+part)||{value:''}).value.trim()||'Not answered yet.';tr.appendChild(td);}msBody.appendChild(tr);});
-    msTable.appendChild(msBody);msWrap.appendChild(msTable);report.appendChild(msWrap);
-    for(const [label,id] of MAKING_SENSE_PROMPTS){const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.className='report-answer';p.textContent=($('#'+id)||{value:''}).value.trim()||'Not answered yet.';report.append(h,p);}
-    for(const [label,id] of ANALYSIS_PROMPTS.concat([['One model limitation','model-limit']])){const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.className='report-answer';p.textContent=$('#'+id).value.trim()||'Not answered yet.';report.append(h,p);}
+    msTable.appendChild(msBody);msWrap.appendChild(msTable);host.appendChild(msWrap);
+    for(const [label,id] of MAKING_SENSE_PROMPTS){const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.className='report-answer';p.textContent=($('#'+id)||{value:''}).value.trim()||'Not answered yet.';host.append(h,p);}
+    for(const [label,id] of ANALYSIS_PROMPTS.concat([['One model limitation','model-limit']])){const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.className='report-answer';p.textContent=$('#'+id).value.trim()||'Not answered yet.';host.append(h,p);}
     const note=document.createElement('p');note.className='small muted';note.textContent='Simplified teaching model. Divisions are DNA-copying opportunities; these counts are not human measurements or cancer probabilities. In this model a control change is a mutation. The cancer state uses three explicitly modeled control changes and deliberately accelerated teaching rules.';report.appendChild(note);
   }
   function runTrials(){
@@ -1276,7 +1278,7 @@
       save();
     });});
     $('#download-work').addEventListener('click',download);
-    $('#print-work').addEventListener('click',function(){renderReport();window.print();});
+    $('#print-work').addEventListener('click',function(){renderReport();const ra=$('#investigation-report details.report-all');if(ra)ra.open=true;window.print();});
     $('#reset-work').addEventListener('click',reset);
     $$('input,textarea,select').forEach(function(el){el.addEventListener('change',save);el.addEventListener('input',save);});
     // Only refresh an existing record on load. Saving a blank page (e.g. right after "Clear this activity") would make
