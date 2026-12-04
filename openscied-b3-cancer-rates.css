@@ -436,3 +436,11 @@ textarea[aria-invalid="true"]{border-color:var(--cr-death);border-width:2px}
 .cr-wk-body{min-width:0;line-height:1.35}
 .cr-wk-actions{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
 .cr-wk-actions .btn,.cr-wk-actions .cr-term{margin:0}
+
+/* Exhibit intros: a short "how to read" strip with small drawings */
+.cr-keystrip{list-style:none;margin:.5rem 0 .7rem;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.5rem}
+.cr-keystrip li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:.6rem;align-items:center;padding:.4rem .6rem;border:1px solid var(--cr-desk-line,var(--line));border-radius:10px;background:color-mix(in srgb,var(--cr-cover,var(--surface-2)) 75%,transparent);line-height:1.35}
+.cr-keystrip svg{display:block;width:64px;height:auto;overflow:visible;color:currentColor}
+.cr-keystrip .ks-ring{fill:none;stroke:currentColor;stroke-width:1.6}
+.cr-keystrip .ks-fill{fill:var(--cr-a);stroke:currentColor;stroke-width:1.2}
+.cr-keystrip .ks-line{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
