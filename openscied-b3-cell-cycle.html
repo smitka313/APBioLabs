@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=optional">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="openscied-b3-cell-cycle.css?v=less-text-2">
+<link rel="stylesheet" href="openscied-b3-cell-cycle.css?v=calm-game-5">
 <link rel="stylesheet" href="openscied-submission-report.css">
 <link rel="stylesheet" href="cell-cycle-scene.css">
 <link rel="stylesheet" href="growth-model-scene.css">
@@ -175,8 +175,9 @@
         <div class="board-route-note"><span class="route-arrow">START</span><span>G1 ×6</span><span>→</span><span>G1 Checkpoint</span><span>→</span><span>S ×8</span><span>→</span><span>G2 ×8</span><span>→</span><span>G2 Checkpoint</span><span>→</span><span>M ×5 (must roll 1, 2, 3, 4, 5)</span><span>→</span><span>M Checkpoint</span><span>→</span><strong>FINISH</strong></div>
         <section class="phase-guide" id="phase-guide" aria-labelledby="phase-guide-title">
           <h3 id="phase-guide-title">What each phase needs before the cell moves on</h3>
+          <button type="button" class="btn btn--sm phase-guide-toggle" id="phase-guide-toggle" aria-expanded="false" aria-controls="phase-guide-cards" hidden>Show all four phases</button>
           <p class="phase-intro">p53 asks one question at each checkpoint: did the cell grow, copy its DNA and gather what it needs?</p>
-          <ol class="phase-cards">
+          <ol class="phase-cards" id="phase-guide-cards">
             <li class="phase-card" data-phase="g1"><div class="phase-top"><span class="phase-name">G1</span><span class="phase-what">Grow &amp; gather</span><span class="phase-status"></span></div>
               <p class="phase-does">6 spaces. Roll 1 = nutrient, 2 = protein, 3 = organelle.</p>
               <p class="phase-check"><strong>G1 Checkpoint:</strong> at least 3 nutrients, 3 proteins and 3 organelles to pass. A 2 in any category: go back 3 spaces. A 1: go back 5 spaces. A 0: destroyed by p53, back to the START.</p></li>
@@ -218,7 +219,7 @@
               <div class="checkpoint-heading"><span class="checkpoint-icon">✓</span><div><strong id="checkpoint-title">Next checkpoint · G1</strong><small id="checkpoint-subtitle">Collect at least 3 of each material.</small></div></div>
               <div class="checkpoint-requirements" id="checkpoint-requirements"></div>
             </div>
-            <p class="small muted">Same rows as your paper scorecard: Phase G1 and G2 have 5 boxes for each material; Phase S has 4 Chromosomes boxes (the cards call these DNA). A ✓ marks a checkpoint requirement that is met.</p>
+            <p class="small muted">A ✓ means a checkpoint requirement is met. The cards call chromosomes “DNA”.</p>
           </section>
         </div>
 
@@ -229,7 +230,7 @@
 
         <fieldset class="mechanism-check panel">
           <legend>Think about a checkpoint</legend>
-          <p>When p53 is not working, a cell can pass a checkpoint even when it is missing DNA or other requirements. Why does that matter for the cells made next?</p>
+          <p>If p53 is not working, a cell can pass a checkpoint while missing DNA or other requirements. Why does that matter for the next cells?</p>
           <label class="choice"><input type="radio" name="mechanism-check" value="a"> The next cells may inherit DNA problems or missing instructions; this raises concern but does not guarantee cancer.</label>
           <label class="choice"><input type="radio" name="mechanism-check" value="b"> Every cell that passes a checkpoint immediately becomes cancerous.</label>
           <label class="choice"><input type="radio" name="mechanism-check" value="c"> p53 is the only control that can affect what happens.</label>
@@ -322,10 +323,10 @@
     <div class="step-body">
       <details class="ose-directions" id="cc-dir-growth-model" open>
         <summary>Directions: what to do in this step</summary>
-        <ol><li>Write your prediction in <strong>Before you run the model: what do you think?</strong></li><li>Choose the settings: <strong>Follow to age</strong>, <strong>Modeled body size (height)</strong> and <strong>Cell type</strong>.</li><li>Select <strong>Run 3 trials →</strong> and watch the model. Tap a cell to inspect it.</li><li>Change only one setting, keep the other two the same, and select <strong>Run 3 trials →</strong> again.</li><li>Collect the comparisons that Analyze asks about: two ages, two body sizes and two cell types. Each run adds a set to the chart and to <strong>Open the exact data table</strong>.</li><li>Select <strong>Next →</strong> at the bottom of the page to go to Analyze.</li></ol>
+        <ol><li>Write your prediction, then choose <strong>Follow to age</strong>, <strong>Modeled body size (height)</strong> and <strong>Cell type</strong>.</li><li>Select <strong>Run 3 trials →</strong> and watch. Tap a cell to inspect it.</li><li>Change only one setting, keep the other two the same, and run again. Analyze asks you to compare two ages, two body sizes and two cell types.</li><li>Select <strong>Next →</strong> to go to Analyze.</li></ol>
       </details>
-      <p class="prose">In this model, more starting cells or more time usually lead to more divisions. Each division is a chance for a mutation, not a prediction of cancer. Run one starting set, then change only age, height, or cell type. Keep the other two settings the same.</p>
-      <div class="baseline-prompt field"><label for="model-baseline">Before you run the model: what do you think?</label><p id="hint-baseline">Will your modeled tissue divide more often if you follow it for longer or start with more cells? What do you think would change if you modeled a different tissue? Write a prediction or sketch it on paper; you will revisit it after the trials.</p><textarea id="model-baseline" rows="3" aria-describedby="hint-baseline" placeholder="I think cells that divide more often … because …&#10;I think older people … because …&#10;I am not sure about …?"></textarea></div>
+      <p class="prose">In this model, more starting cells or more time usually lead to more divisions. Each division is a chance for a mutation, not a prediction of cancer. Change only one setting at a time.</p>
+      <div class="baseline-prompt field"><label for="model-baseline">Before you run the model: what do you think?</label><p id="hint-baseline">Will your tissue divide more if you follow it longer, start with more cells, or use a different tissue? Write or sketch a prediction.</p><textarea id="model-baseline" rows="3" aria-describedby="hint-baseline" placeholder="I think cells that divide more often … because …&#10;I think older people … because …&#10;I am not sure about …?"></textarea></div>
       <div class="growth-controls" aria-label="Growth model settings">
         <div class="field"><label for="age-slider">Follow to age <output id="age-value">50</output></label><input id="age-slider" type="range" min="20" max="80" value="50"><label for="age-number">Or enter an age (20–80)</label><input id="age-number" type="number" min="20" max="80" step="1" value="50"><small>Start at age 20 · stop at your chosen age</small></div>
         <div class="field"><label for="body-size">Modeled body size (height)</label><select id="body-size" aria-describedby="body-size-note"><option value="small">Smaller · shorter person · 20 cell units</option><option value="average" selected>Average · average height · 30 cell units</option><option value="large">Larger · taller person · 40 cell units</option></select><small id="body-size-note">A taller person has more cells of each type. This is a model, not a prediction for any individual.</small></div>
@@ -349,20 +350,20 @@
         <span id="growth-status" class="small" role="status" aria-live="polite">Choose settings, then run three trials.</span>
       </div>
       <p class="small muted" id="growth-inspection-help">Inspect a unit: tap a cell, or focus the model and use the left and right arrow keys.</p>
-      <p class="model-caption"><span class="caption-dot"></span>Teal cells and split nuclei mark a recorded division at the displayed age, including when playback is paused or complete. Cancer-state cells keep their magenta color and C marker while dividing. Each unit represents a continuing cell lineage; the sample size stays fixed rather than growing into a tumor.</p>
+      <p class="model-caption"><span class="caption-dot"></span>Teal cells and split nuclei mark a division at the displayed age. Cancer-state cells stay magenta with a C marker. Each unit is a continuing cell lineage; the sample size stays fixed.</p>
       <details class="disclose model-assumptions"><summary>What the model includes—and leaves out</summary><div class="inner"><p>These are invented teaching units, not human cell counts or cancer probabilities. Each modeled cell unit has one chance to divide per modeled year. These invented chances are 18% for renewing skin cells, 60% for colon-lining renewal cells, 2.5% for brain glial/support cells, 55% for red-cell precursors, and 45% for white-cell precursors. These values help compare patterns; they are not real turnover measurements. The model keeps the number of cell units constant and counts division events from age 20 onward. The body-size setting stands for height: a taller person has more cells of each type, modeled here as 20, 30 or 40 cell units. More cells means more chances for divisions and changes, not that any tall person will get cancer; this is a model, not a prediction for any individual.</p><p>Each division creates an opportunity to copy DNA. A division does not guarantee a mutation or cancer. On each division, the model has a 3% chance to alter one of three controls (still far higher than in real cells): growth signaling (a proto-oncogene becoming an oncogene), checkpoint braking (a tumor-suppressor gene such as p53 losing function), or DNA repair (a repair gene losing function). In this model, a control change is a mutation: a change in the DNA of one cell unit that alters one of the three controls. A cell enters the magenta cancerous state only after all three modeled controls are altered; it then has an 80% chance to divide per modeled year. A single change does not turn it cancerous. Counts need not rise exactly in proportion to elapsed years: random variation affects every run, and units that enter the cancerous state use the higher 80% annual division chance in subsequent years. Inspect a unit to see its recorded divisions and its division chance for the next modeled year. This three-control rule is a teaching simplification, not a real diagnostic criterion or a claim that three changes always cause cancer. Real cells also repair most DNA damage, can self-destruct through apoptosis when damage is severe, and can be cleared by the immune system; the model leaves out these protections, along with many genes, exposures, and differences among people. Because of this, most trials end with no cancer-state units, and cancer is not inevitable in the model or in people. In real bone marrow, the long-lived blood-forming stem cells divide rarely and are protected in ways this model leaves out, while most quickly dividing precursors mature and leave the marrow; do not read the blood settings as a ranking of real cancer risk. Playback compresses years into seconds. The highlighted body region follows the chosen tissue. All drawings are schematic. Blood samples represent bone-marrow precursors; the brain sample represents a glial/support-cell population, not mature neurons. The cell count stays fixed even after cells enter the cancerous state; this model does not simulate tumor size or spread.</p><p class="small">Biology references: <a href="https://www.cancer.gov/about-cancer/causes-prevention/genetics">NCI: cancer and genetic changes</a> · <a href="https://stemcells.nih.gov/info/basics/stc-basics/">NIH: stem cells and tissue renewal</a>. Rates and transition rules above are invented for this companion.</p></div></details>
       <div class="results-heading"><div><div class="eyebrow">Your evidence, collected</div><h3>Same settings. Three separate trials.</h3></div><button class="btn btn--sm" type="button" id="clear-trials">Clear model results</button></div>
       <p id="set-summary" class="small" role="status" aria-live="polite">Run a set to begin your comparison.</p>
       <div class="chart-views" role="group" aria-label="Chart view"><button type="button" class="btn btn--sm" id="chart-view-divisions" aria-pressed="true">Divisions by set</button><button type="button" class="btn btn--sm" id="chart-view-changes" aria-pressed="false">Divisions vs control changes</button></div>
       <div id="trial-chart" class="growth-chart-wrap"><canvas id="growth-chart" width="1160" height="330" role="img" aria-label="Recorded trial counts and set means. Exact division counts and cancer-state counts are available in the table below."></canvas></div>
-      <p class="chart-caption" id="chart-caption-divisions">Each dot is one trial. The short line marks the set mean. Overlapping dots are offset vertically. The chart shows the latest eight sets; the table keeps every trial.</p>
+      <p class="chart-caption" id="chart-caption-divisions">Each dot is one trial; the short line is the set mean. The chart shows the latest eight sets; the table keeps every trial.</p>
       <div id="changes-chart-wrap" hidden>
         <div class="growth-chart-wrap"><canvas id="growth-chart-changes" width="1160" height="430" role="img" aria-label="Divisions against control changes for each recorded trial. Exact counts are in the data table below."></canvas></div>
         <p class="chart-caption">Each marker is one trial; the ringed marker with a number is that set’s mean. Each set has its own color and marker shape. In this model a control change is a mutation. Each division is one more chance for a change, so trials with more divisions tend to collect more control changes. A trial needs all three changes in the same cell unit to reach the cancer-state.</p>
         <p class="small" id="changes-chart-text" aria-live="polite"></p>
       </div>
       <details class="disclose trial-data"><summary>Open the exact data table</summary><div class="table-wrap"><table class="data" id="trial-table"><caption>Recorded model divisions and DNA-copying opportunities<span class="caption-note">In this model each division is one DNA-copying opportunity, so these two columns always match. A control change is a mutation in this model: it counts the control changes (up to three) recorded in each cell unit by the end of the trial.</span></caption><thead><tr><th>Set / trial</th><th>Age</th><th>Body size</th><th>Division rate</th><th>Divisions</th><th>Copying opportunities</th><th>Control changes (mutations)</th><th>Cancer-state units</th></tr></thead><tbody id="trial-rows"><tr><td colspan="8">Run trials to collect results.</td></tr></tbody></table></div></details>
-      <div class="next-experiment"><span class="eyebrow">Try it next</span><p><strong>Change just one setting.</strong> Leave the other two alone, run three more trials, and look at how the results compare.</p></div>
+      <div class="next-experiment"><span class="eyebrow">Try it next</span><p><strong>Change just one setting.</strong> Run three more trials and compare.</p></div>
     </div>
   </section>
 
@@ -422,7 +423,7 @@ I will also connect… → … because…"></textarea></div>
     <div class="step-body">
       <details class="ose-directions" id="cc-dir-submit" open>
         <summary>Directions: what to do in this step</summary>
-        <ol><li>Read your investigation summary. It shows what you finished and what is still to do.</li><li>Select <strong>Preview report</strong>, check your name and class period, then download or print your report to hand in.</li><li>Your work saves by itself in this browser on this device. Nothing is sent anywhere. To keep working later, use the same device and browser.</li><li>Optional: <strong>Other downloads and backups</strong> has a backup file you can keep.</li></ol>
+        <ol><li>Check your summary: it shows what you finished and what is still to do.</li><li>Select <strong>Preview report</strong>, check your name and class period, then download or print your report to hand in.</li><li>Your work saves in this browser on this device. Nothing is sent anywhere.</li></ol>
       </details>
       <div id="investigation-report" class="investigation-report" aria-label="Your investigation summary"></div>
       <div class="submit-card">
@@ -466,7 +467,7 @@ I will also connect… → … because…"></textarea></div>
 <script src="growth-model-scene.js"></script>
 <script src="openscied-save-session.js"></script>
 <script src="openscied-submission-report.js"></script>
-<script src="openscied-b3-cell-cycle.js?v=directions-2"></script>
+<script src="openscied-b3-cell-cycle.js?v=calm-game-4"></script>
 <script src="companion-pages.js"></script>
 <script src="openscied-directions.js?v=2"></script>
 </body>

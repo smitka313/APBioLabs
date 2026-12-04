@@ -559,3 +559,12 @@ main > .step > .step-body:not(.split) { grid-template-columns:minmax(0,1fr); }
 .cc-checkline{margin:.6rem 0;line-height:1.4}
 
 .phase-intro{margin:.2rem 0 .6rem;line-height:1.4}
+
+/* Calmer play screen: one clear "what to do now" line, the board key and the other phase cards on request */
+.game-statusbar p#turn-instruction,#cell-game .game-statusbar p#turn-instruction{font-size:1.05rem;font-weight:700;color:var(--ink);line-height:1.35}
+.phase-guide.only-current .phase-card:not(.is-current) > p{display:none}
+.phase-guide.only-current .phase-card:not(.is-current){padding-block:8px}
+.phase-guide-toggle{margin:0 0 .6rem}
+
+/* A plain dice roll is shown once (event panel); the line above is kept for screen readers */
+#cell-game .dice-result.is-echo{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

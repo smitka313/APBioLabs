@@ -220,8 +220,8 @@
   function fullScorecard(s){return minOf(s.g1)>=3&&s.s.chromosomes>=4&&minOf(s.g2)>=1;}
   function checkpointState(p,key){
     const s=p.score;
-    if(key===G1CP)return {title:'G1 Checkpoint',subtitle:'Pass with at least 3 nutrients, 3 proteins and 3 organelles. A 2 in any category: go back 3 spaces. A 1: go back 5 spaces. A 0: destroyed by p53, back to the START.',items:[['Nutrients',s.g1.nutrients,3],['Proteins',s.g1.proteins,3],['Organelles',s.g1.organelles,3]]};
-    if(key===G2CP)return {title:'G2 Checkpoint',subtitle:'Pass with at least 4 DNA and at least 1 nutrient, 1 protein and 1 organelle. Fewer than 4 DNA: back to the first S space. A 0 in any category: destroyed by p53, back to the START.',items:[['DNA',s.s.chromosomes,4],['Nutrients',s.g2.nutrients,1],['Proteins',s.g2.proteins,1],['Organelles',s.g2.organelles,1]]};
+    if(key===G1CP)return {title:'G1 Checkpoint',subtitle:'Pass with at least 3 nutrients, 3 proteins and 3 organelles. The card shows what happens if not.',items:[['Nutrients',s.g1.nutrients,3],['Proteins',s.g1.proteins,3],['Organelles',s.g1.organelles,3]]};
+    if(key===G2CP)return {title:'G2 Checkpoint',subtitle:'Pass with at least 4 DNA and at least 1 nutrient, 1 protein and 1 organelle. The card shows what happens if not.',items:[['DNA',s.s.chromosomes,4],['Nutrients',s.g2.nutrients,1],['Proteins',s.g2.proteins,1],['Organelles',s.g2.organelles,1]]};
     if(key===MCP)return {title:'M Checkpoint',subtitle:'Double-check the whole scorecard. If it is complete, the cell divides: take a new blue cell chip.',items:[['G1 · 3 of each',minOf(s.g1),3],['S · DNA',s.s.chromosomes,4],['G2 · 1 of each',minOf(s.g2),1]]};
     // A red chip is a cell that divided without passing every check: say so instead of a plain "divided".
     return {title:'FINISH',subtitle:p.lastChip==='red'?'The cell divided anyway: cancer cell in this game model (red chip). The next turn starts a new cell.':'The cell divided: a non-cancer cell (blue chip). The next turn starts a new cell.',items:[['Blue chips',p.blue,0],['Red chips',p.red,0]]};
@@ -443,6 +443,9 @@
       s:s?{met:s.s.chromosomes>=4,text:s.s.chromosomes+'/4 DNA'}:null,
       g2:s?{met:minOf(s.g2)>=1,text:s.g2.nutrients+'/1 · '+s.g2.proteins+'/1 · '+s.g2.organelles+'/1'}:null,
       m:s?{met:false,text:cur==='m'&&track[p.pos].type==='space'?'on Must roll '+track[p.pos].roll:'roll 1–5 in order'}:null};
+    // While a cell is on the board, only its current phase shows the full rules; "Show all four phases" opens the rest.
+    const focus=!!cur&&cur!=='done'&&!guide.classList.contains('show-all'),tg=$('#phase-guide-toggle');
+    guide.classList.toggle('only-current',focus);if(tg)tg.hidden=!cur||cur==='done';
     guide.querySelectorAll('.phase-card').forEach(function(card){
       const ph=card.dataset.phase,st=status[ph],isCur=ph===cur;
       card.classList.toggle('is-current',isCur);card.classList.toggle('is-met',!!(st&&st.met));
@@ -450,6 +453,11 @@
       card.querySelector('.phase-status').textContent=!st?'':(st.met?'✓ met':(isCur?'Now · ':'')+st.text);
     });
   }
+  // Two small toggles keep the play screen calm: the other three phase cards start hidden.
+  (function(){
+    const pg=$('#phase-guide'),pb=$('#phase-guide-toggle');
+    if(pb&&pg)pb.addEventListener('click',function(){const on=pg.classList.toggle('show-all');pb.setAttribute('aria-expanded',on);pb.textContent=on?'Show only the current phase':'Show all four phases';renderGame();});
+  })();
   // Directions for the game step start open. While a round is running on a wide screen, the board is sized to fit
   // the window (fitGameViewport), so the box starts closed there unless the student has opened or closed it.
   // Students can still open it with one click.
@@ -478,8 +486,11 @@
     $('#turn-instruction').textContent=g.complete?roundEndReason(g.roundResults[g.round])+' See the cell chips below.':cpWait||turnInstruction(p);
     $('#phase-label').textContent=phaseLabel(p);
     $('#position-label').textContent=where(p.pos);
+    $('#position-label').hidden=$('#position-label').textContent.trim().toLowerCase()===$('#phase-label').textContent.trim().toLowerCase();   // on START both pills said "Start"
     $('#dice-prompt').textContent=g.complete?'Round complete.':cpWait||turnInstruction(p);
     $('#dice-result').textContent=g.lastRollSummary||'Four dice are ready. Roll when it is your turn.';
+    // A plain four-dice roll is told once, in the event panel below; the same sentence above it stays in the page for screen readers.
+    $('#dice-result').classList.toggle('is-echo',!!g.lastRollSummary&&!g.complete&&g.event.kicker==='Four-dice roll');
     $('#roll-dice').textContent=rollLabel(p);
     $('#roll-dice').disabled=!!g.rolling||g.complete;
     $('#roll-dice').hidden=g.complete;
@@ -1066,7 +1077,7 @@
   }
   function renderReport(){
     const report=$('#investigation-report');if(!report)return;
-    const groups=trialGroups();report.innerHTML='';
+    const groups=trialGroups(),wasOpen=!!(report.querySelector('details.report-all')&&report.querySelector('details.report-all').open);report.innerHTML='';
     const kicker=document.createElement('div');kicker.className='eyebrow';kicker.textContent='Cell cycle & growth · My evidence';report.appendChild(kicker);
     const h=document.createElement('h3');h.textContent='Your investigation, at a glance.';report.appendChild(h);
     const student=studentIdentity(),identity=document.createElement('p');identity.className='report-student';
@@ -1079,14 +1090,16 @@
     if(groups.length){const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table');table.className='data';table.innerHTML='<caption>Recorded sets</caption><thead><tr><th>Set</th><th>Settings</th><th>Trial divisions</th><th>Mean</th><th>Control changes (mutations) by trial</th><th>Mean changes</th><th>Cancer-state units by trial</th></tr></thead>';const body=document.createElement('tbody');
       groups.forEach(g=>{const row=document.createElement('tr');[String(g.index),'Age '+g.age+' / '+labelBody(g.size)+' / '+labelTissue(g.tissue),g.trials.map(t=>t.divisions).join(', '),g.mean.toFixed(1),g.changes.map(n=>n===null?'—':String(n)).join(', '),g.changeMean===null?'—':g.changeMean.toFixed(1),g.trials.map(t=>t.modelVersion===2?String(t.cancerCount):'—').join(', ')].forEach(text=>{const td=document.createElement('td');td.textContent=text;row.appendChild(td);});body.appendChild(row);});table.appendChild(body);wrap.appendChild(table);report.appendChild(wrap);}
     for(const n of [1,2]){const r=roundEvidence(n);if(!r)continue;const row=document.createElement('p');row.className='report-round';row.textContent=evidenceLine(n,r);report.appendChild(row);}
-    const ms=document.createElement('h4');ms.textContent='Lesson 3 · Making sense of the Cell Game';report.appendChild(ms);
+    // The glance (checks, recorded sets, cell chips) stays in view. The long list of written answers sits in one closed section.
+    const all=document.createElement('details');all.className='disclose report-all';all.open=wasOpen;const sum=document.createElement('summary');sum.textContent='Show all my answers';all.appendChild(sum);const host=document.createElement('div');host.className='inner';all.appendChild(host);report.appendChild(all);
+    const ms=document.createElement('h4');ms.textContent='Lesson 3 · Making sense of the Cell Game';host.appendChild(ms);
     const msWrap=document.createElement('div');msWrap.className='table-wrap';const msTable=document.createElement('table');msTable.className='data report-making-sense';
     msTable.innerHTML='<caption>Round 1: Making Sense</caption><thead><tr><th>Phase or checkpoint</th><th>What happened in the game during this phase/checkpoint?</th><th>What do you think it could represent in a cell?</th></tr></thead>';
     const msBody=document.createElement('tbody');
     MAKING_SENSE_ROWS.forEach(function(row){const tr=document.createElement('tr');const th=document.createElement('th');th.textContent=row[1];tr.appendChild(th);for(const part of ['happened','represent']){const td=document.createElement('td');td.textContent=($('#ms-r1-'+row[0]+'-'+part)||{value:''}).value.trim()||'Not answered yet.';tr.appendChild(td);}msBody.appendChild(tr);});
-    msTable.appendChild(msBody);msWrap.appendChild(msTable);report.appendChild(msWrap);
-    for(const [label,id] of MAKING_SENSE_PROMPTS){const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.className='report-answer';p.textContent=($('#'+id)||{value:''}).value.trim()||'Not answered yet.';report.append(h,p);}
-    for(const [label,id] of ANALYSIS_PROMPTS.concat([['One model limitation','model-limit']])){const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.className='report-answer';p.textContent=$('#'+id).value.trim()||'Not answered yet.';report.append(h,p);}
+    msTable.appendChild(msBody);msWrap.appendChild(msTable);host.appendChild(msWrap);
+    for(const [label,id] of MAKING_SENSE_PROMPTS){const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.className='report-answer';p.textContent=($('#'+id)||{value:''}).value.trim()||'Not answered yet.';host.append(h,p);}
+    for(const [label,id] of ANALYSIS_PROMPTS.concat([['One model limitation','model-limit']])){const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.className='report-answer';p.textContent=$('#'+id).value.trim()||'Not answered yet.';host.append(h,p);}
     const note=document.createElement('p');note.className='small muted';note.textContent='Simplified teaching model. Divisions are DNA-copying opportunities; these counts are not human measurements or cancer probabilities. In this model a control change is a mutation. The cancer state uses three explicitly modeled control changes and deliberately accelerated teaching rules.';report.appendChild(note);
   }
   function runTrials(){
@@ -1267,7 +1280,7 @@
       save();
     });});
     $('#download-work').addEventListener('click',download);
-    $('#print-work').addEventListener('click',function(){renderReport();window.print();});
+    $('#print-work').addEventListener('click',function(){renderReport();const ra=$('#investigation-report details.report-all');if(ra)ra.open=true;window.print();});
     $('#reset-work').addEventListener('click',reset);
     $$('input,textarea,select').forEach(function(el){el.addEventListener('change',save);el.addEventListener('input',save);});
     // Only refresh an existing record on load. Saving a blank page (e.g. right after "Clear this activity") would make
