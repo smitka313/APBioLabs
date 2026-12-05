@@ -13,11 +13,11 @@ const ACTIVITIES = [
   { file: 'openscied-b3-dna-p53.html', paged: true, compact: true, boxes: {
     'p53-dir-overview': 3, 'p53-dir-ideas': 4, 'p53-dir-fork': 6, 'p53-dir-sense5': 5, 'p53-dir-checklist': 5,
     'p53-dir-explain': 6, 'p53-dir-expression': 6, 'p53-dir-sense6': 5, 'p53-dir-wrapup': 5 } },
-  { file: 'openscied-b3-inheritance-environment.html', paged: true, boxes: {
+  { file: 'openscied-b3-inheritance-environment.html', paged: true, compact: true, boxes: {
     'ie-dir-overview': 4, 'ie-dir-ideas': 4, 'ie-dir-families': 5, 'ie-dir-reader': 3, 'ie-dir-lakita': 6, 'ie-dir-twogene': 5,
     'ie-dir-passing': 7, 'ie-dir-exit8': 3, 'ie-dir-envideas': 3, 'ie-dir-skindata': 6, 'ie-dir-plan': 7, 'ie-dir-yeast': 7,
     'ie-dir-uvdna': 4, 'ie-dir-wrapup': 4 } },
-  { file: 'openscied-b3-screening.html', boxes: { 'sd-directions-map': 7, 'sd-directions-explain': 6 } },
+  { file: 'openscied-b3-screening.html', compact: true, boxes: { 'sd-directions-map': 7, 'sd-directions-explain': 6 } },
 ];
 // DNA Workshop renders one box whose steps follow the current workbench step.
 const WORKSHOP = { file: 'openscied-b3-dna-workshop.html', steps: { nucleotide: 5, build: 6, copy: 6, rna: 5, chain: 6, sort: 5 } };
@@ -147,8 +147,9 @@ async function noSideScroll(p, label) {
       await p.reload(); await p.waitForTimeout(600);
       for (const [step, count] of Object.entries(WORKSHOP.steps)) {
         await p.click('[data-dw-go="' + step + '"]'); await p.waitForTimeout(200);
-        const info = await p.evaluate(() => { const d = document.getElementById('dw-directions'); if (!d) return { open: false, items: 0, text: '' }; return { open: d.open, cls: d.classList.contains('ose-directions'), summary: d.querySelector('summary')?.textContent.trim(), items: d.querySelectorAll('ol > li').length, next: document.getElementById('dw-next').hidden ? '' : document.getElementById('dw-next').textContent, text: d.textContent }; });
-        ok(info.open && info.cls && info.summary === SUMMARY, 'workshop ' + step + ': open directions box with the standard summary');
+        const info = await p.evaluate(() => { const d = document.getElementById('dw-directions'); if (!d) return { open: false, items: 0, text: '' }; const nw = d.previousElementSibling; return { now: nw && nw.classList.contains('ose-now') ? nw.textContent.trim() : '', shown: (d.querySelector('.ose-show') || {}).textContent, open: d.open, cls: d.classList.contains('ose-directions'), summary: d.querySelector('summary')?.textContent.trim(), items: d.querySelectorAll('ol > li').length, next: document.getElementById('dw-next').hidden ? '' : document.getElementById('dw-next').textContent, text: d.textContent }; });
+        ok(!info.open && info.cls && /^Now: \S/.test(info.now) && info.now.split(/\s+/).length <= 16, 'workshop ' + step + ': closed directions box under a one-line Now goal (' + info.now + ')');
+        ok(info.shown === 'Show all ' + count + ' steps', 'workshop ' + step + ': the link reads Show all ' + count + ' steps (found ' + info.shown + ')');
         ok(info.items === count, 'workshop ' + step + ': has ' + count + ' numbered steps (found ' + info.items + ')');
         ok(!info.next || info.text.includes(info.next), 'workshop ' + step + ': names the Next button exactly as shown (' + (info.next || 'none') + ')');
         const missing = await p.evaluate(missingNames, '#dw-directions');

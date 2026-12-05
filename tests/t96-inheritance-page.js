@@ -63,10 +63,10 @@ const fb = (p, name) => p.locator('#feedback-' + name).innerText();
     T.ok(await p.evaluate(() => Array.from(document.querySelectorAll('main textarea, main input[type=text]')).every(t => t.maxLength > 0 && t.maxLength <= 240 || t.id === 'write-more')), 'text boxes are short (length limit), except the optional Write more');
     const words = await p.evaluate(() => {
       const c = document.querySelector('main').cloneNode(true);
-      c.querySelectorAll('.scene-host, .attribution, .pager, script, .your-data, #investigation-report, .ose-directions, details:not([open]) > :not(summary)').forEach(n => n.remove());
+      c.querySelectorAll('.scene-host, .attribution, .pager, script, .your-data, #investigation-report, .ose-directions, .ose-now, details:not([open]) > :not(summary)').forEach(n => n.remove());
       return (c.textContent.match(/\S+/g) || []).length;
     });
-    T.ok(words <= 1750, 'visible page text (no scenes, attribution, directions boxes, hidden details) stays within 1,750 words: ' + words + ' words');
+    T.ok(words <= 1750, 'visible page text (no scenes, attribution, directions boxes and their Now lines, hidden details) stays within 1,750 words: ' + words + ' words');
 
     // --- sensitivity: content note, teacher note, links only, no personal-health inputs ---
     // The preceding pager check ends on Family stories; the note lives on Overview.
