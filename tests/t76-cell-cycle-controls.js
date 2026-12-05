@@ -14,6 +14,8 @@ const KEY = 'aplab:openscied:b3-cell-cycle:v1';
         await p.waitForFunction(id => document.getElementById(id).classList.contains('is-current'), id);
       };
       const roll = async () => {
+        // After a reload the page saves its state a moment later; wait for it instead of reading it at once (CI failed with null here).
+        await p.waitForFunction(key => !!localStorage.getItem(key), KEY, { timeout: 15000 });
         const before = (await read()).game.turns;
         await p.locator('#roll-dice').click();
         await p.waitForFunction(({key, before}) => JSON.parse(localStorage.getItem(key)).game.turns > before,
