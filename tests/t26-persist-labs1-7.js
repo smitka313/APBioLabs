@@ -12,7 +12,7 @@ const settle = p => p.evaluate(() => new Promise(done => {
 }));
 // For a run that is still in progress at the reload: the page must be looked at while it is still running, so no extra settling.
 const reloadQuick = async p => { await p.reload(); await p.waitForTimeout(1500); };
-const reload = async p => { await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => window.Lab && document.readyState === 'complete'); await p.waitForTimeout(1500); await settle(p); };
+const reload = async p => { await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => window.Lab && document.readyState === 'complete'); await p.waitForTimeout(2500); await settle(p); };
 const badgeIds = p => p.evaluate(() => [...document.querySelectorAll('.tab-badge')].filter(b => !b.hidden && getComputedStyle(b).display !== 'none').map(b => (b.closest('.sim-tab') || {}).id));
 const badges = async p => { await p.waitForTimeout(800); const a = await badgeIds(p); if (a.length) console.log('    badges on:', a.join(',')); return a.length; };
 module.exports = { T, txt, go, reload, badges };
@@ -47,6 +47,7 @@ T.lab01 = async (b) => {
   ok(await p.locator('#tt-banner').isVisible() && /EXAMPLE/.test(await txt(p, '#tt-banner')), 'lab01: example banner shown');
   await reload(p);
   ok(await p.locator('#tt-banner').isHidden(), 'lab01: example banner not restored');
+  await p.waitForFunction(t => document.getElementById('tt-t').textContent.trim() === t, tt, { timeout: 10000 }).catch(() => {}); // the student's own result is put back a moment after load
   ok((await txt(p, '#tt-t')) === tt, 'lab01: example was not saved as student work (t back to mine)');
   await p.click('#tt-example'); await p.click('#tt-clear-ex'); await p.waitForTimeout(200);
   ok(await p.inputValue('#ta-m') === '' && (await txt(p, '#tt-t')) === '—', 'lab01: Clear example blanks the calculator');
@@ -187,6 +188,7 @@ T.lab05 = async (b) => {
   await p.evaluate(() => { document.getElementById('cup-speed').value = '0.5'; }); await p.click('#cup-run'); await p.waitForTimeout(3000);
   const r1 = await p.locator('#cup-table tbody tr').count(); const t1 = parseFloat(await txt(p, '#cup-t'));
   await reloadQuick(p); await go(p, 'float-assay'); await p.waitForTimeout(300);
+  await p.waitForFunction(q => parseFloat(document.querySelector(q).textContent) > 0, '#cup-t', { timeout: 10000 }).catch(() => {}); // the running clock is picked up a moment after load
   const r2 = await p.locator('#cup-table tbody tr').count(); const t2 = parseFloat(await txt(p, '#cup-t'));
   ok(r2 >= r1 && t2 >= t1 - 0.5, 'lab05: timer carries on after reload (rows ' + r1 + ' -> ' + r2 + ', t ' + t1 + ' -> ' + t2 + ')');
   await p.waitForFunction(() => document.querySelectorAll('#cup-table tbody tr').length >= 21, null, { timeout: 30000 });
@@ -221,6 +223,7 @@ T.lab06 = async (b) => {
   await go(p, 'microrespirometer'); await p.click('#p-run'); await p.waitForTimeout(3500);
   const r1 = await p.locator('#p-table tbody tr').count(), tt1 = parseFloat(await txt(p, '#p-time'));
   await reloadQuick(p); await go(p, 'microrespirometer'); await p.waitForTimeout(300);
+  await p.waitForFunction(q => parseFloat(document.querySelector(q).textContent) > 0, '#p-time', { timeout: 10000 }).catch(() => {}); // the running clock is picked up a moment after load
   const r2 = await p.locator('#p-table tbody tr').count(), tt2 = parseFloat(await txt(p, '#p-time'));
   ok(r2 >= r1 && tt2 >= tt1 - 0.5 && tt2 > 0, 'lab06: microrespirometer carries on after reload (rows ' + r1 + ' -> ' + r2 + ', t ' + tt1 + ' -> ' + tt2 + ')');
   await p.waitForFunction(() => document.querySelectorAll('#p-reps tbody tr').length >= 1 && !/No data/.test(document.getElementById('p-reps').innerText), null, { timeout: 40000 });
@@ -236,10 +239,12 @@ T.lab06 = async (b) => {
   await go(p, 'gas-sensors'); await p.click('#g-run'); await p.waitForTimeout(2000);
   const g1 = parseFloat(await txt(p, '#g-time'));
   await reloadQuick(p); await go(p, 'gas-sensors'); await p.waitForTimeout(300);
+  await p.waitForFunction(q => parseFloat(document.querySelector(q).textContent) > 0, '#g-time', { timeout: 10000 }).catch(() => {}); // the running clock is picked up a moment after load
   const g2 = parseFloat(await txt(p, '#g-time')); ok(g2 >= g1 && g2 > 0, 'lab06: gas-sensor run carries on after reload (' + g1 + ' -> ' + g2 + ')');
   await p.waitForFunction(() => document.querySelectorAll('#g-table tbody tr').length >= 1 && !/No data/.test(document.getElementById('g-table').innerText), null, { timeout: 30000 });
   const gs = await txt(p, '#g-slope'), gt = await txt(p, '#g-time'); ok(/25\.0/.test(gt), 'lab06: gas run finished ' + gt + ' ' + gs);
   await reload(p); await go(p, 'gas-sensors');
+  await p.waitForFunction(() => (document.getElementById('g-slope') || {}).textContent.trim() !== '—', null, { timeout: 10000 }).catch(() => {}); // the slope is drawn a moment after the table on a loaded runner
   ok((await txt(p, '#g-slope')) === gs && (await txt(p, '#g-time')) === gt && !(await p.evaluate(() => document.getElementById('g-chart').classList.contains('is-empty'))), 'lab06: finished gas run restored (slope ' + await txt(p, '#g-slope') + ')');
   await go(p, 'design'); await p.click('#d-run'); await p.waitForTimeout(500);
   // Let the run finish before noting the readouts: they change while it animates, and a reload mid-run would compare different moments.
@@ -342,6 +347,7 @@ T.lab07 = async (b) => {
   ok(await p.locator('#cs-banner').isVisible() && /EXAMPLE/.test(await txt(p, '#cs-out')), 'lab07: worked example banner shown on the calculator');
   const keyBefore = await p.evaluate(() => localStorage.getItem('aplab:lab07:keyres:chi2-lectin'));
   await reload(p); await go(p, 'analyze');
+  await p.waitForFunction(csL => document.getElementById('cs-banner').hidden && document.getElementById('cs-l-0').value === csL, csL, { timeout: 10000 }).catch(() => {}); // the saved inputs are put back a moment after load
   ok(await p.locator('#cs-banner').isHidden() && await p.inputValue('#cs-l-0') === csL, 'lab07: example not saved as student work');
   ok((await badges(p)) === 0, 'lab07: no "new" badges after reload');
   ok(p.errors.length === 0, 'lab07: no page errors ' + p.errors.join('|'));
