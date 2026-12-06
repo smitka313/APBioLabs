@@ -1,5 +1,9 @@
 /* Issue A for Labs 1-7: computed results survive a reload. Run: NODE_PATH=$(npm root -g) node tests/t26-persist-labs1-7.js [lab01 ...] */
-const { ok, done, launch, ctxFor, open } = require('./_h');
+const { ok, done, launch, ctxFor, open: openFile, serve } = require('./_h');
+// Pages are opened over http, as students use them. Over file:// the browser itself sometimes dropped all of a page's localStorage at a reload
+// (seen about 1 run in 15; the page's own code had not touched it), which this test mistook for a lab losing work.
+let BASE;
+const open = (ctx, file, hash) => openFile(ctx, file, hash || '', BASE);
 const T = {};
 const txt = (p, s) => p.evaluate(s => (document.querySelector(s) || {}).textContent || '', s);
 const go = async (p, slug) => { await p.evaluate(s => Lab.pages.go(s), slug); await p.waitForTimeout(350); };
@@ -355,7 +359,7 @@ T.lab07 = async (b) => {
 };
 
 if (require.main === module) (async () => {
-  const want = process.argv.slice(2), b = await launch();
+  const want = process.argv.slice(2), b = await launch(), srv = await serve(); BASE = srv.url;
   for (const k of Object.keys(T)) { if (want.length && !want.includes(k)) continue; console.log('\n== ' + k); await T[k](b); }
-  await b.close(); done('t26 persistence labs 1-7');
+  await b.close(); srv.close && srv.close(); done('t26 persistence labs 1-7');
 })().catch(e => { console.error(e); process.exit(1); });
