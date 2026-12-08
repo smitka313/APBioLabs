@@ -97,6 +97,9 @@ def page_specs():
         'openscied-b3-cell-tour.html': ('Animal Cell Organelles Warm-Up — OpenSciEd Biology B.3 | Lab Bench',
                                            'Interactive animal cell warm-up for high school biology: watch a scrape heal, model a cell, stain cells under a microscope, test what-if changes, and revise.',
                                            'Cell Tour: Inside an Animal Cell'),
+        'openscied-b3-tissue-slides.html': ('Tissue Slides: Healthy vs Cancer — OpenSciEd Biology B.3 Lesson 2 | Lab Bench',
+                                           'Explore real photos of healthy and cancer tissue from lung, breast, blood and skin under a free virtual microscope, then compare what you see.',
+                                           'Tissue Slides: Healthy vs Cancer'),
         'openscied-b3-screening.html': ('Cancer Screening Design Lab — OpenSciEd Biology B.3 | Lab Bench',
                                            'Place an ultrasound machine and trained staff, then compare patient journeys, clinic costs, and access in a fictional district.',
                                            'Cancer Screening Design Lab'),
@@ -236,6 +239,13 @@ def structured_data(filename, title, description, label):
                          'educationalLevel': 'High school biology',
                          'learningResourceType': 'Interactive review activity',
                          'teaches': 'The structure, function, and location of the main organelles of an animal cell',
+                         'audience': {'@type': 'EducationalAudience', 'educationalRole': 'student'},
+                         'isBasedOn': 'https://openscied.org/instructional-materials/b-3-inheritance-variation-of-traits/'})
+        elif filename == 'openscied-b3-tissue-slides.html':
+            page.update({'@type': ['WebPage', 'LearningResource'],
+                         'educationalLevel': 'High school biology',
+                         'learningResourceType': 'Interactive microscope activity',
+                         'teaches': 'Comparing healthy and cancer tissue in lung, breast, blood and skin using real microscope photographs',
                          'audience': {'@type': 'EducationalAudience', 'educationalRole': 'student'},
                          'isBasedOn': 'https://openscied.org/instructional-materials/b-3-inheritance-variation-of-traits/'})
         elif filename == 'openscied-b3-screening.html':

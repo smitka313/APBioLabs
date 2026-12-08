@@ -23,7 +23,8 @@
   const savable = () => !recovery && !!session?.check(KEY).ok;
   function save() {
     s.lastVisitedAt = Date.now();
-    const r = !preview && !recovery && session?.write(KEY, JSON.stringify(s));
+    const p = L.progress(s), out = { ...s, compared: L.TISSUE_IDS.filter(t => p.done[t]) }; // read by the dashboard
+    const r = !preview && !recovery && session?.write(KEY, JSON.stringify(out));
     $('save').textContent = preview ? 'Teacher preview: nothing is saved, and reports are off.'
       : r?.ok ? 'Progress stays in this browser unless you choose to download a report.'
       : 'This tab can’t save over work on this device. Use Preview report to keep a copy.';
