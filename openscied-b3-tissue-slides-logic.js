@@ -1,4 +1,4 @@
-/* Tissue Slides: Healthy vs Cancer. Slide data, progress rules and cleaning of saved work.
+/* Investigate Cells. Slide data, progress rules and cleaning of saved work.
    No DOM. Loaded by the page and by node --test tests/openscied-b3-tissue-slides-logic.test.js.
 
    Every slide is a REAL photograph of a stained tissue slide (nothing is simulated). Each photo comes from

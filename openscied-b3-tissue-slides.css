@@ -1,4 +1,4 @@
-/* Tissue Slides: Healthy vs Cancer. Site tokens for text and controls. The microscope field (Scope) keeps its own
+/* Investigate Cells. Site tokens for text and controls. The microscope field (Scope) keeps its own
    lamp-lit look in light and dark themes, and the photographs are shown as they are. */
 .ts-shell{max-width:1180px;margin:0 auto;padding:0 clamp(14px,3vw,40px) 2.5rem}
 .ts-top{display:flex;justify-content:space-between;align-items:center;gap:.75rem;min-height:48px;font-size:.9rem}

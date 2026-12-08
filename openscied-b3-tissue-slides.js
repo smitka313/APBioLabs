@@ -1,4 +1,4 @@
-/* Tissue Slides: Healthy vs Cancer. Two virtual microscopes (Scope) show real slide photographs.
+/* Investigate Cells. Two virtual microscopes (Scope) show real slide photographs.
    Students pick a tissue, switch slides, drag and zoom, tick what they notice, and explain.
    Saved work: aplab:openscied:b3-tissue-slides:v1, in this browser only. */
 (function () {
@@ -185,7 +185,7 @@
     const missing = []; for (const t of L.TISSUES) if (!p.done[t.id]) missing.push('Compare ' + t.name.toLowerCase() + ' slides.');
     if (!p.explained) missing.push('Write your explanation.'); if (!p.limited) missing.push('Write what a photo cannot tell you.');
     return {
-      title: 'Tissue Slides: Healthy vs Cancer', unit: 'OpenSciEd Biology B.3 · Lesson 2 companion',
+      title: 'Investigate Cells', unit: 'OpenSciEd Biology B.3 · Lesson 2 companion',
       source: 'Real photographs of stained tissue slides from Wikimedia Commons (credited in the activity). Not simulated. Not a diagnosis.',
       status: !savable() ? 'recovery' : p.complete ? 'final' : 'draft', student: student(), missing,
       keyResults: [
