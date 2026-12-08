@@ -33,6 +33,22 @@ const T = require('./_h');
     T.ok(pan1.x !== pan0.x || pan1.y !== pan0.y, 'dragging moves around the slide');
     await p.locator('#ts-canvas-cancer').focus(); await p.keyboard.press('+'); await p.waitForTimeout(300);
     T.ok(await p.evaluate(() => document.getElementById('ts-canvas-cancer').scopeView.zoom) > 1, 'the + key zooms in');
+    // Every slide in every tissue can be zoomed in far enough to see the cells.
+    let tooFlat = [];
+    for (const tab of ['Lung', 'Breast', 'Blood', 'Skin']) {
+      await p.locator('.ts-tab', { hasText: tab }).click(); await p.waitForTimeout(400);
+      for (const side of ['healthy', 'cancer']) {
+        const n = await p.locator('#ts-chips-' + side + ' .ts-chip').count();
+        for (let k = 0; k < n; k++) {
+          await p.locator('#ts-chips-' + side + ' .ts-chip').nth(k).click(); await p.waitForTimeout(250);
+          const z = await p.evaluate(s => document.getElementById('ts-canvas-' + s).scopeView.maxZoom, side);
+          if (z < 2) tooFlat.push(tab + ' ' + side + ' ' + k);
+        }
+      }
+    }
+    T.ok(tooFlat.length === 0, 'every slide zooms in at least 2x' + (tooFlat.length ? ' (not: ' + tooFlat.join(', ') + ')' : ''));
+    await p.locator('.ts-tab', { hasText: 'Lung' }).click(); await p.waitForTimeout(300);
+    await p.locator('#ts-chips-cancer .ts-chip').filter({ hasText: /small/i }).first().click().catch(() => {}); await p.waitForTimeout(300);
     T.ok(await p.locator('#ts-canvas-cancer').getAttribute('aria-label').then(a => /Cancer lung slide: Small cell/.test(a)), 'canvas label names the slide');
 
     // Compare: nothing counts until a healthy slide, a cancer slide and a tick are all there.

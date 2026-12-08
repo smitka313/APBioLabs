@@ -85,11 +85,11 @@ test('complete needs all four tissues plus both written answers', () => {
   s.limit = 'One slide is one small piece.'; assert.equal(L.progress(s).complete, true);
 });
 
-test('zoom limit keeps every photo sharp: at least ~480 source pixels across the field', () => {
+test('every photo zooms in at least 2x, and zooms further only while it stays sharp', () => {
   for (const sl of L.SLIDES) {
     const z = L.maxZoom(sl);
-    assert.ok(z >= 1 && z <= 3, sl.id);
-    if (z > 1) assert.ok(0.74 * sl.w / z >= 470, `${sl.id} would look soft at ${z}x`);
+    assert.ok(z >= L.MIN_ZOOM && z <= 3, sl.id + ' must zoom in to see the cells');
+    if (z > L.MIN_ZOOM) assert.ok(0.74 * sl.w / z >= 470, `${sl.id} would look soft at ${z}x`);
   }
-  assert.ok(L.maxZoom({ w: 5000 }) === 3 && L.maxZoom({ w: 300 }) === 1);
+  assert.equal(L.maxZoom({ w: 5000 }), 3); assert.equal(L.maxZoom({ w: 300 }), 2);
 });

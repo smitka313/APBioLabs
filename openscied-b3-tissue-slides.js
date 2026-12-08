@@ -70,7 +70,7 @@
       if (shown[side] !== sl) return;                     // the student already picked another slide
       const w = WORLD_W, h = Math.max(WORLD_W * 0.75, Math.round(WORLD_W * img.naturalHeight / img.naturalWidth));
       views[side].setSpecimen({ render: ctx => ctx.drawImage(img, 0, 0, w, h), world: { w, h }, refocus: false, recenter: true });
-      views[side].setMaxZoom(L.maxZoom(sl));              // never zoom past what the photo can show sharply
+      views[side].setMaxZoom(L.maxZoom(sl));              // every photo zooms in at least 2x; sharper photos go further
       views[side].setFocus(views[side].focus.best);
       s.viewed[sl.id] = true; renderCaption(side, false); renderAll(); save();
       say((side === 'healthy' ? 'Healthy' : 'Cancer') + ' slide: ' + sl.title + '.');
