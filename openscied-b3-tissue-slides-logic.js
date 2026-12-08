@@ -56,6 +56,7 @@
     { id: 'crowd', text: 'The cells are packed close together.' },
     { id: 'layout', text: 'The normal pattern or layout is lost.' },
     { id: 'spread', text: 'The cells seem to spread into nearby tissue.' },
+    { id: 'alike', text: 'Some parts look alike in healthy and cancer tissue.' },
     { id: 'same', text: 'I could not see a clear difference.' }
   ];
 

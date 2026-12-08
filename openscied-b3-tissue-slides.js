@@ -118,7 +118,7 @@
   }
   function renderChecks() {
     const t = tissue(), box = $('checks'), keep = box.querySelector('legend');
-    box.textContent = ''; box.append(keep || el('legend', { class: 'sr-only' }, 'Differences I noticed'));
+    box.textContent = ''; box.append(keep || el('legend', { class: 'sr-only' }, 'Similarities and differences I noticed'));
     $('compare-name').textContent = t.name.toLowerCase();
     for (const o of L.OBSERVE) {
       const id = 'ts-ob-' + o.id, lab = el('label', { class: 'ts-check', for: id });
