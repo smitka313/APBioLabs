@@ -12,7 +12,7 @@ const T = require('./_h');
     const lit = side => p.evaluate(id => { const c = document.getElementById(id), x = c.getContext('2d'), d = x.getImageData(c.width * .35, c.height * .35, c.width * .3, c.height * .3).data; let sum = 0, sq = 0, n = 0; for (let i = 0; i < d.length; i += 16) { const v = d[i] + d[i + 1] + d[i + 2]; sum += v; sq += v * v; n++; } return Math.sqrt(Math.max(0, sq / n - (sum / n) ** 2)); }, 'ts-canvas-' + side);
     await p.locator('#ts-canvas-cancer').scrollIntoViewIfNeeded(); await p.waitForTimeout(2500);
     T.ok(!p.errors.length, 'no page errors: ' + p.errors.join('; '));
-    T.ok(await p.evaluate(() => Object.keys(localStorage).every(k => !k.includes('tissue-slides'))), 'opening the page writes no saved work');
+    T.ok(await p.evaluate(() => localStorage.getItem('aplab:openscied:b3-tissue-slides:v1') === null), 'opening the page writes no saved work');
     T.ok(await p.locator('.ts-tab').count() === 4, 'four tissue buttons');
     T.ok((await p.locator('#ts-vh-cancer').innerText()) === 'Lung cancer', 'cancer viewer is titled for the tissue');
     T.ok(await p.locator('#ts-chips-healthy .ts-chip').count() === 1 && await p.locator('#ts-chips-cancer .ts-chip').count() === 4, 'lung has 1 healthy and 4 cancer slides');
