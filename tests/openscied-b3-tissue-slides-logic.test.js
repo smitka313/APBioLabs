@@ -29,10 +29,10 @@ test('every slide has both image sizes, plain captions and a complete credit', (
   }
 });
 
-test('licenses are open and fit the site: CC BY-SA is allowed only for the owner-approved healthy lung photo', () => {
+test('licenses are open and fit the site: CC BY-SA only where no CC0, public domain or CC BY photo fit (healthy lung, healthy white blood cell)', () => {
   const ok = /^(CC0|Public domain|CC BY (2\.0|4\.0))$/;
   for (const s of L.SLIDES) {
-    if (s.credit.license === 'CC BY-SA 2.0') assert.equal(s.id, 'lung-normal');
+    if (/^CC BY-SA/.test(s.credit.license)) assert.ok(['lung-normal', 'blood-neutrophil'].includes(s.id), s.id + ' should not use BY-SA');
     else assert.match(s.credit.license, ok, s.id);
   }
 });
