@@ -10,7 +10,7 @@ const data = JSON.parse(fs.readFileSync(path.join(root, 'tools/openscied-classro
 const ids = data.map(d => d.id);
 const hub = fs.readFileSync(path.join(root, 'teacher-hub.html'), 'utf8');
 const guide = fs.readFileSync(path.join(root, 'openscied-teacher-guide.html'), 'utf8');
-assert.equal(new Set(ids).size, 25);
+assert.equal(new Set(ids).size, 26);
 assert.deepEqual([...raw.matchAll(/<article class="brief-sheet" id="([^"]+)"/g)].map(x => x[1]), ids);
 assert.deepEqual([...hub.matchAll(/openscied-classroom-briefs\.html#(openscied-b[1-5]-[a-z\d-]+)/g)].map(x => x[1]), ids);
 assert.match(guide, /href="openscied-classroom-briefs.html"/);
@@ -21,7 +21,7 @@ for (const id of ids) {
   if (!process.argv.includes('--contract')) assert.ok(fs.existsSync(path.join(root, id + '.html')));
 }
 execFileSync('python3', ['tools/build-classroom-briefs.py','--check'], { cwd: root });
-console.log('25 briefs match the generator and all teacher hub links');
+console.log('26 briefs match the generator and all teacher hub links');
 if (process.argv.includes('--contract')) process.exit(0);
 
 const {chromium} = require('playwright');

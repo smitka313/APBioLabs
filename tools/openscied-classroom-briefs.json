@@ -165,6 +165,21 @@
     "fallback": "If the chart is hard to read, use its data table. If the site is unavailable, use the lesson figures and a teacher-provided table to record a comparison and limitation on paper."
   },
   {
+    "id": "openscied-b3-tissue-slides",
+    "title": "Tissue Slides: Healthy vs Cancer",
+    "unit": 3,
+    "lesson": "Lesson 2",
+    "time": "25–35 min",
+    "question": "What do cancer cells look like compared with healthy cells, and how do cancers in different tissues compare?",
+    "plan": [
+      "Choose a tissue. View the healthy slide, then each cancer slide. Drag, zoom and focus to look closely at the cells.",
+      "Tick what you notice in the cancer slides compared with healthy tissue. Try at least one more tissue; blood looks different from the others.",
+      "Use your ticks as evidence to explain what the cancer slides had in common and what differed. Then say what one photo cannot tell you."
+    ],
+    "turnIn": "Submit your report with the slides you viewed, what you noticed in each tissue, and your two written answers. This is a comparison of real photos, not a diagnosis.",
+    "fallback": "If the site is unavailable, use teacher-printed photographs of healthy and cancer tissue from the same four organs. Compare cell size, nuclei, crowding and layout on paper."
+  },
+  {
     "id": "openscied-b3-screening",
     "title": "Cancer Screening Design Lab",
     "unit": 3,
