@@ -13,7 +13,7 @@
   /* ---------- saved work ---------- */
   // Teacher preview (?preview=teacher): nothing is read from or written to this browser's saved work, and the report is off.
   const preview = new URLSearchParams(location.search).get('preview') === 'teacher';
-  let s = L.fresh(), session = null, recovery = false;
+  let s = L.clean(null), session = null, recovery = false;
   if (!preview) try {
     session = api.open(localStorage, 'b3-tissue-slides', [KEY], undefined, { routeMetadata: ['tissue', 'sel', 'lastVisitedAt'] });
     const raw = session.read(KEY);
@@ -21,7 +21,11 @@
   } catch (_) { recovery = true; }
   const student = api?.reportIdentity?.(session, [KEY], () => window.Lab?.identity?.get?.() ?? null) ?? (() => null);
   const savable = () => !recovery && !!session?.check(KEY).ok;
+  // Opening the page never starts saved work: nothing is written until the student taps, ticks or types.
+  let touched = false;
+  const touch = () => { touched = true; };
   function save() {
+    if (!touched) return false;
     s.lastVisitedAt = Date.now();
     const p = L.progress(s), out = { ...s, compared: L.TISSUE_IDS.filter(t => p.done[t]) }; // read by the dashboard
     const r = !preview && !recovery && session?.write(KEY, JSON.stringify(out));
@@ -82,7 +86,7 @@
       b.append(img, label);
       if (s.viewed[sl.id]) b.append(el('span', { class: 'ts-seen' }, '✓ Seen'));
       b.setAttribute('aria-label', sl.short + (s.viewed[sl.id] ? ', seen' : ''));
-      b.addEventListener('click', () => showSlide(side, sl.id));
+      b.addEventListener('click', () => { touch(); showSlide(side, sl.id); });
       box.append(b);
     }
   }
@@ -105,7 +109,7 @@
     for (const t of L.TISSUES) {
       const b = el('button', { type: 'button', class: 'ts-tab', 'aria-pressed': String(t.id === s.tissue) }, t.name);
       if (L.compared(s, t.id)) { b.append(el('span', { class: 'ts-tick', 'aria-hidden': 'true' }, '✓')); b.setAttribute('aria-label', t.name + ', compared'); }
-      b.addEventListener('click', () => chooseTissue(t.id));
+      b.addEventListener('click', () => { touch(); chooseTissue(t.id); });
       box.append(b);
     }
     const p = L.progress(s);
@@ -119,6 +123,7 @@
       const id = 'ts-ob-' + o.id, lab = el('label', { class: 'ts-check', for: id });
       const cb = el('input', { type: 'checkbox', id, value: o.id }); cb.checked = s.noticed[s.tissue].includes(o.id);
       cb.addEventListener('change', () => {
+        touch();
         const set = new Set(s.noticed[s.tissue]); cb.checked ? set.add(o.id) : set.delete(o.id);
         s.noticed[s.tissue] = L.OBSERVE.filter(x => set.has(x.id)).map(x => x.id);
         renderAll(); save();
@@ -164,7 +169,7 @@
   /* ---------- written answers ---------- */
   for (const id of ['explain', 'limit']) {
     const ta = $(id); ta.value = s[id];
-    ta.addEventListener('input', () => { s[id] = ta.value; renderSummary(); save(); });
+    ta.addEventListener('input', () => { touch(); s[id] = ta.value; renderSummary(); save(); });
   }
 
   /* ---------- credits and report ---------- */

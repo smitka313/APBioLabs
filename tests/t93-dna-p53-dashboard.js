@@ -15,10 +15,10 @@ const DNA = 'aplab:openscied:b3-dna-p53:v1', CELL = 'aplab:openscied:b3-cell-cyc
       await p.reload();
       const unit3 = p.locator('section[aria-labelledby="unit3"]');
       const unit3Cards = await unit3.locator('.dashboard-activity .dashboard-open').evaluateAll(links => links.map(link => link.id));
-      T.ok(await unit3.locator('.dashboard-activity').count() === 7 &&
-        JSON.stringify(unit3Cards) === JSON.stringify(['cell-tour-open','cancer-rates-open','screening-open','cell-cycle-open','dna-workshop-open','dna-p53-open','inh-env-open']),
-      width + ' px: seven Unit 3 cards; DNA Workshop immediately precedes the DNA/p53 companion');
-      T.ok((await unit3.locator('.dashboard-tag').textContent()).trim() === '7 activities available',
+      T.ok(await unit3.locator('.dashboard-activity').count() === 8 &&
+        JSON.stringify(unit3Cards) === JSON.stringify(['cell-tour-open','cancer-rates-open','tissue-slides-open','screening-open','cell-cycle-open','dna-workshop-open','dna-p53-open','inh-env-open']),
+      width + ' px: eight Unit 3 cards; DNA Workshop immediately precedes the DNA/p53 companion');
+      T.ok((await unit3.locator('.dashboard-tag').textContent()).trim() === '8 activities available',
         width + ' px: Unit 3 tag counts seven activities');
       T.ok(await p.locator('#dna-p53-open').getAttribute('href') === 'openscied-b3-dna-p53.html#overview', 'DNA card opens its page');
       T.ok(/Not started/.test(await p.locator('#dna-p53-progress').innerText()) && /Not started/.test(await p.locator('#cell-cycle-progress').innerText()), 'both cards start as Not started');
