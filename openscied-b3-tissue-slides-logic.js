@@ -59,6 +59,10 @@
     { id: 'same', text: 'I could not see a clear difference.' }
   ];
 
+  /* A photo has only so much detail. At full zoom the eyepiece shows about 0.74 x (photo width) / zoom pixels of it across, and the
+     field is drawn about 640 pixels wide, so a photo stays sharp only while that is at least 480 pixels (about one photo pixel per
+     screen pixel). That gives each photo its own zoom limit, up to 3x, in steps of 0.1. */
+  const maxZoom = slide => Math.max(1, Math.min(3, Math.floor(slide.w / 648 * 10) / 10));
   const slidesOf = (tissue, kind) => SLIDES.filter(s => s.tissue === tissue && s.kind === kind);
 
   function fresh() {
@@ -96,5 +100,5 @@
     return { done, count, total: TISSUE_IDS.length, explained, limited, complete: count === TISSUE_IDS.length && explained && limited };
   }
 
-  return { SLIDES, byId, TISSUES, TISSUE_IDS, OBSERVE, slidesOf, fresh, clean, viewedCount, compared, progress };
+  return { SLIDES, byId, TISSUES, TISSUE_IDS, OBSERVE, slidesOf, maxZoom, fresh, clean, viewedCount, compared, progress };
 }));

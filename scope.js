@@ -37,7 +37,8 @@
  *   opts.focusLabel  knob label (default 'Focus')
  *   opts.seed        seed for frame irregularity, dust motes and best-focus point (default random)
  *   opts.maxRes      max offscreen device pixels per base unit (default 1.5)
- *   opts.zoom        false turns off the zoom controls (default on); opts.maxZoom (default 3)
+ *   opts.zoom        false turns off the zoom controls (default on); opts.maxZoom (default 3); view.setMaxZoom(z) changes the
+ *                    limit later (for a photo with limited detail)
  *
  * ZOOM (automatic, 1× to 3×): "−" / "+" buttons (and the + − 0 keys on the focused canvas), Ctrl/⌘ + mouse
  *   wheel (also a trackpad pinch), and a two-finger pinch on touch. It zooms about the pointer / pinch centre and
@@ -211,7 +212,7 @@
     const canMultiply = supports(ctx, 'multiply'), canOverlay = supports(ctx, 'overlay');
     canvas.classList.add('scope-canvas'); canvas.tabIndex = 0;
     const id = canvas.id || ('scope' + frameSeed);
-    const zoomOn = o.zoom !== false, maxZoom = Math.max(1, +o.maxZoom || 3);
+    const zoomOn = o.zoom !== false; let maxZoom = Math.max(1, +o.maxZoom || 3);
 
     // controls: focus knob, centre button, description
     const box = o.controls || document.createElement('div'); box.classList.add('scope-ctl');
@@ -389,6 +390,8 @@
       panBy: (dx, dy, animate) => glide(pan.x + dx, pan.y + dy, animate),
       setFocus: v => { knob.value = String(clamp(v, 0, 100)); syncKnob(); redraw(); },
       setZoom: (z, ax, ay) => setZoom(z, ax, ay), get zoom() { return zoom; },
+      // A photo has only so much detail: lower (or restore) the zoom limit for the slide now showing. Zooms back out if already past it.
+      setMaxZoom: z => { maxZoom = Math.max(1, +z || 3); if (zoom > maxZoom) setZoom(maxZoom); else syncZoom(); }, get maxZoom() { return maxZoom; },
       get pan() { return { x: pan.x, y: pan.y }; },
       get focus() { return { value: +knob.value, best }; },
       get world() { return o.world; }, get viewW() { return o.viewW; }, get viewH() { return o.viewH; }
