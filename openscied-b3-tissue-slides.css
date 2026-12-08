@@ -1,0 +1,67 @@
+/* Tissue Slides: Healthy vs Cancer. Site tokens for text and controls. The microscope field (Scope) keeps its own
+   lamp-lit look in light and dark themes, and the photographs are shown as they are. */
+.ts-shell{max-width:1180px;margin:0 auto;padding:0 clamp(14px,3vw,40px) 2.5rem}
+.ts-top{display:flex;justify-content:space-between;align-items:center;gap:.75rem;min-height:48px;font-size:.9rem}
+.ts-top a{font-weight:700}
+.ts-hero{padding:1.2rem 0 1rem;border-bottom:1px solid var(--line)}
+.ts-kicker{margin:0;font:700 .78rem/1.3 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ts-hero h1{margin:.3rem 0 .5rem;font-size:clamp(1.9rem,1.4rem + 2vw,2.8rem);line-height:1.1}
+.ts-lede{margin:0;max-width:62ch;font-size:1.05rem}
+.ts-real{display:flex;gap:.6rem;align-items:baseline;margin:.8rem 0 0;max-width:70ch;font-size:.92rem;color:var(--muted)}
+.ts-real-tag{flex:none;padding:.1rem .55rem;border:1px solid var(--accent);border-radius:999px;background:var(--accent-soft);color:var(--ink);font-weight:800;font-size:.8rem;white-space:nowrap}
+.ts-status{min-height:1.4em;margin:.8rem 0 0;color:var(--muted);font-size:.92rem}
+
+.ts-section{margin:1.2rem 0 1.6rem}
+.ts-section h2{display:flex;align-items:center;gap:.6rem;margin:.6rem 0 .4rem;font-size:var(--type-h2,1.6rem)}
+.ts-num{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:1.1rem;flex:none}
+.ts-lead{margin:0 0 .8rem;max-width:70ch}
+.ts-hint{margin:0 0 .6rem;color:var(--muted)}
+.ts-note{margin:.6rem 0 0;color:var(--muted);font-size:.9rem;max-width:75ch}
+
+/* Tissue buttons: a wrapping row of large toggle buttons. */
+.ts-tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0 .3rem}
+.ts-tab{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.35rem 1rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.ts-tab[aria-pressed=true]{border:2px solid var(--accent);background:var(--accent-soft);font-weight:800}
+.ts-tab .ts-tick{font-size:.85rem;color:var(--ok)}
+.ts-progress{margin:.2rem 0 .8rem;color:var(--muted);font-size:.9rem}
+
+/* Two microscopes side by side, one above the other on phones. */
+.ts-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+@media(max-width:860px){.ts-pair{grid-template-columns:1fr}}
+.ts-viewer{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r,14px);padding:clamp(.6rem,1.6vw,1rem);min-width:0}
+.ts-vh{display:flex;align-items:center;gap:.5rem;margin:0 0 .5rem;font-size:1.1rem}
+.ts-badge{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:900;font-size:.9rem;flex:none}
+.ts-badge--healthy{background:var(--ok-soft);color:var(--ok);border:2px solid var(--ok)}
+.ts-badge--cancer{background:var(--warn-soft);color:var(--warn);border:2px solid var(--warn)}
+.ts-viewer canvas.mic{width:100%}
+.ts-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 0}
+.ts-chip{display:flex;flex-direction:column;align-items:center;gap:.25rem;width:92px;padding:.3rem;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:.78rem;line-height:1.2;cursor:pointer}
+.ts-chip img{display:block;width:80px;height:54px;object-fit:cover;border-radius:6px;background:var(--surface)}
+.ts-chip[aria-pressed=true]{border:2px solid var(--accent);background:var(--accent-soft);font-weight:800}
+.ts-chip .ts-seen{color:var(--ok);font-weight:800}
+.ts-cap{margin:.6rem 0 0;font-size:.92rem}
+.ts-cap strong{display:block;font-size:1rem}
+.ts-cap .ts-meta{display:block;color:var(--muted);font-size:.85rem;margin-top:.15rem}
+.ts-cap .ts-credit{display:block;color:var(--muted);font-size:.8rem;margin-top:.25rem}
+.ts-loading{color:var(--muted)}
+
+.ts-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:.5rem;border:0;margin:0;padding:0}
+.ts-check{display:flex;gap:.6rem;align-items:flex-start;min-height:44px;padding:.55rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.ts-check input{margin-top:.2rem;width:20px;height:20px;flex:none}
+.ts-check:has(input:checked){border:2px solid var(--accent);background:var(--accent-soft)}
+.ts-reveal{margin:.9rem 0 0;padding:.9rem 1.1rem;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;background:var(--surface);max-width:75ch}
+.ts-reveal h3{margin:0 0 .3rem;font-size:1.05rem}
+.ts-reveal p{margin:.3rem 0}
+
+.ts-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r,14px);padding:clamp(1rem,2.4vw,1.4rem);margin:0 0 1rem}
+.ts-card h3{margin:0 0 .4rem;font-size:1.1rem}
+.ts-card textarea{width:100%;font:inherit}
+.ts-ev-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.5rem}
+.ts-ev-list li{padding:.5rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:.92rem}
+.ts-ev-list strong{display:block}
+.ts-summary{margin:0 0 .4rem;font-weight:700}
+.ts-save{margin:0 0 .6rem;color:var(--muted);font-size:.9rem}
+.ts-model-notes,.ts-credits{margin:1rem 0}
+.ts-credits ul{margin:.5rem 0 0;padding-left:1.1rem;font-size:.9rem}
+.ts-credits li{margin:.35rem 0}
+@media(prefers-reduced-motion:reduce){.ts-tab,.ts-chip{transition:none}}
