@@ -1,0 +1,25 @@
+# Cloudflare Pages: send mistyped or half-copied links to the page people meant.
+# Seen in the site's page-count analytics (404 pages). Add a line only for a repeated, clear typo.
+# Format: /from /to status. Each destination must be a real page (tests/redirects.test.js checks).
+/openscied /openscied-dashboard 301
+/openscied-b2 /openscied-dashboard 301
+/openscied-b3 /openscied-dashboard 301
+/openscied/b1-migration-map /openscied-b1-migration 301
+/openscied-b2-peat-bog /openscied-b2-peat-bog-lab 301
+/openscied-b3-screening-lab /openscied-b3-screening 301
+/openscied.b3.dna.workshop /openscied-b3-dna-workshop 301
+/openscied-62-fires.html /openscied-b2-fires 301
+/openscied-b2-fires.htm1 /openscied-b2-fires 301
+/openscied-b2-fires.htm /openscied-b2-fires 301
+/openscief-b2-fires.html /openscied-b2-fires 301
+/opensiced-b2-fires.html /openscied-b2-fires 301
+/open-b2-fires.html /openscied-b2-fires 301
+/openscied-b2-files.html /openscied-b2-fires 301
+/opensied-b2-carbon-journey /openscied-b2-carbon-journey 301
+/openscied-be-cell-cycle /openscied-b3-cell-cycle 301
+/lab05. /lab05 301
+/lan05 /lab05 301
+/lob05 /lab05 301
+/teacher-notes/lab03 /teacher-notes 301
+/teacher-notes/lab03.html /teacher-notes 301
+/teacher-notes-lab03.html /teacher-notes 301
