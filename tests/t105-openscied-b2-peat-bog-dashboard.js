@@ -12,11 +12,11 @@ const stub = pg => pg.route(/gc\.zgo\.at|fonts\.(googleapis|gstatic)\.com/, r =>
     T.ok(/Not started/.test(await p.locator('#peat-bog-progress').innerText()) && await p.locator('#peat-bog-reset').isDisabled(), 'new visit: Not started, restart disabled');
     T.ok((await p.locator('#peat-bog-open').getAttribute('href')).startsWith('openscied-b2-peat-bog-lab.html'), 'card links to the page');
     const unit2 = p.locator('section[aria-labelledby="unit2"]'), unit3 = p.locator('section[aria-labelledby="unit3"]');
-    T.ok(await unit2.locator('.dashboard-activity').count() === 4 && await unit3.locator('.dashboard-activity').count() === 7 &&
+    T.ok(await unit2.locator('.dashboard-activity').count() === 4 && await unit3.locator('.dashboard-activity').count() === 8 &&
       (await unit2.locator('.dashboard-tag').textContent()).trim() === '4 activities available' &&
-      (await unit3.locator('.dashboard-tag').textContent()).trim() === '7 activities available' &&
+      (await unit3.locator('.dashboard-tag').textContent()).trim() === '8 activities available' &&
       await unit3.locator('#screening-open').count() === 1,
-    'Unit 2 stays at four activities and Unit 3 has seven including Cell Tour, Cancer Rates Data Dive, Cancer Screening Design Lab, and DNA Workshop');
+    'Unit 2 stays at four activities and Unit 3 has eight including Cell Tour, Cancer Rates Data Dive, Tissue Slides, Cancer Screening Design Lab, and DNA Workshop');
     const unit5 = p.locator('section[aria-labelledby="unit5"]');
     T.ok(await unit5.locator('.dashboard-activity').count() === 5
       && await unit5.locator('#wapusk-open').getAttribute('href') === 'openscied-b5-wapusk.html'

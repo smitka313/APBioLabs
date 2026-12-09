@@ -122,7 +122,7 @@ You maintain **AP Bio Digital Lab Bench** ([biologylabbench.com](https://biology
   - link [openscied.org](https://www.openscied.org/)
   - say they are not affiliated with or endorsed by OpenSciEd
 - **Images** must be original, drawn in code, or owned by the owner; record their source.
-  - **Real photos (owner-approved):** when a real photo would help support a topic, get one from [Wikimedia Commons](https://commons.wikimedia.org/). Use CC0, public domain or CC BY. Ask first before using CC BY-SA, because the site is CC BY-NC-SA.
+  - **Real photos (owner-approved):** when a real photo would help support a topic, get one from [Wikimedia Commons](https://commons.wikimedia.org/). Prefer CC0, public domain or CC BY. CC BY-SA is also fine when nothing else fits (owner decision, 2026-12-08; the site is CC BY-NC-SA). Never use NC or ND licenses.
   - Credit it in the visible caption (author, license link, Commons page, and "Resized" if changed) and add a row to `IMAGE-SOURCES.md`.
   - Resize to WebP (about 800 px wide, plus a 480 px version for phones), write real alt text, set `width` and `height`, and use `loading="lazy"`.
   - Say in the PR description which photo, author and license you chose. `commons.wikimedia.org` and `upload.wikimedia.org` must be allowed in the session environment; if blocked, request it with `update_environment`.

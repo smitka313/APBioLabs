@@ -17,6 +17,7 @@ const ACTIVITIES = [
     'ie-dir-overview': 4, 'ie-dir-ideas': 4, 'ie-dir-families': 5, 'ie-dir-reader': 3, 'ie-dir-lakita': 6, 'ie-dir-twogene': 5,
     'ie-dir-passing': 7, 'ie-dir-exit8': 3, 'ie-dir-envideas': 3, 'ie-dir-skindata': 6, 'ie-dir-plan': 7, 'ie-dir-yeast': 7,
     'ie-dir-uvdna': 4, 'ie-dir-wrapup': 4 } },
+  { file: 'openscied-b3-tissue-slides.html', compact: true, boxes: { 'ts-directions': 5 } },
   { file: 'openscied-b3-screening.html', compact: true, boxes: { 'sd-directions-map': 7, 'sd-directions-explain': 6 } },
 ];
 // DNA Workshop renders one box whose steps follow the current workbench step.

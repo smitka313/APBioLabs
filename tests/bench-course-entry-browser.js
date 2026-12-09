@@ -227,7 +227,7 @@ const T=require('./_h'),assert=require('node:assert/strict'),fs=require('node:fs
     }),'disabled dashboard controls use a legible solid surface');
     assert.equal(await p.locator('.bench-dashboard-actions .bench-dashboard-browse').innerText(), 'Browse activities ↓');
     assert.equal(await p.locator('.bench-dashboard-actions .bench-dashboard-teachers').getAttribute('href'), 'teacher-hub.html');
-    assert.equal(await p.locator('.dashboard-activity .dashboard-open').count(),25);
+    assert.equal(await p.locator('.dashboard-activity .dashboard-open').count(),26);
     const atlas=p.locator('.dashboard-hero-art');
     assert.equal(await atlas.getAttribute('src'),'assets/bench-field-atlas-desktop.webp');
     const banner = await atlas.evaluate(async img=>{
