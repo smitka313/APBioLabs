@@ -29,3 +29,7 @@ Images on this site are original, drawn in code, or owned by the site owner, exc
 | `assets/tissue-skin-scc-1600.webp`, `assets/tissue-skin-scc-480.webp` | Investigate Cells, Squamous cell carcinoma, skin | [Wikimedia Commons: Micrograph of invasive squamous cell carcinoma - 200x.jpg](https://commons.wikimedia.org/wiki/File:Micrograph_of_invasive_squamous_cell_carcinoma_-_200x.jpg) | Valerie R. Yanofsky and colleagues | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Resized to at most 1600 px and 480 px wide and saved as WebP. |
 
 CC BY and CC BY-SA photographs require credit to the author, a link to the license, and a note of changes. The page caption does all three. Before adding another outside photograph, check that its license allows reuse in a CC BY-NC-SA 4.0 site (CC0, public domain and CC BY do; CC BY-SA needs a separate decision). CC BY-SA photographs are fine to use when no CC0, public domain or CC BY photo fits (owner decision, 2026-12-08). They are used for healthy lung and a healthy white blood cell in Tissue Slides. Anyone who adapts a CC BY-SA photograph must share it under the same license, and add a row here.
+
+### Dashboard illustration
+
+`assets/openscied-activity-b3-tissue-slides.webp` is a generated editorial illustration for the Investigate Cells activity card. The circular fields suggest tissue seen under a microscope; they are not specimen photographs and are not used as student evidence. The credited tissue photographs inside the activity are unchanged.
