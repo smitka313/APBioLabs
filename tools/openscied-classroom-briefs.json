@@ -172,11 +172,11 @@
     "time": "25–35 min",
     "question": "What do cancer cells look like compared with healthy cells, and how do cancers in different tissues compare?",
     "plan": [
-      "Choose a tissue. View the healthy slide, then each cancer slide. Drag, zoom and focus to look closely at the cells.",
-      "Tick what you notice in the cancer slides compared with healthy tissue. Try at least one more tissue; blood looks different from the others.",
+      "For each of the four tissues, view at least one healthy slide and one cancer slide. Pan, zoom and focus to look closely.",
+      "Record at least one observation for each tissue. Compare both similarities and differences; blood may look different from the other tissues.",
       "Use your ticks as evidence to explain the relationship between cancer cells and non-cancer cells in the different cell types. Then say what one photo cannot tell you."
     ],
-    "turnIn": "Submit your report with the slides you viewed, what you noticed in each tissue, and your two written answers. This is a comparison of real photos, not a diagnosis.",
+    "turnIn": "Submit a complete report with four tissue comparisons and both written answers: your explanation and what one photo cannot tell you. If your teacher assigns fewer tissues, submit the draft report instead.",
     "fallback": "If the site is unavailable, use teacher-printed photographs of healthy and cancer tissue from the same four organs. Compare cell size, nuclei, crowding and layout on paper."
   },
   {
