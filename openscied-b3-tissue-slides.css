@@ -65,3 +65,11 @@
 .ts-credits ul{margin:.5rem 0 0;padding-left:1.1rem;font-size:.9rem}
 .ts-credits li{margin:.35rem 0}
 @media(prefers-reduced-motion:reduce){.ts-tab,.ts-chip{transition:none}}
+
+.ts-tip{margin:.2rem 0 .8rem;padding:.55rem .8rem;border:1px solid var(--line);border-left:4px solid var(--accent,#2f7d6d);border-radius:10px;background:var(--surface-2);max-width:75ch}
+.ts-words{margin:.2rem 0 .8rem}
+.ts-starters{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:0 0 .6rem}
+.ts-starters-label{color:var(--muted);font-size:.9rem}
+.ts-starter{min-height:36px;text-align:left;padding:.3rem .7rem;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
+.ts-starter:hover{border-color:var(--accent,#2f7d6d)}
+.ts-starter:focus-visible{outline:3px solid var(--focus,#2563eb);outline-offset:2px}

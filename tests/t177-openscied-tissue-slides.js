@@ -51,6 +51,18 @@ const T = require('./_h');
     await p.locator('#ts-chips-cancer .ts-chip').filter({ hasText: /small/i }).first().click().catch(() => {}); await p.waitForTimeout(300);
     T.ok(await p.locator('#ts-canvas-cancer').getAttribute('aria-label').then(a => /Cancer lung slide: Small cell/.test(a)), 'canvas label names the slide');
 
+    // Help for students: words to know, a zoom tip, and sentence starters that fill the answer and save.
+    T.ok(/nucleus/i.test(await p.locator('#ts-words').innerText().catch(() => '')) || (await p.locator('#ts-words').count()) === 1, 'a Words to know box is on the page');
+    await p.locator('#ts-words summary').click();
+    T.ok(await p.locator('#ts-words .inner').isVisible() && /Malignant/.test(await p.locator('#ts-words').innerText()), 'Words to know opens and defines malignant');
+    T.ok(/zoom in/i.test(await p.locator('#ts-tip').innerText()), 'a tip tells students to zoom in to see cells');
+    T.ok(/zoom in to see cells/i.test(await p.locator('.ose-now').innerText()), 'the Now line tells students to zoom in');
+    T.ok((await p.locator('#ts-starters .ts-starter').count()) === 3, 'three sentence starters');
+    await p.locator('#ts-starters .ts-starter').first().click(); await p.waitForTimeout(200);
+    T.ok(/the cancer cells were/.test(await p.locator('#ts-explain').inputValue()), 'a starter fills the answer box');
+    await p.locator('#ts-starters .ts-starter').nth(1).click();
+    T.ok((await p.locator('#ts-explain').inputValue()).split('alike because').length === 2 && /healthy cells were ___\. The cancer and healthy/.test(await p.locator('#ts-explain').inputValue()), 'a second starter is added after the first, not over it');
+    await p.locator('#ts-explain').fill(''); await p.waitForTimeout(150);
     // Compare: nothing counts until a healthy slide, a cancer slide and a tick are all there.
     T.ok(/0 of 4 tissues compared/.test(await p.locator('#ts-progress').innerText()), 'starts at 0 of 4 compared');
     T.ok(await p.locator('#ts-reveal').isHidden(), 'the "what pathologists look for" note stays hidden before a tick');
