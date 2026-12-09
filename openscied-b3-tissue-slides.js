@@ -173,6 +173,19 @@
     ta.addEventListener('input', () => { touch(); s[id] = ta.value; renderSummary(); save(); });
   }
 
+  /* Sentence starters add a few words to the answer box; the student finishes the sentence. */
+  const STARTERS = ['In ___, the cancer cells were ___, but the healthy cells were ___.', 'The cancer and healthy cells were alike because ___.', 'The biggest difference I could see was ___.'];
+  const startBox = $('starters');
+  for (const text of STARTERS) {
+    const b = el('button', { type: 'button', class: 'ts-starter' }, text);
+    b.setAttribute('aria-label', 'Add starter: ' + text);
+    b.addEventListener('click', () => {
+      const ta = $('explain'); ta.value = (ta.value.trim() ? ta.value.replace(/\s*$/, '') + ' ' : '') + text; ta.focus();
+      ta.dispatchEvent(new Event('input', { bubbles: true })); say('Starter added to your answer.');
+    });
+    startBox.append(b);
+  }
+
   /* ---------- credits and report ---------- */
   const credits = $('credit-list');
   for (const sl of L.SLIDES) {
