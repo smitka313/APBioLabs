@@ -127,7 +127,8 @@
     // The page saves which tissues were compared (a healthy and a cancer slide viewed, and an observation ticked).
     const done=Array.isArray(s.compared)?new Set(s.compared.filter(t=>['lung','breast','blood','skin'].includes(t))).size:0;
     const seen=Object.keys(s.viewed).filter(id=>s.viewed[id]===true);
-    const complete=done===4&&written(s,'explain')&&written(s,'limit');
+    // Match the activity's report rule: saved sentence-starter blanks are not a finished explanation.
+    const complete=done===4&&written(s,'explain')&&!/_{3,}/.test(s.explain)&&written(s,'limit');
     if(!seen.length&&!done)return empty;
     return {started:true,section:'',visited:Number(s.lastVisitedAt)||0,stepsDone:done,stepsTotal:4,stepsLabel:'Tissues compared',
       summary:complete?'Investigation complete':done+'/4 tissues compared'};
