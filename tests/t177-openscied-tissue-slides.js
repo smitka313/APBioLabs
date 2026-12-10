@@ -96,6 +96,35 @@ const T = require('./_h');
     T.ok(!p.errors.length, 'no page errors after reload: ' + p.errors.join('; '));
     T.ok(!requests.length, 'nothing outside this site is requested (no student data or third-party photos): ' + requests.join(', '));
 
+    // Unfinished starters are saved as drafts, even with all other work complete.
+    const storageKey = 'aplab:openscied:b3-tissue-slides:v1';
+    for (const name of ['Skin', 'Blood', 'Breast']) {
+      await p.locator('.ts-tab', { hasText: name }).click();
+      await p.locator('label[for=ts-ob-nuclei]').click();
+    }
+    const explanation = p.locator('#ts-explain');
+    await p.locator('#ts-limit').fill('One photo cannot show how cells change over time.');
+    await explanation.fill('');
+    await p.locator('#ts-starters .ts-starter').first().click();
+    const starter = await explanation.inputValue();
+    await p.waitForFunction(key => {
+      const raw = JSON.parse(localStorage.getItem(key) || '{}');
+      return raw.compared?.length === 4 && raw.explain?.includes('___') && Boolean(raw.limit);
+    }, storageKey);
+    await p.reload();
+    await explanation.waitFor();
+    T.ok(await explanation.inputValue() === starter, 'unfinished starter survives reload');
+    await p.getByRole('button', { name: 'Preview report', exact: true }).click();
+    const report = p.locator('dialog.osr-dialog');
+    T.ok(await report.isVisible() && /Fill in or remove the blanks in your explanation/.test(await report.innerText()),
+      'report remains a draft and says how to finish the starter');
+    await report.getByRole('button', { name: 'Close report' }).click();
+    await explanation.fill('In lung, the cancer cells were crowded, but the healthy cells had more open space.');
+    await p.getByRole('button', { name: 'Preview report', exact: true }).click();
+    T.ok(await report.isVisible() && /The required work is recorded/.test(await report.innerText()),
+      'filled starter produces a final report');
+    await report.getByRole('button', { name: 'Close report' }).click();
+
     // Phone: no sideways scroll, microscopes fit.
     const m = await T.ctxFor(b, { width: 390, height: 844, dark: true }), q = await T.open(m, 'openscied-b3-tissue-slides.html', '', srv.url);
     await q.locator('#ts-canvas-cancer').scrollIntoViewIfNeeded(); await q.waitForTimeout(2200);

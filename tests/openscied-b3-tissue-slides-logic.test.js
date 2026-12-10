@@ -93,3 +93,22 @@ test('every photo zooms in at least 2x, and zooms further only while it stays sh
   }
   assert.equal(L.maxZoom({ w: 5000 }), 3); assert.equal(L.maxZoom({ w: 300 }), 2);
 });
+
+test('unfinished sentence starters stay incomplete after saving and reopening', () => {
+  const s = L.clean(null);
+  for (const t of L.TISSUE_IDS) {
+    for (const kind of ['healthy', 'cancer']) s.viewed[L.slidesOf(t, kind)[0].id] = true;
+    s.noticed[t] = ['crowd'];
+  }
+  s.limit = 'One photo does not show cells dividing over time.';
+  const reopen = () => L.clean(JSON.parse(JSON.stringify(s)));
+  const starters = ["In ___, the cancer cells were ___, but the healthy cells were ___.","The cancer and healthy cells were alike because ___.","The biggest difference I could see was ___."];
+  for (const starter of [...starters, starters[0].replace('___', 'lung'), starters.join(' ')]) {
+    s.explain = starter;
+    assert.equal(reopen().explain, starter, 'the scaffold is not lost');
+    assert.equal(L.progress(reopen()).explained, false);
+    assert.equal(L.progress(reopen()).complete, false);
+  }
+  s.explain = 'In lung, the cancer cells were crowded, but the healthy cells were spread out.';
+  assert.equal(L.progress(reopen()).complete, true);
+});

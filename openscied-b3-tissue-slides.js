@@ -153,7 +153,8 @@
   function renderSummary() {
     const p = L.progress(s), left = [];
     if (p.count < p.total) left.push((p.total - p.count) + ' more ' + (p.total - p.count === 1 ? 'tissue' : 'tissues') + ' to compare');
-    if (!p.explained) left.push('your explanation'); if (!p.limited) left.push('what a photo cannot tell you');
+    if (!p.explained) left.push(L.hasStarterBlanks(s.explain) ? 'fill in or remove the blanks in your explanation' : 'your explanation');
+    if (!p.limited) left.push('what a photo cannot tell you');
     $('summary').textContent = p.complete ? 'All four tissues are compared and both answers are written. Download or preview your report to hand it in.' : 'Still to do: ' + left.join(', ') + '.';
   }
   function renderAll() { renderTabs(); renderChips('healthy'); renderChips('cancer'); renderChecks(); renderEvidence(); renderSummary(); }
@@ -196,7 +197,8 @@
   function collectReport() {
     const p = L.progress(s);
     const missing = []; for (const t of L.TISSUES) if (!p.done[t.id]) missing.push('Compare ' + t.name.toLowerCase() + ' slides.');
-    if (!p.explained) missing.push('Write your explanation.'); if (!p.limited) missing.push('Write what a photo cannot tell you.');
+    if (!p.explained) missing.push(L.hasStarterBlanks(s.explain) ? 'Fill in or remove the blanks in your explanation.' : 'Write your explanation.');
+    if (!p.limited) missing.push('Write what a photo cannot tell you.');
     return {
       title: 'Investigate Cells', unit: 'OpenSciEd Biology B.3 · Lesson 2 companion',
       source: 'Real photographs of stained tissue slides from Wikimedia Commons (credited in the activity). Not simulated. Not a diagnosis.',

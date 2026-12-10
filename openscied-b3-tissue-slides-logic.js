@@ -97,12 +97,14 @@
   /* A tissue is compared once a healthy and a cancer slide were viewed and one observation was ticked. */
   const compared = (s, tissue) => viewedCount(s, tissue, 'healthy') > 0 && viewedCount(s, tissue, 'cancer') > 0 && (s.noticed[tissue] || []).length > 0;
   const written = v => typeof v === 'string' && v.trim().length > 0;
+  // A saved starter is a scaffold, not a finished answer while any of its blanks remain.
+  const hasStarterBlanks = v => typeof v === 'string' && /_{3,}/.test(v);
   function progress(s) {
     const done = {}; let count = 0;
     for (const t of TISSUE_IDS) { done[t] = compared(s, t); if (done[t]) count++; }
-    const explained = written(s.explain), limited = written(s.limit);
+    const explained = written(s.explain) && !hasStarterBlanks(s.explain), limited = written(s.limit);
     return { done, count, total: TISSUE_IDS.length, explained, limited, complete: count === TISSUE_IDS.length && explained && limited };
   }
 
-  return { SLIDES, byId, TISSUES, TISSUE_IDS, OBSERVE, slidesOf, maxZoom, MIN_ZOOM, fresh, clean, viewedCount, compared, progress };
+  return { SLIDES, byId, TISSUES, TISSUE_IDS, OBSERVE, slidesOf, maxZoom, MIN_ZOOM, fresh, clean, viewedCount, compared, hasStarterBlanks, progress };
 }));
