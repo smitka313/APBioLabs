@@ -27,6 +27,7 @@
     { id: 'cancer-rates', name: 'Cancer Rates Data Dive', file: 'openscied-b3-cancer-rates.html', key: PREFIX + 'b3-cancer-rates:v1', clears: 'prediction, case-file work, pinned comparisons, and written responses', progress: cancerRatesProgress, ids: cancerRatesResponseIds },
     { id: 'tissue-slides', name: 'Investigate Cells', file: 'openscied-b3-tissue-slides.html', key: PREFIX + 'b3-tissue-slides:v1', clears: 'slides viewed, what you noticed, and written answers', progress: tissueSlidesProgress, ids: tissueSlidesIds },
     { id: 'screening', name: 'Cancer Screening Design Lab', file: 'openscied-b3-screening.html', key: PREFIX + 'b3-screening:v1', clears: 'clinic plans and written recommendations', progress: screeningProgress, ids: screeningIds },
+    { id: 'cell-cycle-explorer', name: 'Cell Cycle Explorer', file: 'openscied-b3-cell-cycle-explorer.html', key: PREFIX + 'b3-cell-cycle-explorer:v1', clears: 'stages viewed, checkpoint results, G0 and quiz answers, and your written explanation', progress: cellCycleExplorerProgress, ids: cellCycleExplorerIds },
     { id: 'cell-cycle', name: 'Cell Cycle & Cancer', file: 'openscied-b3-cell-cycle.html', key: PREFIX + 'b3-cell-cycle:v1', clears: 'game progress, growth-model trials, and answers', progress: cellCycleProgress, ids: responseIds },
     { id: 'dna-workshop', name: 'DNA Workshop: Build, Copy, Decode', file: 'openscied-b3-dna-workshop.html', key: PREFIX + 'b3-dna-workshop:v1', clears: 'piece placements and written responses', progress: dnaWorkshopProgress, ids: dnaWorkshopResponseIds, answers: true },
     { id: 'dna-p53', name: 'DNA Copying, p53 & Gene Expression', file: 'openscied-b3-dna-p53.html', key: PREFIX + 'b3-dna-p53:v1', clears: 'model results and answers', progress: dnaP53Progress, ids: dnaP53ResponseIds },
@@ -116,6 +117,23 @@
     if(!started)return empty;
     return {started:true,section:steps.includes(s.step)?s.step:'',visited:Number(s.lastVisitedAt)||0,stepsDone:done,stepsTotal:7,stepsLabel:'Steps complete',
       summary:done===7?'All seven steps complete':done+' of 7 steps complete'};
+  }
+  function cellCycleExplorerIds(){return ['explain'];}
+  function cellCycleExplorerProgress(raw){
+    const empty={started:false,section:'',summary:'Not started',visited:0};
+    if(raw==null)return empty;
+    let s;
+    try{s=JSON.parse(raw);if(s?.v!==1||typeof s.viewed!=='object'||!s.viewed||typeof s.gates!=='object'||!s.gates||typeof s.quiz!=='object'||!s.quiz)throw Error('Invalid save');}
+    catch(_){return {...empty,summary:'Saved work could not be read. Download a copy before restarting.'};}
+    // Five equal parts: all five stages viewed, all three checkpoints passed, three G0 cells tried (and one came back), the 11-question quiz, and the explanation.
+    const viewed=['g1','s','g2','m','g0'].filter(id=>s.viewed[id]===true).length;
+    const gates=['g1','g2','m'].filter(id=>s.gates[id]?.passed===true).length;
+    const g0=s.g0&&typeof s.g0==='object'&&s.g0.sent===true&&s.g0.back===true&&s.g0.cells&&['nerve','liver','skin'].every(id=>s.g0.cells[id]===true);
+    const quiz=Object.keys(s.quiz).filter(id=>s.quiz[id]?.done===true).length;
+    const done=(viewed===5?1:0)+(gates===3?1:0)+(g0?1:0)+(quiz>=11?1:0)+(written(s,'explain')?1:0);
+    if(!viewed&&!gates&&!quiz&&!done&&!(s.g0&&(s.g0.sent||s.g0.back)))return empty;
+    return {started:true,section:'',visited:Number(s.lastVisitedAt)||0,stepsDone:done,stepsTotal:5,stepsLabel:'Parts completed',
+      summary:done===5?'Explorer complete':done+' of 5 parts complete'};
   }
   function tissueSlidesIds(){return ['explain','limit'];}
   function tissueSlidesProgress(raw){
@@ -712,7 +730,7 @@
   const STEP_SCALES = {
     migration:[12,'Months with saved observations'],carrying:[12,'Population model rounds'],
     'field-notebook':[3,'Notebook steps complete'],serengeti:[4,'Seasons completed'],ripple:[4,'Investigation steps completed'],'b2-burn':[5,'Fuels with saved results'],'b2-fires':[3,'Model evidence milestones complete'],
-    'peat-bog':[2,'Trials saved for a comparison'],'carbon-journey':[10,'Required turns recorded'],'cancer-rates':[6,'Case-file exhibits completed'],screening:[3,'Investigation steps completed'],'tissue-slides':[4,'Tissues compared'],
+    'peat-bog':[2,'Trials saved for a comparison'],'carbon-journey':[10,'Required turns recorded'],'cancer-rates':[6,'Case-file exhibits completed'],screening:[3,'Investigation steps completed'],'tissue-slides':[4,'Tissues compared'],'cell-cycle-explorer':[5,'Parts completed'],
     'cell-cycle':[2,'Cell game rounds completed'],'dna-workshop':[6,'Workshop practices completed'],
     'dna-p53':[2,'Interactive models used'],'inh-env':[6,'Interactive models used'],
     hawksbeard:[5,'Plant pairs released'],'rat-generations':[4,'Investigation parts completed'],junco:[3,'Investigation steps completed'],
@@ -766,7 +784,7 @@
       const saved=archived.value;
       const datasetId = backupDataset(activity,saved);
       if (datasetId) datasetIds[activity.id] = datasetId;
-      const fields = saved && (['cancer-rates', 'junco', 'wildlife-corridor', 'ripple', 'screening', 'tissue-slides'].includes(activity.id) ? saved : activity.answers ? saved.answers : saved.fields) || {};
+      const fields = saved && (['cancer-rates', 'junco', 'wildlife-corridor', 'ripple', 'screening', 'tissue-slides', 'cell-cycle-explorer'].includes(activity.id) ? saved : activity.answers ? saved.answers : saved.fields) || {};
       responses[activity.id] = {};
       activity.ids(saved).forEach(id => { responses[activity.id][id] = typeof fields[id] === 'string' ? fields[id] : ''; });
       if (activity.id==='serengeti') {

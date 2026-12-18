@@ -100,6 +100,9 @@ def page_specs():
         'openscied-b3-tissue-slides.html': ('Investigate Cells — OpenSciEd Biology B.3 Lesson 2 | Lab Bench',
                                            'Explore real photos of healthy and cancer tissue from lung, breast, blood and skin under a free virtual microscope, then compare what you see.',
                                            'Investigate Cells'),
+        'openscied-b3-cell-cycle-explorer.html': ('Cell Cycle Explorer — OpenSciEd Biology B.3 Lesson 3 | Lab Bench',
+                                           'Explore G1, S, G2, M and G0 with an interactive cell, test each checkpoint, and check what you know with instant feedback.',
+                                           'Cell Cycle Explorer'),
         'openscied-b3-screening.html': ('Cancer Screening Design Lab — OpenSciEd Biology B.3 | Lab Bench',
                                            'Place an ultrasound machine and trained staff, then compare patient journeys, clinic costs, and access in a fictional district.',
                                            'Cancer Screening Design Lab'),
@@ -246,6 +249,13 @@ def structured_data(filename, title, description, label):
                          'educationalLevel': 'High school biology',
                          'learningResourceType': 'Interactive microscope activity',
                          'teaches': 'Comparing healthy and cancer tissue in lung, breast, blood and skin using real microscope photographs',
+                         'audience': {'@type': 'EducationalAudience', 'educationalRole': 'student'},
+                         'isBasedOn': 'https://openscied.org/instructional-materials/b-3-inheritance-variation-of-traits/'})
+        elif filename == 'openscied-b3-cell-cycle-explorer.html':
+            page.update({'@type': ['WebPage', 'LearningResource'],
+                         'educationalLevel': 'High school biology',
+                         'learningResourceType': 'Interactive model and quiz',
+                         'teaches': 'The phases of the cell cycle (G1, S, G2, M, G0), what each checkpoint checks, and the four steps of mitosis',
                          'audience': {'@type': 'EducationalAudience', 'educationalRole': 'student'},
                          'isBasedOn': 'https://openscied.org/instructional-materials/b-3-inheritance-variation-of-traits/'})
         elif filename == 'openscied-b3-screening.html':
