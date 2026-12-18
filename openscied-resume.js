@@ -28,6 +28,7 @@
       [pref+'b2-carbon-journey:budget:v1','furthest prediction explanation']
     ],
     'b3-screening': [[pref+'b3-screening:v1','started plan trial caseAnswers caseChecks claim limit finished practice']],
+    'b3-cell-cycle-explorer': [[pref+'b3-cell-cycle-explorer:v1','viewed gates g0 quiz explain']],
     'b3-tissue-slides': [[pref+'b3-tissue-slides:v1','viewed noticed explain limit']],
     'b3-cancer-rates': [[pref+'b3-cancer-rates:v1','casework prediction evidence claim limits completed design ret']],
     'b3-cell-cycle': [[pref+'b3-cell-cycle:v1','game trials fields quick mechanism']],

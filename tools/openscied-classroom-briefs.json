@@ -195,6 +195,21 @@
     "fallback": "Without a device, use a teacher-provided district results table and cost sheets. Compare the same cases on paper. The fictional credits and imaging outcomes are not medical advice."
   },
   {
+    "id": "openscied-b3-cell-cycle-explorer",
+    "title": "Cell Cycle Explorer",
+    "unit": 3,
+    "lesson": "Lesson 3 warm-up",
+    "time": "25–35 min",
+    "question": "What happens in each stage of the cell cycle, and what does a cell need to pass each checkpoint?",
+    "plan": [
+      "Press Next to step a model cell through G1, S, G2 and M. Look at what changes in the drawing at each stop, including the four steps of M.",
+      "In the Checkpoint Lab, build a cell that passes the G1, G2 and M checkpoints. Try each gate and read what a held cell is missing. Then try all three G0 cells.",
+      "Answer the quiz. Use the hints when an answer is not right. Then write why cells have checkpoints, using one checkpoint as an example."
+    ],
+    "turnIn": "Submit a finished report: all five stages viewed, all three checkpoints passed, three G0 cells tried, the quiz finished, and your explanation of why cells have checkpoints.",
+    "fallback": "If the site is unavailable, draw the cycle as a circle with G1, S, G2 and M, mark three checkpoints, and write what each checkpoint checks, using the Lesson 3 cards."
+  },
+  {
     "id": "openscied-b3-cell-cycle",
     "title": "Cell Cycle & Cancer",
     "unit": 3,
